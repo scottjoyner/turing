@@ -47,7 +47,7 @@ export function validateWorldPackage(item) {
   const seen = new Set();
   for (const tile of item.tiles) {
     exactKeys(tile, ["level", "x", "z", "asset_path", "content_sha256"], "WorldPackage tile");
-    if (!integer(tile.level, 0, 20) || !Number.isSafeInteger(tile.x) ||
+    if (!integer(tile.level, 0, 0) || !Number.isSafeInteger(tile.x) ||
         !Number.isSafeInteger(tile.z) || !HEX.test(tile.content_sha256) ||
         tile.asset_path !== "assets/tiles/" + tile.content_sha256 + ".json") {
       throw new TypeError("WorldPackage tile entry is invalid");
@@ -71,6 +71,7 @@ export function parseWorldPackageJson(text) {
 }
 
 export function validateWorldEventLog(log, worldPackage) {
+  worldPackage = validateWorldPackage(worldPackage);
   exactKeys(log, EVENT_LOG_FIELDS, "World event log");
   if (log.schema !== "turing.world-event-log.v1" ||
       log.world_id !== worldPackage.world_id ||
@@ -78,6 +79,10 @@ export function validateWorldEventLog(log, worldPackage) {
     throw new TypeError("World event log header is invalid or references another world");
   }
   let x = 0, z = 0;
+  if (x < worldPackage.bounds.min_x || x >= worldPackage.bounds.max_x ||
+      z < worldPackage.bounds.min_z || z >= worldPackage.bounds.max_z) {
+    throw new RangeError("initial camera position leaves world bounds");
+  }
   for (let index = 0; index < log.events.length; index++) {
     const event = log.events[index];
     if (!event || typeof event !== "object" || Array.isArray(event) ||
