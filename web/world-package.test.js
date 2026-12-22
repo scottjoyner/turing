@@ -33,6 +33,8 @@ test("rejects duplicate tiles and out-of-bounds tile references", () => {
   assert.throws(() => validateWorldPackage(duplicate), /duplicate/);
   const outside = JSON.parse(worldText); outside.tiles[0].x = 99;
   assert.throws(() => validateWorldPackage(outside), /outside/);
+  const unsupportedLevel = JSON.parse(worldText); unsupportedLevel.tiles[0].level = 1;
+  assert.throws(() => validateWorldPackage(unsupportedLevel), /tile entry/);
 });
 
 test("rejects unknown fields and duplicate JSON keys", () => {
@@ -54,6 +56,12 @@ test("rejects event gaps, unsupported events and out-of-world replay", () => {
   assert.throws(() => validateWorldEventLog(unknown, world), /unsupported/);
   const outside = JSON.parse(eventText); outside.events = [{seq:0,type:"camera.move",dx:9,dz:0}];
   assert.throws(() => validateWorldEventLog(outside, world), /leaves world bounds/);
+});
+
+test("rejects an empty replay when the origin is outside world bounds", () => {
+  const shifted = {...world, bounds: {min_x: 2, min_z: 2, max_x: 8, max_z: 8}, tiles: []};
+  const empty = {schema:"turing.world-event-log.v1",world_id:world.world_id,events:[]};
+  assert.throws(() => validateWorldEventLog(empty, shifted), /initial camera position/);
 });
 
 test("rejects event logs bound to another world", () => {
