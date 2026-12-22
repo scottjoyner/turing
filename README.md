@@ -18,7 +18,7 @@ Run `python3 -m http.server 8000` from the repository root and open [the WorldPa
 
 The distributed graph is a first-class protocol, not simply a database replication feature. Start with [the Distributed Graph Foundation](docs/DISTRIBUTED-GRAPH-FOUNDATION.md) and ADRs 0003–0007. Turing separates graph data, contract/control, WASM execution and cryptographic trust into independently versioned planes.
 
-The contract ledger is authoritative for agreements, schemas, policies, key registrations, capabilities and graph checkpoint commitments—not raw graph data or the truth of sensor observations. Graph partitions use explicit ownership epochs, per-partition event sequences, causal parents and snapshot vectors. The first implementation target is a deterministic two-partition local simulation, not a public network or chain deployment.
+The contract ledger is authoritative for agreements, schemas, policies, key registrations, capabilities and graph checkpoint commitments—not raw graph data or the truth of sensor observations. Graph partitions use explicit ownership epochs, per-partition event sequences, causal parents and snapshot vectors. Every graph object (note, tile, geometry asset or agent tool) is a versioned component manifest pinning payload, schema, interface, dependency, capability and contract references. The first implementation target is a deterministic two-partition local simulation, not a public network or chain deployment.
 
 ## SensorGraph–Magnitude interoperability POC
 
@@ -28,7 +28,7 @@ The bridge is documented in [SENSORGRAPH-MAGNITUDE-BRIDGE.md](docs/SENSORGRAPH-M
 
     npm test
 
-The browser test suite currently covers tile selection, WorldPackage validation/replay, SensorGraph receipt parity and distributed-graph contract fixtures.
+The browser test suite covers tile selection, WorldPackage validation/replay, SensorGraph receipt parity and distributed-graph/component-manifest contract fixtures.
 
 ## Repository map
 
