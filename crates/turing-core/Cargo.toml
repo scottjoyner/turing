@@ -3,6 +3,11 @@ name = "turing-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Versioned spatial-world primitives for the Turing runtime"
 
 [lib]
 crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
