@@ -10,7 +10,7 @@ Versioned manifest/schema, content-addressed tile asset verification, fixture va
 Define canonical event envelope, partition identity/owner epoch, causal dependencies, cross-partition edge references, snapshot vector, capability scope and contract reference. JSON fixtures are developer-readable; signed bytes use one canonical encoding. No live distributed service.
 
 ## POC 004 — Two-partition local simulation
-Two independent local stores; deterministic node/edge placement; cross-shard adjacency; bounded fan-out; vector snapshots; explicit partial results; stale epoch, missing sequence, duplicate/tamper and restart tests.
+Status: Rust local simulation implemented in `turing-core::graph_sim` (deterministic placement, two independent stores, owner fencing, cross-partition edges, snapshot vectors, bounded reads with explicit partial/truncated results, journal recovery and negative tests). Native tests and wasm32 compilation pass locally/CI; browser WASM invocation, durable outbox/inbox, network transport and consensus remain deferred.
 
 ## POC 005 — Rust/WASM kernel
 Core IDs, coordinate frames, graph envelope validation and WorldPackage validation. Deterministic scheduler, cancellation, bounded queues, capability registry and resource accounting. Gate: native and browser WASM golden traces match. CI Rust toolchain is available; the WASM component host remains to be implemented.

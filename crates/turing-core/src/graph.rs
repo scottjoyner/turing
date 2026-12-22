@@ -4,7 +4,7 @@
 //! authenticate signatures, establish freshness, verify ledger finality,
 //! or prove that an observation is true.
 use crate::{parse_strict_json, valid_sha256};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 const MAX_GRAPH_ENVELOPE_BYTES: usize = 16 * 1024;
@@ -12,7 +12,7 @@ const MAX_CAUSAL_PARENTS: usize = 64;
 const MAX_SNAPSHOT_PARTITIONS: usize = 4096;
 const MAX_CAPABILITY_PARTITIONS: usize = 64;
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphCausalParentV1 {
     pub partition_id: String,
@@ -20,7 +20,7 @@ pub struct GraphCausalParentV1 {
     pub sequence: u64,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphContractRefV1 {
     pub registry_id: String,
@@ -30,7 +30,7 @@ pub struct GraphContractRefV1 {
 }
 
 impl GraphContractRefV1 {
-    fn validate(&self) -> Result<(), String> {
+    pub(crate) fn validate(&self) -> Result<(), String> {
         if self.registry_id.trim().is_empty()
             || self.registry_id.len() > 128
             || self.contract_id.trim().is_empty()
@@ -44,7 +44,7 @@ impl GraphContractRefV1 {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphSignerV1 {
     pub key_id: String,
@@ -53,7 +53,7 @@ pub struct GraphSignerV1 {
 }
 
 impl GraphSignerV1 {
-    fn validate_shape(&self) -> Result<(), String> {
+    pub(crate) fn validate_shape(&self) -> Result<(), String> {
         if self.key_id.trim().is_empty()
             || self.key_id.len() > 256
             || self.suite_id.is_empty()
@@ -73,7 +73,7 @@ impl GraphSignerV1 {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphEventEnvelopeV1 {
     pub schema: String,
@@ -149,7 +149,7 @@ impl GraphEventEnvelopeV1 {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphPartitionWatermarkV1 {
     pub partition_id: String,
@@ -158,7 +158,7 @@ pub struct GraphPartitionWatermarkV1 {
     pub checkpoint_sha256: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphSnapshotVectorV1 {
     pub schema: String,
@@ -216,7 +216,7 @@ impl GraphSnapshotVectorV1 {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphQueryBudgetsV1 {
     pub max_hops: u8,
@@ -226,7 +226,7 @@ pub struct GraphQueryBudgetsV1 {
     pub deadline_ms: u32,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphCapabilityV1 {
     pub schema: String,
@@ -315,7 +315,7 @@ impl GraphCapabilityV1 {
     }
 }
 
-fn valid_scope_id(value: &str) -> bool {
+pub(crate) fn valid_scope_id(value: &str) -> bool {
     let bytes = value.as_bytes();
     !bytes.is_empty()
         && bytes.len() <= 64
@@ -325,7 +325,7 @@ fn valid_scope_id(value: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'-')
 }
 
-fn valid_partition_id(value: &str) -> bool {
+pub(crate) fn valid_partition_id(value: &str) -> bool {
     let mut bytes = value.bytes();
     bytes
         .next()
@@ -336,7 +336,7 @@ fn valid_partition_id(value: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte))
 }
 
-fn valid_event_type(value: &str) -> bool {
+pub(crate) fn valid_event_type(value: &str) -> bool {
     let bytes = value.as_bytes();
     !bytes.is_empty()
         && bytes.len() <= 128
@@ -346,14 +346,14 @@ fn valid_event_type(value: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(byte))
 }
 
-fn valid_hex_128(value: &str) -> bool {
+pub(crate) fn valid_hex_128(value: &str) -> bool {
     value.len() == 32
         && value
             .bytes()
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphSchemaRefV1 {
     pub schema_id: String,
@@ -361,7 +361,7 @@ pub struct GraphSchemaRefV1 {
     pub digest_sha256: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphInterfaceRefV1 {
     pub interface_id: String,
@@ -369,7 +369,7 @@ pub struct GraphInterfaceRefV1 {
     pub digest_sha256: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphComponentDependencyV1 {
     pub component_id: String,
@@ -377,7 +377,7 @@ pub struct GraphComponentDependencyV1 {
 }
 
 /// A graph object manifest. The referenced payload remains in object storage.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct GraphComponentManifestV1 {
     pub schema: String,

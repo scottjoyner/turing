@@ -20,6 +20,10 @@ The distributed graph is a first-class protocol, not simply a database replicati
 
 The contract ledger is authoritative for agreements, schemas, policies, key registrations, capabilities and graph checkpoint commitments—not raw graph data or the truth of sensor observations. Graph partitions use explicit ownership epochs, per-partition event sequences, causal parents and snapshot vectors. Every graph object (note, tile, geometry asset or agent tool) is a versioned component manifest pinning payload, schema, interface, dependency, capability and contract references. The first implementation target is a deterministic two-partition local simulation, not a public network or chain deployment.
 
+### Deterministic two-partition local simulation
+
+`crates/turing-core/src/graph_sim.rs` implements the local protocol testbed: versioned deterministic placement, two independent partition stores, owner-epoch fencing, contiguous per-partition sequences, duplicate event-ID rejection, causal-parent checks, first-class cross-partition edge records, SHA-256 checkpoint commitments, snapshot vectors, bounded federated neighborhood reads with explicit partial/truncated/unknown results, and deterministic journal recovery. This is a local simulation only—signatures remain shape-validated placeholders, and there is no network transport, consensus, durable production store, ledger adapter or browser WASM runtime parity yet.
+
 ## SensorGraph–Magnitude interoperability POC
 
 The bridge is documented in [SENSORGRAPH-MAGNITUDE-BRIDGE.md](docs/SENSORGRAPH-MAGNITUDE-BRIDGE.md). It verifies the existing SensorGraft Strata evidence v1 envelope against Magnitude's golden receipt. This is a local contract/parity test, not a live graph connector, authenticated source, or production integration.
@@ -27,12 +31,13 @@ The bridge is documented in [SENSORGRAPH-MAGNITUDE-BRIDGE.md](docs/SENSORGRAPH-M
 ## Run tests
 
     npm test
+    cargo test --workspace
 
-The browser test suite covers tile selection, WorldPackage validation/replay, SensorGraph receipt parity and distributed-graph/component-manifest contract fixtures.
+The browser test suite covers tile selection, WorldPackage validation/replay, SensorGraph receipt parity and distributed-graph/component-manifest contract fixtures. The Rust suite covers the core validators plus the deterministic two-partition graph simulation and recovery journal.
 
 ## Repository map
 
-- `crates/turing-core` — initial Rust domain types and validation contract.
+- `crates/turing-core` — Rust domain types, contract validators and deterministic graph simulator (`graph_sim.rs`).
 - `web/` — dependency-free browser POCs and contract tests.
 - `schemas/` — versioned JSON Schema contracts.
 - `fixtures/` — golden data and replay vectors.
@@ -45,7 +50,7 @@ The browser test suite covers tile selection, WorldPackage validation/replay, Se
 
 ## Build status and boundaries
 
-The Rust workspace is the intended systems foundation. Rust/WASM build qualification is pending until a Rust toolchain is available on the build host. Browser POCs are not a production renderer, distributed graph, reconstruction pipeline or performance qualification.
+The Rust workspace is the intended systems foundation. Rust native tests, rustfmt, Clippy and wasm32 compilation are CI-qualified; the two-partition simulator is currently native-tested only and is not yet invoked through browser WASM. Browser POCs are not a production renderer, distributed graph, reconstruction pipeline or performance qualification.
 
 ## Principles
 

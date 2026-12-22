@@ -55,14 +55,14 @@ Use established cryptographic protocols and audited implementations. TLS 1.3 pro
 - POC 001: deterministic synthetic tile world and bounded residency.
 - POC 002: versioned WorldPackage, content-addressed tile verification and deterministic event-log replay are implemented in browser and Rust core. Browser suite 21/21 and Rust suite 13/13 pass in GitHub CI; wasm32 core check passes.
 - SensorGraph evidence bridge: browser-side v1 receipt parity against Magnitude's golden fixture; this is not a live connector or authenticated source.
-- Distributed graph foundation: architecture and ADR direction only; partition protocol, replication and ledger integration are not implemented.
+- Distributed graph foundation: Rust core includes the deterministic two-partition local simulation (fencing, cross-partition edge records, snapshot vectors, bounded partial reads and journal recovery). No network transport, replication, durable outbox/inbox, ledger integration or browser WASM runtime parity is implemented.
 
 ## Next vertical slice
 
 1. Extend WorldPackage/event-log golden traces across native and browser WASM hosts, then add property/fuzz coverage for malformed assets and event streams.
 2. Define and validate graph event envelope, partition snapshot vector and capability contracts.
-3. Build a deterministic two-partition local simulation with cross-shard edges and snapshot-vector reads.
-4. Add owner fencing, idempotent outbox/inbox, restart recovery and fault tests.
+3. ~~Build a deterministic two-partition local simulation with cross-shard edges and snapshot-vector reads.~~ (Rust local simulation in `graph_sim.rs`; browser/WASM parity pending.)
+4. Add durable outbox/inbox, idempotent replay, network transport, owner transfer fault tests and authenticated envelope verification.
 5. Add workload identity, signatures, TLS and key lifecycle.
 6. Add a local ContractRegistry test adapter and checkpoint anchoring simulation.
 7. Compile validators/query planner to WASM and compare native/WASM golden vectors.
