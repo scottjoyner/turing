@@ -29,3 +29,6 @@ The Rust workspace is the intended systems foundation. Rust/WASM build qualifica
 ## Principles
 
 Preserve source footage; hash-link derived assets; keep uncertainty explicit; stream bounded world regions; make simulation/replay deterministic; keep agent proposals separate from authorized state changes. SensorGraph remains authoritative for world/context graph data, and Magnitude/Strata remain authoritative for planning and verification.
+
+## Continuous integration
+GitHub Actions checks browser tests and JavaScript syntax, plus Rust formatting, linting, native tests and the wasm32-unknown-unknown build.
