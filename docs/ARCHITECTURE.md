@@ -49,13 +49,13 @@ Use established cryptographic protocols and audited implementations. TLS 1.3 pro
 ## Current vertical slices
 
 - POC 001: deterministic synthetic tile world and bounded residency.
-- POC 002 in progress: versioned WorldPackage and deterministic event-log validation/replay. Current working tree contains an uncommitted 14-test passing implementation; preserve it while integrating.
+- POC 002: versioned WorldPackage, content-addressed tile verification and deterministic event-log replay are implemented in browser and Rust core. Browser suite 21/21 and Rust suite 13/13 pass in GitHub CI; wasm32 core check passes.
 - SensorGraph evidence bridge: browser-side v1 receipt parity against Magnitude's golden fixture; this is not a live connector or authenticated source.
 - Distributed graph foundation: architecture and ADR direction only; partition protocol, replication and ledger integration are not implemented.
 
 ## Next vertical slice
 
-1. Stabilize WorldPackage/event-log POC 002 and add native Rust parity once the toolchain is available.
+1. Extend WorldPackage/event-log golden traces across native and browser WASM hosts, then add property/fuzz coverage for malformed assets and event streams.
 2. Define and validate graph event envelope, partition snapshot vector and capability contracts.
 3. Build a deterministic two-partition local simulation with cross-shard edges and snapshot-vector reads.
 4. Add owner fencing, idempotent outbox/inbox, restart recovery and fault tests.
