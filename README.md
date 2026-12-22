@@ -1,3 +1,31 @@
 # Turing
 
-A browser-native world computer. Initial scaffold and POC 001 are being added from the x1-370 working tree.
+**A browser-native world computer.** Turing is a Rust/WASM runtime and browser environment for building, rendering, simulating and understanding persistent spatial worlds.
+
+## POC 001 — synthetic streamed world
+
+Open [web/index.html](web/index.html) in a modern browser, or serve the repository root:
+
+    python3 -m http.server 8000
+
+Then visit http://localhost:8000/web/. The demo renders a deterministic synthetic tile world, selects a bounded neighborhood around a moving camera, evicts distant tiles, and exposes logical tile-residency counters. No external assets, network calls or third-party runtime are required.
+
+## Run tests
+
+    npm test
+
+## Repository map
+
+- crates/turing-core — initial Rust domain types and validation contract.
+- web/ — dependency-free browser POC and deterministic tile selection.
+- docs/ENGINE-PLAN.md — project architecture and execution plan.
+- docs/ARCHITECTURE.md — system boundaries and integration strategy.
+- docs/ROADMAP.md — staged delivery and acceptance gates.
+- docs/SECURITY.md — threat model and default-deny policy.
+- docs/decisions/ — architecture decision records.
+
+The Rust workspace is the intended systems foundation. Rust/WASM build qualification is pending until a Rust toolchain is available on the build host. Browser POC is not a reconstruction pipeline, game, production renderer or performance qualification.
+
+## Principles
+
+Preserve source footage; hash-link derived assets; keep uncertainty explicit; stream bounded world regions; make simulation/replay deterministic; keep agent proposals separate from authorized state changes. SensorGraph remains authoritative for world/context graph data, and Magnitude/Strata remain authoritative for planning and verification.
