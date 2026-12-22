@@ -126,3 +126,16 @@ Draft v1 JSON Schemas and fixtures now exist for:
 The fixtures use an all-`A` placeholder in signature fields. They are shape/contract fixtures only and MUST NOT pass cryptographic verification. The current Node tests check fixture invariants; JSON Schema conformance is separately checked with Python `jsonschema` in the development qualification. No signature, capability, consensus or distributed query implementation is claimed yet.
 
 These schemas are intentionally a first draft. Before a wire protocol is frozen, specify canonical signing bytes (prefer a deterministic encoding), domain separation, signature suite registry, key lifecycle, causal-parent rules, partition placement/migration and snapshot completeness algorithm. JSON is the human-readable diagnostic form, not implicitly the signed byte representation.
+
+## Candidate interoperable crypto profile (not yet frozen)
+
+Use these standards as the initial interoperability candidates, subject to browser/runtime support and a formal threat review:
+
+- Canonical signed representation: deterministic CBOR following RFC 8949. JSON remains the readable/debug representation; signatures cover canonical bytes, never ad-hoc JSON serialization.
+- Service transport: TLS 1.3 (RFC 8446), mutual workload authentication and explicit service identity. A SPIFFE-style workload identity is a candidate for fleet-to-fleet identity, not a hard dependency in the wire schema.
+- Event and capability signatures: Ed25519 (RFC 8032) with key IDs and purpose separation. Signature suite IDs are versioned and registry-controlled.
+- End-to-end encryption: HPKE (RFC 9180), initially evaluating X25519/HKDF-SHA256 with a standard AEAD such as ChaCha20-Poly1305 or AES-GCM.
+- Key derivation: HKDF-SHA256 (RFC 5869); content integrity uses SHA-256 in the current fixtures.
+- Secret custody: host key store/HSM/secure enclave where available; guest WASM receives signing/decryption operations, not raw long-lived private keys.
+
+This is a candidate profile, not an implementation claim or a mandate to force one suite into every environment. Define downgrade protection, suite negotiation, nonce handling, key rotation/revocation, recovery and cross-runtime golden vectors before production. Use audited libraries and protocol implementations only.
