@@ -24,7 +24,7 @@
         "type": "object", "additionalProperties": false,
         "required": ["level", "x", "z", "asset_path", "content_sha256"],
         "properties": {
-          "level": { "type": "integer", "minimum": 0, "maximum": 20 },
+          "level": { "type": "integer", "const": 0 },
           "x": { "type": "integer" }, "z": { "type": "integer" },
           "asset_path": { "type": "string", "pattern": "^assets/tiles/[0-9a-f]{64}\\.json$" },
           "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
