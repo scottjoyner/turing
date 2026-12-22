@@ -5,8 +5,7 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub fn replay_world(package: &str, events: &str) -> Result<String, JsValue> {
     let world = WorldPackageV1::from_json(package).map_err(|e| JsValue::from_str(&e))?;
-    let result =
-        WorldEventLogV1::replay_json(events, &world).map_err(|e| JsValue::from_str(&e))?;
+    let result = WorldEventLogV1::replay_json(events, &world).map_err(|e| JsValue::from_str(&e))?;
     Ok(serde_json::json!({
         "schema": "turing.world-replay-result.v1",
         "world_id": world.world_id,
