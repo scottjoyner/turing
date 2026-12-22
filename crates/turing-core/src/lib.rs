@@ -1,6 +1,8 @@
 //! Stable, dependency-light domain primitives for Turing.
 #![forbid(unsafe_code)]
 
+pub mod graph;
+
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::{Map, Number, Value};
