@@ -1,0 +1,10 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { replay_world } = require("../crates/turing-core/pkg/turing_core.js");
+const read = name => fs.readFileSync("fixtures/" + name, "utf8");
+const world = read("world-package-v1.json");
+const events = read("world-events-v1.json");
+assert.deepEqual(JSON.parse(replay_world(world, events)), JSON.parse(read("world-replay-result-v1.json")));
+assert.throws(() => replay_world('{"schema":"x","schema":"y"}', events));
+assert.throws(() => replay_world(world, events.replace('"seq": 1', '"seq": 99')));
+console.log("WASM replay: golden and two negative controls PASS");

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:turing:schema:sensorgraft-strata-source-evidence-v1",
+  "title": "SensorGraft Strata source evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "source_id", "namespace", "query_identity", "source_version", "snapshot_id", "evidence_receipt", "value", "trust"],
+  "properties": {
+    "schema": {"const": "sensorgraft.strata-source-evidence.v1"},
+    "source": {"const": "sensorgraft"},
+    "source_id": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "namespace": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,127}$"},
+    "query_identity": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_version": {"type": "integer", "minimum": 1},
+    "snapshot_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_receipt": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value": {"type": "integer", "minimum": -1000000000000, "maximum": 1000000000000},
+    "trust": {"const": "source-reported-unverified"}
+  }
+}

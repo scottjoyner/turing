@@ -1,0 +1,42 @@
+{
+  "schema": "turing.world-package.v1",
+  "world_id": "turing-demo-world",
+  "coordinate_frame": "right-handed-y-up-meters",
+  "tile_size_meters": 64,
+  "bounds": {
+    "min_x": -8,
+    "min_z": -8,
+    "max_x": 8,
+    "max_z": 8
+  },
+  "tiles": [
+    {
+      "level": 0,
+      "x": -1,
+      "z": -1,
+      "asset_path": "assets/tiles/dbdeaa891165e23cb245dbecd0eccccd1f8a1f763615f90430ed10b68470e487.json",
+      "content_sha256": "dbdeaa891165e23cb245dbecd0eccccd1f8a1f763615f90430ed10b68470e487"
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "z": -1,
+      "asset_path": "assets/tiles/7886477755c43e94b1595b4db82cbd5566a7983729106c3ced4144c11ea1eeb9.json",
+      "content_sha256": "7886477755c43e94b1595b4db82cbd5566a7983729106c3ced4144c11ea1eeb9"
+    },
+    {
+      "level": 0,
+      "x": -1,
+      "z": 0,
+      "asset_path": "assets/tiles/965cad1d59ff3a30c8c3537723059d96cbe726bb11847efc9097a10d5e066764.json",
+      "content_sha256": "965cad1d59ff3a30c8c3537723059d96cbe726bb11847efc9097a10d5e066764"
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "z": 0,
+      "asset_path": "assets/tiles/f58f6a5ca504e41bf5e79892abb5eff22a8f664d868696a37787f0bcb138537f.json",
+      "content_sha256": "f58f6a5ca504e41bf5e79892abb5eff22a8f664d868696a37787f0bcb138537f"
+    }
+  ]
+}

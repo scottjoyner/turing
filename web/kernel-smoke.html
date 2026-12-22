@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Turing WASM smoke</title><script type="module">
+import {KernelClient} from "./kernel-client.js";
+const client = new KernelClient(() => new Worker("./kernel-worker.js", {type:"module"}), 15000);
+window.runReplay = async () => {
+  const [world,events] = await Promise.all(["world-package-v1.json","world-events-v1.json"].map(n=>fetch("../fixtures/"+n).then(r=>{if(!r.ok)throw Error("fixture unavailable");return r.text()})));
+  const start=performance.now();
+  const result=await client.replay(world,events);
+  return {result,elapsedMs:performance.now()-start};
+};
+window.cancelKernel = () => client.cancel();
+</script>

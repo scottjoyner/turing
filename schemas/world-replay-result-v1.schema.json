@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:turing:schema:world-replay-result-v1",
+  "title": "Turing deterministic world replay result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "world_id", "event_count", "camera_tile"],
+  "properties": {
+    "schema": { "const": "turing.world-replay-result.v1" },
+    "world_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "event_count": { "type": "integer", "minimum": 0, "maximum": 100000 },
+    "camera_tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "z"],
+      "properties": {
+        "x": { "type": "integer" },
+        "z": { "type": "integer" }
+      }
+    }
+  }
+}

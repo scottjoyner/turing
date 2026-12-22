@@ -1,0 +1,12 @@
+{
+  "schema": "sensorgraft.strata-source-evidence.v1",
+  "source": "sensorgraft",
+  "source_id": 101,
+  "namespace": "observations",
+  "query_identity": "9008f26903012c6e7b41037599ecaad7e2b8681de58b0484e09d5508049ef1eb",
+  "source_version": 41,
+  "snapshot_id": "ed568583d7f895ff56cc3d9aa1a5908f603c0dc9eafd74da3410473ded12510c",
+  "evidence_receipt": "ce5256dac7d4a494fe432825f4c220ed4010bd0c765ffddd04c711141dc5a89f",
+  "value": 3,
+  "trust": "source-reported-unverified"
+}
