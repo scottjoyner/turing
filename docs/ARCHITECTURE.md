@@ -9,7 +9,7 @@ Turing is a portable world-runtime and graph-federation client. Its core is Rust
 3. **Execution plane:** deterministic Rust/WASM components, component interfaces, resource budgets and lifecycle.
 4. **Trust/communication plane:** workload identity, signed event envelopes, authorization, key lifecycle, TLS and optional end-to-end encryption.
 
-See [Distributed Graph Foundation](DISTRIBUTED-GRAPH-FOUNDATION.md) and ADRs 0003–0007.
+See [Distributed Graph Foundation](DISTRIBUTED-GRAPH-FOUNDATION.md) and ADRs 0003–0008.
 
 ## Ownership and adapters
 
@@ -33,6 +33,10 @@ See [Distributed Graph Foundation](DISTRIBUTED-GRAPH-FOUNDATION.md) and ADRs 000
 - Queries declare fan-out, hop, visited-record, response-byte and deadline budgets; partial/stale results are labeled, never silently promoted to complete.
 - Start with atomic single-partition writes and durable outbox/inbox for cross-partition workflows. Do not promise global ACID or arbitrary multi-master writes.
 - CRDTs are limited to specifically declared commutative fields; they are not a generic graph conflict policy.
+
+## Component manifests
+
+Every graph object—note, world tile, geometry asset, model adapter or agent tool—is a versioned component. Its manifest pins the payload digest, schema digests, WIT/interface digests, dependencies, required capabilities, contract/policy reference and signer key ID. A host validates these references before execution or privileged exposure. Current Rust validation checks structure and invariants only; cryptographic signature verification and registry resolution are separate gates.
 
 ## WASM boundary
 
