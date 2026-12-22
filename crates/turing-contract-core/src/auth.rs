@@ -40,7 +40,7 @@ mod tests {
   assert!(verify(&signed,&roots,3).is_ok());
   assert_eq!(verify(&signed,&[],3),Err(AuthError::UnknownIssuer));
   assert_eq!(verify(&signed,&roots,4),Err(AuthError::Replay));
-  let revoked=[TrustRoot{revoked:true,..roots[0]}];
+  let revoked=[TrustRoot{issuer:"test-issuer",public_key:sk.verifying_key().to_bytes(),revoked:true}];
   assert_eq!(verify(&signed,&revoked,3),Err(AuthError::Revoked));
   let mut tampered=signed.signature;tampered[0]^=1;
   let bad=SignedContract{contract:fixture(),signature:tampered};
