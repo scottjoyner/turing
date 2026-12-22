@@ -1,0 +1,32 @@
+{
+  "schema": "turing.graph-capability.v1",
+  "capability_id": "11111111111111111111111111111111",
+  "subject_key_id": "agent:demo:read-only",
+  "audience": "turing-world-runtime",
+  "network_id": "turing-devnet",
+  "tenant_id": "demo-tenant",
+  "namespace_id": "world-context",
+  "operations": ["graph.read", "graph.query"],
+  "partition_scope": ["p-world-0000", "p-world-0001"],
+  "budgets": {
+    "max_hops": 3,
+    "max_nodes": 500,
+    "max_edges": 2000,
+    "max_response_bytes": 262144,
+    "deadline_ms": 250
+  },
+  "not_before_unix_ms": 1797960000000,
+  "expires_at_unix_ms": 1797960060000,
+  "nonce": "22222222222222222222222222222222",
+  "policy_ref": {
+    "registry_id": "local-test-registry",
+    "contract_id": "world-read-policy",
+    "version": 1,
+    "digest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "issuer": {
+    "key_id": "demo:policy:issuer-01",
+    "suite_id": "ed25519-v1",
+    "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
