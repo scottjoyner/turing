@@ -62,3 +62,14 @@ Pull request: https://github.com/scottjoyner/turing/pull/1 (open; do not merge u
 8. Keep renderer, graph protocol, storage, ledger adapter and WASM component ABI independently versioned.
 
 Status: POC 001 and browser-side POC 002 are implemented. Distributed graph and Rust/WASM parity remain in progress. No production qualification is claimed.
+
+## Preservation
+- NAS directory: /nas/backups/turing-poc002-20261222/
+- Archive: turing-poc002-source.tar.gz
+- Archived repository commit: ce702ae9b027f9513d99f9d08233ab68ef525857
+- Archive SHA-256: 669f6cf79bfb608714d657d0efd3dcb8f70933a16275d58f445cc9b5760aeaa4
+- SHA256SUMS verification: PASS.
+
+## CI closeout
+- Pull-request workflow run 51163389674: browser, Rust and schema jobs PASS.
+- Push workflow run 51163373551: Rust and schema jobs PASS; browser job was still in progress at handoff update.
