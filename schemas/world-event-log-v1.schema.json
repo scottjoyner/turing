@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:turing:schema:world-event-log-v1",
+  "title": "Turing deterministic world event log v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "world_id", "events"],
+  "properties": {
+    "schema": { "const": "turing.world-event-log.v1" },
+    "world_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "events": {
+      "type": "array", "maxItems": 100000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["seq", "type", "dx", "dz"],
+            "properties": {
+              "seq": { "type": "integer", "minimum": 0 },
+              "type": { "const": "camera.move" },
+              "dx": { "type": "integer", "minimum": -1024, "maximum": 1024 },
+              "dz": { "type": "integer", "minimum": -1024, "maximum": 1024 }
+            }
+          },
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["seq", "type"],
+            "properties": {
+              "seq": { "type": "integer", "minimum": 0 },
+              "type": { "const": "camera.reset" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
