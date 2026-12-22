@@ -59,14 +59,14 @@ impl GraphSignerV1 {
             || self.key_id.len() > 256
             || self.suite_id.is_empty()
             || self.suite_id.len() > 64
-            || !self
-                .suite_id
-                .bytes()
-                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(&byte))
-            || !(80..=128).contains(&self.signature_base64url.len())
-            || !self.signature_base64url.bytes().all(|byte| {
-                byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'
+            || !self.suite_id.bytes().all(|byte| {
+                byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(&byte)
             })
+            || !(80..=128).contains(&self.signature_base64url.len())
+            || !self
+                .signature_base64url
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
         {
             return Err("graph signer fields are invalid".into());
         }
@@ -328,11 +328,13 @@ fn valid_scope_id(value: &str) -> bool {
 
 fn valid_partition_id(value: &str) -> bool {
     let mut bytes = value.bytes();
-    bytes.next().is_some_and(|byte| byte.is_ascii_alphanumeric())
+    bytes
+        .next()
+        .is_some_and(|byte| byte.is_ascii_alphanumeric())
         && value.len() <= 128
-        && value.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || b"._:-".contains(&byte)
-        })
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte))
 }
 
 fn valid_event_type(value: &str) -> bool {
@@ -340,11 +342,9 @@ fn valid_event_type(value: &str) -> bool {
     !bytes.is_empty()
         && bytes.len() <= 128
         && bytes[0].is_ascii_lowercase()
-        && bytes.iter().all(|byte| {
-            byte.is_ascii_lowercase()
-                || byte.is_ascii_digit()
-                || b"._-".contains(byte)
-        })
+        && bytes
+            .iter()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(byte))
 }
 
 fn valid_hex_128(value: &str) -> bool {
@@ -359,8 +359,7 @@ mod tests {
     use super::*;
 
     const GRAPH_EVENT: &str = include_str!("../../../fixtures/graph-event-envelope-v1.json");
-    const GRAPH_SNAPSHOT: &str =
-        include_str!("../../../fixtures/graph-snapshot-vector-v1.json");
+    const GRAPH_SNAPSHOT: &str = include_str!("../../../fixtures/graph-snapshot-vector-v1.json");
     const GRAPH_CAPABILITY: &str = include_str!("../../../fixtures/graph-capability-v1.json");
 
     #[test]
@@ -420,10 +419,8 @@ mod tests {
 
     #[test]
     fn rejects_duplicate_keys_and_unknown_graph_envelope_fields() {
-        let duplicate = GRAPH_EVENT.replace(
-            "\"sequence\": 42",
-            "\"sequence\": 41, \"sequence\": 42",
-        );
+        let duplicate =
+            GRAPH_EVENT.replace("\"sequence\": 42", "\"sequence\": 41, \"sequence\": 42");
         assert!(GraphEventEnvelopeV1::from_json(&duplicate).is_err());
 
         let unknown = GRAPH_SNAPSHOT.replace(
