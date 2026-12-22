@@ -5,7 +5,6 @@
 //! or prove that an observation is true.
 use crate::{parse_strict_json, valid_sha256};
 use serde::Deserialize;
-use serde_json::Value;
 use std::collections::HashSet;
 
 const MAX_GRAPH_ENVELOPE_BYTES: usize = 16 * 1024;
