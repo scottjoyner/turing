@@ -32,3 +32,11 @@ Preserve source footage; hash-link derived assets; keep uncertainty explicit; st
 
 ## Continuous integration
 GitHub Actions checks browser tests and JavaScript syntax, plus Rust formatting, linting, native tests and the wasm32-unknown-unknown build.
+
+## SensorGraph–Magnitude interoperability POC
+
+The first bridge gate is documented in `docs/SENSORGRAPH-MAGNITUDE-BRIDGE.md`.
+It verifies the existing SensorGraft Strata evidence v1 envelope against
+Magnitude's checked-in golden receipt. This is a local contract/parity test,
+not a live graph connector, authenticated source, or production integration.
+Run `npm test` to exercise both the tile-world and evidence-contract tests.
