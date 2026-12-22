@@ -4,7 +4,7 @@
 Deterministic tile addressing and bounded neighborhood; fixed-step camera; pause/reset; eviction; logical residency counters. Acceptance: browser works without network/external assets and deterministic tile tests pass.
 
 ## POC 002 — WorldPackage and replay
-Versioned manifest/schema, fixture validation and append-only event trace. Golden trace comparison between browser host and Rust core. Reject unknown schemas, invalid bounds and missing assets. Current local worktree has an uncommitted browser implementation with 14/14 tests passing; preserve and review before committing.
+Versioned manifest/schema, content-addressed tile asset verification, fixture validation and deterministic event trace. Browser validation/replay is committed and covered by the 21/21 passing Node suite. Native Rust golden-trace parity remains pending until a Rust toolchain is available.
 
 ## POC 003 — Graph federation contracts
 Define canonical event envelope, partition identity/owner epoch, causal dependencies, cross-partition edge references, snapshot vector, capability scope and contract reference. JSON fixtures are developer-readable; signed bytes use one canonical encoding. No live distributed service.
