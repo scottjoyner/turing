@@ -353,6 +353,127 @@ fn valid_hex_128(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GraphSchemaRefV1 {
+    pub schema_id: String,
+    pub version: u64,
+    pub digest_sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GraphInterfaceRefV1 {
+    pub interface_id: String,
+    pub version: u64,
+    pub digest_sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GraphComponentDependencyV1 {
+    pub component_id: String,
+    pub payload_sha256: String,
+}
+
+/// A graph object manifest. The referenced payload remains in object storage.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GraphComponentManifestV1 {
+    pub schema: String,
+    pub component_id: String,
+    pub component_type: String,
+    pub component_version: u64,
+    pub network_id: String,
+    pub tenant_id: String,
+    pub namespace_id: String,
+    pub payload_sha256: String,
+    pub schema_refs: Vec<GraphSchemaRefV1>,
+    pub interface_refs: Vec<GraphInterfaceRefV1>,
+    pub dependencies: Vec<GraphComponentDependencyV1>,
+    pub required_capabilities: Vec<String>,
+    pub contract_ref: GraphContractRefV1,
+    pub signer: GraphSignerV1,
+    pub created_at_unix_ms: u64,
+}
+
+impl GraphComponentManifestV1 {
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        if text.is_empty() || text.len() > MAX_GRAPH_ENVELOPE_BYTES {
+            return Err("graph component manifest is empty or exceeds its byte limit".into());
+        }
+        let value = parse_strict_json(text)?;
+        let manifest: Self = serde_json::from_value(value).map_err(|error| error.to_string())?;
+        manifest.validate()?;
+        Ok(manifest)
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        if self.schema != "turing.graph-component-manifest.v1"
+            || !valid_hex_128(&self.component_id)
+            || !valid_event_type(&self.component_type)
+            || self.component_version == 0
+            || !valid_scope_id(&self.network_id)
+            || !valid_scope_id(&self.tenant_id)
+            || !valid_scope_id(&self.namespace_id)
+            || !valid_sha256(&self.payload_sha256)
+            || self.schema_refs.is_empty()
+            || self.schema_refs.len() > 32
+            || self.interface_refs.len() > 32
+            || self.dependencies.len() > 128
+            || self.required_capabilities.len() > 16
+        {
+            return Err("graph component manifest header is invalid".into());
+        }
+        self.contract_ref.validate()?;
+        self.signer.validate_shape()?;
+
+        let mut schemas = HashSet::new();
+        for schema in &self.schema_refs {
+            if schema.schema_id.trim().is_empty()
+                || schema.schema_id.len() > 128
+                || schema.version == 0
+                || !valid_sha256(&schema.digest_sha256)
+                || !schemas.insert((schema.schema_id.as_str(), schema.version))
+            {
+                return Err("graph component schema reference is invalid or duplicated".into());
+            }
+        }
+
+        let mut interfaces = HashSet::new();
+        for interface in &self.interface_refs {
+            if interface.interface_id.trim().is_empty()
+                || interface.interface_id.len() > 128
+                || interface.version == 0
+                || !valid_sha256(&interface.digest_sha256)
+                || !interfaces.insert((interface.interface_id.as_str(), interface.version))
+            {
+                return Err("graph component interface reference is invalid or duplicated".into());
+            }
+        }
+
+        let mut dependencies = HashSet::new();
+        for dependency in &self.dependencies {
+            if !valid_hex_128(&dependency.component_id)
+                || dependency.component_id == self.component_id
+                || !valid_sha256(&dependency.payload_sha256)
+                || !dependencies.insert(dependency.component_id.as_str())
+            {
+                return Err("graph component dependency is invalid or duplicated".into());
+            }
+        }
+
+        let mut capabilities = HashSet::new();
+        for capability in &self.required_capabilities {
+            if !valid_event_type(capability) || !capabilities.insert(capability) {
+                return Err("graph component capability is invalid or duplicated".into());
+            }
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -360,6 +481,8 @@ mod tests {
     const GRAPH_EVENT: &str = include_str!("../../../fixtures/graph-event-envelope-v1.json");
     const GRAPH_SNAPSHOT: &str = include_str!("../../../fixtures/graph-snapshot-vector-v1.json");
     const GRAPH_CAPABILITY: &str = include_str!("../../../fixtures/graph-capability-v1.json");
+    const GRAPH_COMPONENT_MANIFEST: &str =
+        include_str!("../../../fixtures/graph-component-manifest-v1.json");
 
     #[test]
     fn parses_graph_event_with_explicit_partition_causality() {
@@ -427,6 +550,33 @@ mod tests {
             "\"completeness\": \"complete\", \"unbounded\": true",
         );
         assert!(GraphSnapshotVectorV1::from_json(&unknown).is_err());
+    }
+
+    #[test]
+    fn parses_component_manifest_with_schema_interface_and_dependency_pins() {
+        let manifest = GraphComponentManifestV1::from_json(GRAPH_COMPONENT_MANIFEST)
+            .expect("valid component manifest");
+        assert_eq!(manifest.component_type, "note.markdown");
+        assert_eq!(manifest.schema_refs.len(), 1);
+        assert_eq!(manifest.interface_refs.len(), 1);
+        assert_eq!(manifest.dependencies.len(), 1);
+        assert_eq!(manifest.required_capabilities[0], "artifact.read");
+        assert_eq!(manifest.required_capabilities[1], "graph.read");
+    }
+
+    #[test]
+    fn rejects_component_self_dependency_and_unknown_fields() {
+        let self_dependency = GRAPH_COMPONENT_MANIFEST.replace(
+            "44444444444444444444444444444444",
+            "33333333333333333333333333333333",
+        );
+        assert!(GraphComponentManifestV1::from_json(&self_dependency).is_err());
+
+        let unknown = GRAPH_COMPONENT_MANIFEST.replace(
+            "\"created_at_unix_ms\": 1797960000000",
+            "\"created_at_unix_ms\": 1797960000000, \"unbounded\": true",
+        );
+        assert!(GraphComponentManifestV1::from_json(&unknown).is_err());
     }
 
     #[test]
