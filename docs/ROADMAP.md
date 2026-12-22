@@ -13,7 +13,7 @@ Define canonical event envelope, partition identity/owner epoch, causal dependen
 Two independent local stores; deterministic node/edge placement; cross-shard adjacency; bounded fan-out; vector snapshots; explicit partial results; stale epoch, missing sequence, duplicate/tamper and restart tests.
 
 ## POC 005 — Rust/WASM kernel
-Core IDs, coordinate frames, graph envelope validation and WorldPackage validation. Deterministic scheduler, cancellation, bounded queues, capability registry and resource accounting. Gate: native and browser WASM golden traces match. Requires toolchain and component host.
+Core IDs, coordinate frames, graph envelope validation and WorldPackage validation. Deterministic scheduler, cancellation, bounded queues, capability registry and resource accounting. Gate: native and browser WASM golden traces match. CI Rust toolchain is available; the WASM component host remains to be implemented.
 
 ## POC 006 — Durable graph federation
 Single-writer-per-partition fencing, read-only replica, outbox/inbox, idempotent replay, checkpoint manifest, recovery and fault injection. No multi-master or global ACID claim.
