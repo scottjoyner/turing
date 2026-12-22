@@ -176,7 +176,9 @@ impl<'de> Visitor<'de> for StrictValueVisitor {
         let mut values = Map::new();
         while let Some(key) = object.next_key::<String>()? {
             if values.contains_key(&key) {
-                return Err(de::Error::custom(format!("duplicate JSON object key: {key}")));
+                return Err(de::Error::custom(format!(
+                    "duplicate JSON object key: {key}"
+                )));
             }
             let value = object.next_value::<StrictValue>()?;
             values.insert(key, value.0);
@@ -440,9 +442,18 @@ mod tests {
         let golden: Value = serde_json::from_str(REPLAY_GOLDEN).expect("valid replay golden");
         assert_eq!(golden["schema"], "turing.world-replay-result.v1");
         assert_eq!(golden["world_id"].as_str(), Some(world.world_id.as_str()));
-        assert_eq!(result.event_count as u64, golden["event_count"].as_u64().unwrap());
-        assert_eq!(result.camera_tile_x, golden["camera_tile"]["x"].as_i64().unwrap());
-        assert_eq!(result.camera_tile_z, golden["camera_tile"]["z"].as_i64().unwrap());
+        assert_eq!(
+            result.event_count as u64,
+            golden["event_count"].as_u64().unwrap()
+        );
+        assert_eq!(
+            result.camera_tile_x,
+            golden["camera_tile"]["x"].as_i64().unwrap()
+        );
+        assert_eq!(
+            result.camera_tile_z,
+            golden["camera_tile"]["z"].as_i64().unwrap()
+        );
     }
 
     #[test]
