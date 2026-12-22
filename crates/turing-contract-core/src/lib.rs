@@ -67,3 +67,5 @@ mod tests {
 pub mod canonical;
 
 pub mod auth;
+
+pub mod generation_store;
