@@ -494,3 +494,6 @@ mod tests {
         assert!(WorldEventLogV1::replay_json(&outside, &world).is_err());
     }
 }
+
+#[cfg(target_arch = "wasm32")]
+mod wasm;
