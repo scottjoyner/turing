@@ -65,3 +65,5 @@ mod tests {
 
 // Canonical encoding is structurally bounded but not cryptographically authenticated.
 pub mod canonical;
+
+pub mod auth;
