@@ -51,3 +51,12 @@ jobs:
       - run: cargo install wasm-pack --locked
       - run: wasm-pack build crates/turing-core --target nodejs --out-dir pkg
       - run: node scripts/wasm-replay-smoke.cjs
+      - run: wasm-pack build crates/turing-core --target web --out-dir ../../web/wasm-pkg
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/web/kernel-smoke.html >/dev/null && break; sleep 1; done
+          node scripts/browser-wasm-smoke.cjs
