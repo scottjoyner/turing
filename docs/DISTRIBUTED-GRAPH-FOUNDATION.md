@@ -139,3 +139,31 @@ Use these standards as the initial interoperability candidates, subject to brows
 - Secret custody: host key store/HSM/secure enclave where available; guest WASM receives signing/decryption operations, not raw long-lived private keys.
 
 This is a candidate profile, not an implementation claim or a mandate to force one suite into every environment. Define downgrade protection, suite negotiation, nonce handling, key rotation/revocation, recovery and cross-runtime golden vectors before production. Use audited libraries and protocol implementations only.
+
+## Component manifests: every node carries verifiable dependencies
+
+A graph node is not an untyped bag of properties. Notes, world tiles, geometry,
+model adapters and agent tools are components with a versioned manifest.
+`schemas/graph-component-manifest-v1.schema.json` binds a stable component
+identity/type/version to its payload digest, schema and WIT/interface digests,
+dependency component IDs and payload hashes, required capabilities,
+ContractRegistry reference and signer key ID.
+
+The graph stores relations/provenance; object storage stores large payloads;
+the manifest is the small verification envelope. A host validates the
+manifest, contract policy, signer/revocation state, schemas, interfaces and
+dependency digests before it executes or exposes the component. The ledger
+anchors contract/manifest commitments, not the payload.
+
+ADR 0008 records this boundary. The fixture signature is deliberately invalid.
+The schema and Rust parser validate structure only; canonical signing bytes,
+cryptographic verification, registry resolution, dependency fetching and
+capability admission remain separate gates.
+
+## Component manifest Rust parser
+
+The Rust core now validates component payload digests, schema/interface pins,
+dependency IDs/hashes, capability declarations, contract references and
+signer shape. It rejects self-dependencies and duplicate references. The
+signature remains a placeholder and is not verified. The component-manifest
+parser is awaiting the latest native/WASM CI run.
