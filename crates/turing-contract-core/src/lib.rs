@@ -62,3 +62,6 @@ mod tests {
     #[test] fn rejects_missing_graph_pin() { let mut m=manifest(); m.graph_revision=0; assert_eq!(validate(&m,&policy()),Err(Reject::Graph)); }
     #[test] fn rejects_unbounded_capabilities() { let m=ComponentManifest { capabilities: &["a";33], ..manifest() }; assert_eq!(validate(&m,&policy()),Err(Reject::Bounds)); }
 }
+
+// Canonical encoding is structurally bounded but not cryptographically authenticated.
+pub mod canonical;
