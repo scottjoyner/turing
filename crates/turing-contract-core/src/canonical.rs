@@ -41,5 +41,5 @@ mod tests{
  #[test]fn reject_unsorted(){let mut b=fixture();b.capabilities=&["world.render","graph.read"];assert_eq!(encode(&b),Err(Error::Unsorted));}
  #[test]fn reject_duplicate(){let mut b=fixture();b.capabilities=&["graph.read","graph.read"];assert_eq!(encode(&b),Err(Error::Duplicate));}
  #[test]fn reject_empty(){let mut b=fixture();b.issuer="";assert_eq!(encode(&b),Err(Error::Empty));}
- #[test]fn reject_overlong(){let mut b=fixture();b.component=&"x".repeat(129);assert_eq!(encode(&b),Err(Error::Bounds));}
+ #[test]fn reject_overlong(){let mut b=fixture();let long="x".repeat(129);b.component=&long;assert_eq!(encode(&b),Err(Error::Bounds));}
 }
