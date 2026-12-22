@@ -50,3 +50,7 @@ The Rust workspace is the intended systems foundation. Rust/WASM build qualifica
 ## Principles
 
 Preserve source footage; hash-link derived assets; keep uncertainty explicit; stream bounded world regions; make simulation/replay deterministic; keep agent proposals separate from authorized state changes. SensorGraph remains the semantic/sensor graph implementation consumed through an adapter; FleetGraph is a candidate local backend. Magnitude/Strata provide planning and evidence verification, not authorization. The contract ledger anchors contract truth, not external-world truth.
+
+
+## Rust WorldPackage parity
+The Rust core now parses and validates the same WorldPackage v1 and event-log contract, including duplicate-key rejection and deterministic replay. GitHub Actions qualifies rustfmt, Clippy, native tests and wasm32 compilation. The WASM module is compiled but not yet instantiated in the browser.
