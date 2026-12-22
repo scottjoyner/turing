@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import {
+  parseWorldPackageJson, parseWorldEventLogJson,
+  validateWorldPackage, validateWorldEventLog
+} from "./world-package.js";
+
+const worldText = await readFile(new URL("../fixtures/world-package-v1.json", import.meta.url), "utf8");
+const eventText = await readFile(new URL("../fixtures/world-events-v1.json", import.meta.url), "utf8");
+const world = parseWorldPackageJson(worldText);
+
+test("accepts the versioned WorldPackage fixture and verifies every tile asset hash", async () => {
+  assert.equal(world.world_id, "turing-demo-world");
+  assert.equal(world.tiles.length, 4);
+  assert.equal(world.tile_size_meters, 64);
+  for (const tile of world.tiles) {
+    const bytes = await readFile(new URL("../" + tile.asset_path, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), tile.content_sha256);
+  }
+});
+
+test("rejects unsupported coordinate frames and invalid bounds", () => {
+  const wrongFrame = JSON.parse(worldText); wrongFrame.coordinate_frame = "unknown";
+  assert.throws(() => validateWorldPackage(wrongFrame), /header/);
+  const inverted = JSON.parse(worldText); inverted.bounds.max_x = inverted.bounds.min_x;
+  assert.throws(() => validateWorldPackage(inverted), /bounds/);
+});
+
+test("rejects duplicate tiles and out-of-bounds tile references", () => {
+  const duplicate = JSON.parse(worldText); duplicate.tiles.push({...duplicate.tiles[0]});
+  assert.throws(() => validateWorldPackage(duplicate), /duplicate/);
+  const outside = JSON.parse(worldText); outside.tiles[0].x = 99;
+  assert.throws(() => validateWorldPackage(outside), /outside/);
+});
+
+test("rejects unknown fields and duplicate JSON keys", () => {
+  assert.throws(() => parseWorldPackageJson(worldText.replace('"world_id": "turing-demo-world"', '"world_id": "turing-demo-world", "world_id": "shadow"')), /duplicate/);
+  const extra = JSON.parse(worldText); extra.admin = true;
+  assert.throws(() => validateWorldPackage(extra), /fields/);
+});
+
+test("replays the event fixture to a deterministic final tile", () => {
+  const result = parseWorldEventLogJson(eventText, world);
+  assert.deepEqual(result, {world_id:"turing-demo-world",event_count:5,camera_tile:{x:0,z:2}});
+  assert.deepEqual(parseWorldEventLogJson(eventText, world), result);
+});
+
+test("rejects event gaps, unsupported events and out-of-world replay", () => {
+  const gap = JSON.parse(eventText); gap.events[1].seq = 4;
+  assert.throws(() => validateWorldEventLog(gap, world), /contiguous/);
+  const unknown = JSON.parse(eventText); unknown.events[0].type = "graph.write";
+  assert.throws(() => validateWorldEventLog(unknown, world), /unsupported/);
+  const outside = JSON.parse(eventText); outside.events = [{seq:0,type:"camera.move",dx:9,dz:0}];
+  assert.throws(() => validateWorldEventLog(outside, world), /leaves world bounds/);
+});
+
+test("rejects event logs bound to another world", () => {
+  const other = JSON.parse(eventText); other.world_id = "other-world";
+  assert.throws(() => validateWorldEventLog(other, world), /another world/);
+});
