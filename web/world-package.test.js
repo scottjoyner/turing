@@ -9,6 +9,7 @@ import {
 
 const worldText = await readFile(new URL("../fixtures/world-package-v1.json", import.meta.url), "utf8");
 const eventText = await readFile(new URL("../fixtures/world-events-v1.json", import.meta.url), "utf8");
+const replayGolden = JSON.parse(await readFile(new URL("../fixtures/world-replay-result-v1.json", import.meta.url), "utf8"));
 const world = parseWorldPackageJson(worldText);
 
 test("accepts the versioned WorldPackage fixture and verifies every tile asset hash", async () => {
@@ -45,7 +46,7 @@ test("rejects unknown fields and duplicate JSON keys", () => {
 
 test("replays the event fixture to a deterministic final tile", () => {
   const result = parseWorldEventLogJson(eventText, world);
-  assert.deepEqual(result, {world_id:"turing-demo-world",event_count:5,camera_tile:{x:0,z:2}});
+  assert.deepEqual({schema:"turing.world-replay-result.v1",world_id:result.world_id,event_count:result.event_count,camera_tile:result.camera_tile}, replayGolden);
   assert.deepEqual(parseWorldEventLogJson(eventText, world), result);
 });
 
