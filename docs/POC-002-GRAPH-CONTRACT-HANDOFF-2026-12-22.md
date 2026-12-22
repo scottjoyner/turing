@@ -73,3 +73,10 @@ Status: POC 001 and browser-side POC 002 are implemented. Distributed graph and 
 ## CI closeout
 - Pull-request workflow run 51163389674: browser, Rust and schema jobs PASS.
 - Push workflow run 51163373551: Rust and schema jobs PASS; browser job was still in progress at handoff update.
+
+
+## Rust parity closeout
+- Rust turing-core now parses and validates WorldPackage v1 and event-log v1 using strict duplicate-key rejection, typed schema checks and bounded deterministic replay.
+- Shared golden result fixture: fixtures/world-replay-result-v1.json, consumed by both browser and Rust tests.
+- GitHub Actions run 51164670124 on commit 3ae4c9fd8bea008678a0835c8dfe3d4f7dc34330: rustfmt, Clippy, native Rust tests, wasm32 compilation, browser tests and schema validation all PASS.
+- WASM compilation is qualified; browser instantiation/invocation is not yet implemented. Rust core validates content-addressed path/digest shape but does not read/verify tile asset bytes.
