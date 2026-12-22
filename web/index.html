@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turing — World Runtime POC</title><link rel="stylesheet" href="./style.css"></head>
+<body><header><div><p class="eyebrow">TURING / PROOF OF CONCEPT 001</p><h1>World runtime</h1><p class="sub">Deterministic spatial tiles · bounded streaming · replayable camera</p></div><div class="status">● LOCAL SIMULATION</div></header>
+<main><section class="viewport"><canvas id="world" aria-label="Synthetic tiled world visualization"></canvas><div class="overlay"><span id="position">x 0 · z 0</span><span id="tick">tick 0</span></div></section>
+<section class="controls"><div><label>Camera speed</label><input id="speed" type="range" min="1" max="8" value="3"></div><div><button id="pause">Pause</button><button id="reset" class="secondary">Reset</button></div></section>
+<section class="metrics"><article><small>ACTIVE TILES</small><strong id="active">0</strong></article><article><small>VISIBLE TILES</small><strong id="visible">0</strong></article><article><small>LOGICAL RESIDENCY BUDGET</small><strong id="budget">0 KB</strong></article><article><small>DETERMINISTIC STATE</small><strong id="state">—</strong></article></section>
+<p class="note">Synthetic data only. Residency is a logical POC budget, not measured GPU or process memory. No source footage is read or modified.</p></main><script type="module" src="./main.js"></script></body></html>
