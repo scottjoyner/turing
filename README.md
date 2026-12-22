@@ -40,3 +40,6 @@ It verifies the existing SensorGraft Strata evidence v1 envelope against
 Magnitude's checked-in golden receipt. This is a local contract/parity test,
 not a live graph connector, authenticated source, or production integration.
 Run `npm test` to exercise both the tile-world and evidence-contract tests.
+
+## POC 002 — WorldPackage and deterministic replay
+Run python3 -m http.server 8000 from the repository root and open http://localhost:8000/web/world-package-demo.html. The browser validates a versioned manifest, verifies every synthetic tile asset by SHA-256, and replays an ordered camera event log. This is a synthetic contract POC; it does not ingest real footage or connect to a live SensorGraph service.
