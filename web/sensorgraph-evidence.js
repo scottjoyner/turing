@@ -56,6 +56,11 @@ function scanJson(text) {
   object(); ws();
   if (i !== text.length) throw new TypeError("trailing JSON data");
 }
+export function assertNoDuplicateJsonKeys(text) {
+  if (typeof text !== "string") throw new TypeError("JSON input must be text");
+  scanJson(text);
+}
+
 function hexBytes(hex) {
   if (!HEX.test(hex)) throw new TypeError("expected lowercase SHA-256 hex");
   return Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16));
