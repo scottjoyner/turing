@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAIRS = (
     ("schemas/world-package-v1.schema.json", "fixtures/world-package-v1.json"),
     ("schemas/world-event-log-v1.schema.json", "fixtures/world-events-v1.json"),
+    ("schemas/world-replay-result-v1.schema.json", "fixtures/world-replay-result-v1.json"),
     ("schemas/sensorgraft-strata-source-evidence-v1.schema.json", "fixtures/sensorgraft-strata-source-evidence-v1.json"),
     ("schemas/graph-event-envelope-v1.schema.json", "fixtures/graph-event-envelope-v1.json"),
     ("schemas/graph-snapshot-vector-v1.schema.json", "fixtures/graph-snapshot-vector-v1.json"),
