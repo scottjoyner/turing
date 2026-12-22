@@ -114,3 +114,15 @@ No global ACID, arbitrary multi-master writes, global total ordering, unrestrict
 - Revoked key/capability is rejected at the policy version specified by the contract.
 - A valid checkpoint commitment does not elevate source-reported evidence into authenticated truth.
 - Native and WASM validators produce identical accept/reject results for the same golden vectors.
+
+## Contract artifacts added in the first design pass
+
+Draft v1 JSON Schemas and fixtures now exist for:
+
+- `schemas/graph-event-envelope-v1.schema.json` — partition epoch/sequence, event identity, causal parents, payload digest, contract reference, signer and clock uncertainty.
+- `schemas/graph-snapshot-vector-v1.schema.json` — sorted per-partition owner epochs, high-water sequences and checkpoint roots, plus explicit complete/partial status.
+- `schemas/graph-capability-v1.schema.json` — audience/subject, operation and partition scope, hard query budgets, validity window, nonce, policy reference and issuer.
+
+The fixtures use an all-`A` placeholder in signature fields. They are shape/contract fixtures only and MUST NOT pass cryptographic verification. The current Node tests check fixture invariants; JSON Schema conformance is separately checked with Python `jsonschema` in the development qualification. No signature, capability, consensus or distributed query implementation is claimed yet.
+
+These schemas are intentionally a first draft. Before a wire protocol is frozen, specify canonical signing bytes (prefer a deterministic encoding), domain separation, signature suite registry, key lifecycle, causal-parent rules, partition placement/migration and snapshot completeness algorithm. JSON is the human-readable diagnostic form, not implicitly the signed byte representation.
