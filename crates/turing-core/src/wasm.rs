@@ -1,3 +1,4 @@
+use crate::bias_overlay::BiasOverlayV1;
 use crate::graph_sim::GraphSimulator;
 use crate::{WorldEventLogV1, WorldPackageV1};
 use wasm_bindgen::prelude::*;
@@ -28,4 +29,15 @@ pub fn graph_sim_snapshot(
         .snapshot_vector(&id_refs, completeness, created_at_unix_ms)
         .map_err(|e| JsValue::from_str(&e))?;
     serde_json::to_string(&snapshot).map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+#[wasm_bindgen]
+pub fn render_bias_overlay(
+    overlay_json: &str,
+    scope: &str,
+    now_unix_ms: u64,
+    limit: u32,
+) -> Result<String, JsValue> {
+    let overlay = BiasOverlayV1::from_json(overlay_json).map_err(|e| JsValue::from_str(&e))?;
+    Ok(overlay.render_overlay(scope, now_unix_ms, limit as usize))
 }
