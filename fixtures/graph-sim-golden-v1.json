@@ -1,0 +1,154 @@
+{
+  "schema": "turing.graph-sim-golden.v1",
+  "journal": [
+    {
+      "record": "header",
+      "schema": "turing.graph-sim-journal.v1",
+      "network_id": "turing-devnet",
+      "tenant_id": "demo-tenant",
+      "namespace_id": "world-context",
+      "placement_version": 1,
+      "contract_ref": {
+        "registry_id": "local-test-registry",
+        "contract_id": "world-observation-v1",
+        "version": 1,
+        "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "record": "event",
+      "event": {
+        "envelope": {
+          "schema": "turing.graph-event-envelope.v1",
+          "network_id": "turing-devnet",
+          "tenant_id": "demo-tenant",
+          "namespace_id": "world-context",
+          "partition_id": "p-world-0000",
+          "partition_epoch": 1,
+          "sequence": 1,
+          "event_id": "0000000000000000000000000000000b",
+          "event_type": "world.node.put",
+          "subject_id": "00000000000000000000000000000001",
+          "causal_parents": [],
+          "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+          "contract_ref": {
+            "registry_id": "local-test-registry",
+            "contract_id": "world-observation-v1",
+            "version": 1,
+            "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "signer": {
+            "key_id": "demo:ingest:01",
+            "suite_id": "ed25519-v1",
+            "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "created_at_unix_ms": 1797960000000,
+          "clock_uncertainty_ms": 25
+        },
+        "mutation": {
+          "kind": "put_node",
+          "node_id": "00000000000000000000000000000001",
+          "partition_key": "node-a-0",
+          "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000065"
+        }
+      }
+    },
+    {
+      "record": "event",
+      "event": {
+        "envelope": {
+          "schema": "turing.graph-event-envelope.v1",
+          "network_id": "turing-devnet",
+          "tenant_id": "demo-tenant",
+          "namespace_id": "world-context",
+          "partition_id": "p-world-0001",
+          "partition_epoch": 1,
+          "sequence": 1,
+          "event_id": "0000000000000000000000000000000c",
+          "event_type": "world.node.put",
+          "subject_id": "00000000000000000000000000000002",
+          "causal_parents": [],
+          "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+          "contract_ref": {
+            "registry_id": "local-test-registry",
+            "contract_id": "world-observation-v1",
+            "version": 1,
+            "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "signer": {
+            "key_id": "demo:ingest:01",
+            "suite_id": "ed25519-v1",
+            "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "created_at_unix_ms": 1797960000000,
+          "clock_uncertainty_ms": 25
+        },
+        "mutation": {
+          "kind": "put_node",
+          "node_id": "00000000000000000000000000000002",
+          "partition_key": "node-b-0",
+          "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000065"
+        }
+      }
+    },
+    {
+      "record": "event",
+      "event": {
+        "envelope": {
+          "schema": "turing.graph-event-envelope.v1",
+          "network_id": "turing-devnet",
+          "tenant_id": "demo-tenant",
+          "namespace_id": "world-context",
+          "partition_id": "p-world-0000",
+          "partition_epoch": 1,
+          "sequence": 2,
+          "event_id": "0000000000000000000000000000000d",
+          "event_type": "world.edge.put",
+          "subject_id": "00000000000000000000000000000003",
+          "causal_parents": [
+            {
+              "partition_id": "p-world-0001",
+              "partition_epoch": 1,
+              "sequence": 1
+            }
+          ],
+          "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+          "contract_ref": {
+            "registry_id": "local-test-registry",
+            "contract_id": "world-observation-v1",
+            "version": 1,
+            "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "signer": {
+            "key_id": "demo:ingest:01",
+            "suite_id": "ed25519-v1",
+            "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "created_at_unix_ms": 1797960000000,
+          "clock_uncertainty_ms": 25
+        },
+        "mutation": {
+          "kind": "put_edge",
+          "edge_id": "00000000000000000000000000000003",
+          "edge_key": "edge-a-b-0",
+          "from_node": "00000000000000000000000000000001",
+          "to_node": "00000000000000000000000000000002",
+          "payload_sha256": "00000000000000000000000000000000000000000000000000000000000000ca"
+        }
+      }
+    }
+  ],
+  "expected": {
+    "p-world-0000": {
+      "owner_epoch": 1,
+      "high_water_sequence": 2,
+      "checkpoint_sha256": "3082dcccc1c5c5d1e658a4a9db2d076d9f85c9ef788c60bddcf873d78ae83ff9"
+    },
+    "p-world-0001": {
+      "owner_epoch": 1,
+      "high_water_sequence": 1,
+      "checkpoint_sha256": "331dbdbdd4340cef96e9724eff6cad34ec065061992a853f6a87bc1b78ff72a8"
+    },
+    "snapshot_id": "c1bf0e4ac9231b5dd9f1d392b929dbaa"
+  }
+}
