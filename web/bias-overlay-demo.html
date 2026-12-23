@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turing Bias Overlay Demo</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>body{max-width:900px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif}pre{white-space:pre-wrap;background:#111;color:#e6e6e6;padding:1rem;border-radius:8px}</style>
+</head>
+<body>
+  <h1>Bias Overlay Demo</h1>
+  <p>Stable session prefix stays cacheable. This overlay is computed late and appended at turn tail; evidence events self-correct bias over time.</p>
+  <pre id="out">Loading...</pre>
+  <script type="module">
+    import { applyBiasEvidence, renderBiasOverlay } from './bias-overlay.js';
+    const overlay = await (await fetch('../fixtures/bias-overlay-v1.json')).json();
+    const eventsText = await (await fetch('../fixtures/bias-events.jsonl')).text();
+    const byId = new Map(overlay.records.map(r => [r.bias_id, structuredClone(r)]));
+    for (const line of eventsText.split(/\n/).map(l=>l.trim()).filter(Boolean)) {
+      const e = JSON.parse(line);
+      const rec = byId.get(e.bias_id);
+      if (rec) byId.set(e.bias_id, applyBiasEvidence(rec, {observed_at_unix_ms:e.ts_ms, source:e.source, outcome:e.outcome, note:e.note}, e.ts_ms));
+    }
+    overlay.records = [...byId.values()];
+    document.getElementById('out').textContent = renderBiasOverlay(overlay, 'host:x1-370/build', 1798762000000, 8);
+  </script>
+</body>
+</html>
