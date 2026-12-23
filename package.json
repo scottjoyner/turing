@@ -1,1 +1,10 @@
-{"name":"turing-world-poc","private":true,"type":"module","scripts":{"test":"node --test web/*.test.js"}}
+{
+  "name": "turing-world-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/*.test.js",
+    "demo:bias": "node web/bias-overlay-cli.js --overlay fixtures/bias-overlay-v1.json --events fixtures/bias-events.jsonl --scope host:x1-370/build --now-ms 1798762000000 --limit 8",
+    "demo:graph": "node web/graph-sim-cli.js query fixtures/graph-sim-golden-v1.json --root 00000000000000000000000000000001 --now-ms 1797960000000"
+  }
+}
