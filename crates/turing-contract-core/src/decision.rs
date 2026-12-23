@@ -1,12 +1,12 @@
 //! Portable verification decision. Persistence is deliberately delegated to a host.
-use crate::{auth::{self,SignedContract,TrustRoot},canonical::Contract};
+use crate::{auth::{self,SignedContract,TrustRoot}};
 /// Host must provide independently authenticated trust roots and durable monotonic generation.
 pub fn decide(signed:&SignedContract<'_>,roots:&[TrustRoot<'_>],high_water:u64)->Result<[u8;32],auth::AuthError>{
  auth::verify(signed,roots,high_water)
 }
 #[cfg(test)]
 mod tests {
- use super::*;use crate::canonical::encode;
+ use super::*;use crate::canonical::{encode,Contract};
  use ed25519_dalek::{Signer,SigningKey};
  #[test]fn portable_signed_decision(){
   let key=SigningKey::from_bytes(&[11u8;32]); // TEST ONLY
