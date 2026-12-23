@@ -37,6 +37,24 @@ export function selectBiasOverlay(overlay, scope, nowUnixMs, limit) {
     .map((x) => x.record);
 }
 
+export function applyBiasEvidence(record, evidence, nowUnixMs) {
+  const next = structuredClone(record);
+  next.evidence = [...(next.evidence ?? []), evidence];
+  if (next.evidence.length > 16) next.evidence = next.evidence.slice(next.evidence.length - 16);
+  if (evidence.outcome === 'confirm') {
+    next.support_count = (next.support_count ?? 0) + 1;
+    next.last_confirmed_at_unix_ms = nowUnixMs;
+    next.confidence = Math.max(0, Math.min(1, next.confidence + (1 - next.confidence) * 0.1));
+    if (next.status === 'expired') next.status = 'active';
+  } else if (evidence.outcome === 'contradict') {
+    next.contradict_count = (next.contradict_count ?? 0) + 1;
+    next.last_contradicted_at_unix_ms = nowUnixMs;
+    next.confidence = Math.max(0, Math.min(1, next.confidence * 0.5));
+    if (next.confidence < 0.25) next.status = 'superseded';
+  }
+  return next;
+}
+
 export function renderBiasOverlay(overlay, scope, nowUnixMs, limit) {
   const selected = selectBiasOverlay(overlay, scope, nowUnixMs, limit);
   let out = '## Current Bias Overlay (advisory; verify before destructive use)\n';
