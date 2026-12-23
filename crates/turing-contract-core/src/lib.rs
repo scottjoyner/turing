@@ -73,3 +73,5 @@ pub mod generation_store;
 pub mod admission;
 
 pub mod decision;
+
+pub mod host_admission;
