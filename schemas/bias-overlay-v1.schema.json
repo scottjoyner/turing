@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turing.local/schemas/bias-overlay-v1.schema.json",
+  "title": "Turing Bias Overlay v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "overlay_id", "generated_at_unix_ms", "records"],
+  "properties": {
+    "schema": { "const": "turing.bias-overlay.v1" },
+    "overlay_id": { "type": "string", "minLength": 1 },
+    "generated_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "session_id": { "type": "string" },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bias_id", "subject", "claim", "scope", "confidence", "status",
+        "support_count", "contradict_count", "last_confirmed_at_unix_ms",
+        "last_contradicted_at_unix_ms", "ttl_seconds", "evidence"
+      ],
+      "properties": {
+        "bias_id": { "type": "string", "minLength": 1 },
+        "subject": { "type": "string", "minLength": 1 },
+        "claim": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "status": { "enum": ["active", "superseded", "retracted", "expired"] },
+        "support_count": { "type": "integer", "minimum": 0 },
+        "contradict_count": { "type": "integer", "minimum": 0 },
+        "last_confirmed_at_unix_ms": { "type": "integer", "minimum": 0 },
+        "last_contradicted_at_unix_ms": { "type": "integer", "minimum": 0 },
+        "ttl_seconds": { "type": "integer", "minimum": 0 },
+        "supersedes": { "type": "string" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_at_unix_ms", "source", "outcome", "note"],
+      "properties": {
+        "observed_at_unix_ms": { "type": "integer", "minimum": 0 },
+        "source": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["confirm", "contradict", "neutral"] },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}
