@@ -72,6 +72,17 @@ Bias updates are evidence-driven:
   smaller prompt; do it at explicit boundaries.
 - Do not splice updated facts into old turns; append corrections.
 
+## Evidence event log (JSONL)
+
+Append-only, one event per line (cache-safe; no prefix rewrite):
+
+```json
+{"ts_ms":1798761600000,"bias_id":"b-0042","outcome":"confirm","source":"test","note":"build passed"}
+{"ts_ms":1798761700000,"bias_id":"b-0042","outcome":"contradict","source":"user","note":"path changed"}
+```
+
+Reducers (`apply_evidence` / `applyBiasEvidence`) fold events into current record state.
+
 ## Safety
 
 - Bias is advisory working knowledge, not authority.
