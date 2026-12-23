@@ -1,3 +1,4 @@
+import { SIM_PARTITIONS } from './graph-sim.js';
 import { checkpointSha256 } from './graph-sim-hash.js';
 
 function partitionViewAt(events, partitionId, sequence) {
@@ -21,7 +22,17 @@ export function readSnapshotFromJournal(journal, snapshot, roots, budgets) {
   const snapIds = new Set(snapshot.partitions.map((p) => p.partition_id));
   const nodesById = new Map();
   const edgesById = new Map();
-  const missing = new Set();
+  const missing = new Set(SIM_PARTITIONS.filter((id) => !snapIds.has(id)));
+  if (snapshot.completeness === 'complete' && missing.size) throw new Error('complete snapshot omits a local partition');
+  const locations = new Map();
+  for (const entry of events) {
+    if (entry.record === 'event' && entry.event.mutation.kind === 'put_node') locations.set(entry.event.mutation.node_id, entry.event.envelope.partition_id);
+  }
+  const markAbsent = (id) => {
+    const partition = locations.get(id);
+    if (partition && !snapIds.has(partition)) missing.add(partition);
+    else unknown.add(id);
+  };
   const unknown = new Set();
   const truncation = new Set();
 
@@ -35,9 +46,9 @@ export function readSnapshotFromJournal(journal, snapshot, roots, budgets) {
 
   // mark cross_partition from node locations
   for (const edge of edgesById.values()) {
-    const from = nodesById.get(edge.from_node);
-    const to = nodesById.get(edge.to_node);
-    edge.cross_partition = Boolean(from && to && from.partition_id !== to.partition_id);
+    const from = locations.get(edge.from_node);
+    const to = locations.get(edge.to_node);
+    edge.cross_partition = Boolean(from && to && from !== to);
   }
 
   const incident = new Map();
@@ -55,7 +66,7 @@ export function readSnapshotFromJournal(journal, snapshot, roots, budgets) {
   let estBytes = 0;
   for (const root of [...new Set(roots)].sort()) {
     if (nodesById.has(root)) queue.push([root, 0]);
-    else unknown.add(root);
+    else markAbsent(root);
   }
 
   while (queue.length) {
@@ -91,7 +102,7 @@ export function readSnapshotFromJournal(journal, snapshot, roots, budgets) {
       estBytes += edgeBytes;
       visitedEdges.set(edgeId, edgeView);
       if (!visitedNodes.has(neighbor) && nodesById.has(neighbor) && !queue.some(([q]) => q === neighbor)) queue.push([neighbor, depth + 1]);
-      else if (!nodesById.has(neighbor)) unknown.add(neighbor);
+      else if (!nodesById.has(neighbor)) markAbsent(neighbor);
     }
   }
 

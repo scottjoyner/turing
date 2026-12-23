@@ -46,7 +46,10 @@ test('partial snapshot reports missing partition explicitly', () => {
   assert.equal(result.completeness, 'partial');
   assert.deepEqual(result.missing_partitions, ['p-world-0001']);
   assert.equal(result.nodes.length, 1);
-  assert.equal(result.edges.length, 0);
+  assert.equal(result.edges.length, 1);
+  assert.equal(result.edges[0].cross_partition, true);
+  assert.deepEqual(result.unknown_nodes, []);
+  assert.throws(() => readSnapshotFromJournal(golden.journal, { ...snapshot, completeness: 'complete' }, [], {}), /complete snapshot omits/);
 });
 
 test('max_hops truncation is explicit', () => {
