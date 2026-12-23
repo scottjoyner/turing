@@ -1,0 +1,29 @@
+{
+  "schema": "turing.graph-snapshot-vector.v1",
+  "network_id": "turing-devnet",
+  "tenant_id": "demo-tenant",
+  "namespace_id": "world-context",
+  "snapshot_id": "fedcba9876543210fedcba9876543210",
+  "contract_ref": {
+    "registry_id": "local-test-registry",
+    "contract_id": "world-observation-v1",
+    "version": 1,
+    "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "partitions": [
+    {
+      "partition_id": "p-world-0000",
+      "owner_epoch": 2,
+      "high_water_sequence": 19,
+      "checkpoint_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partition_id": "p-world-0001",
+      "owner_epoch": 3,
+      "high_water_sequence": 42,
+      "checkpoint_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "completeness": "complete",
+  "created_at_unix_ms": 1797960000000
+}

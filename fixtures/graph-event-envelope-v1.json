@@ -1,0 +1,29 @@
+{
+  "schema": "turing.graph-event-envelope.v1",
+  "network_id": "turing-devnet",
+  "tenant_id": "demo-tenant",
+  "namespace_id": "world-context",
+  "partition_id": "p-world-0001",
+  "partition_epoch": 3,
+  "sequence": 42,
+  "event_id": "0123456789abcdef0123456789abcdef",
+  "event_type": "world.node.observed",
+  "subject_id": "abcdef0123456789abcdef0123456789",
+  "causal_parents": [
+    { "partition_id": "p-world-0000", "partition_epoch": 2, "sequence": 19 }
+  ],
+  "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "contract_ref": {
+    "registry_id": "local-test-registry",
+    "contract_id": "world-observation-v1",
+    "version": 1,
+    "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "signer": {
+    "key_id": "demo:ingest:01",
+    "suite_id": "ed25519-v1",
+    "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "created_at_unix_ms": 1797960000000,
+  "clock_uncertainty_ms": 25
+}

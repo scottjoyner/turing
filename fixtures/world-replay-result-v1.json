@@ -1,0 +1,6 @@
+{
+  "schema": "turing.world-replay-result.v1",
+  "world_id": "turing-demo-world",
+  "event_count": 5,
+  "camera_tile": { "x": 0, "z": 2 }
+}

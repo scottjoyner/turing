@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:turing:schema:graph-event-envelope-v1",
+  "title": "Turing federated graph event envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "network_id", "tenant_id", "namespace_id", "partition_id", "partition_epoch", "sequence", "event_id", "event_type", "subject_id", "causal_parents", "payload_sha256", "contract_ref", "signer", "created_at_unix_ms", "clock_uncertainty_ms"],
+  "properties": {
+    "schema": { "const": "turing.graph-event-envelope.v1" },
+    "network_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "tenant_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "namespace_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "partition_id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$" },
+    "partition_epoch": { "type": "integer", "minimum": 1 },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "event_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "event_type": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$" },
+    "subject_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "causal_parents": {
+      "type": "array", "maxItems": 64,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["partition_id", "partition_epoch", "sequence"],
+        "properties": {
+          "partition_id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$" },
+          "partition_epoch": { "type": "integer", "minimum": 1 },
+          "sequence": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "payload_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "contract_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["registry_id", "contract_id", "version", "digest_sha256"],
+      "properties": {
+        "registry_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "contract_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": "integer", "minimum": 1 },
+        "digest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "signer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key_id", "suite_id", "signature_base64url"],
+      "properties": {
+        "key_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "suite_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+        "signature_base64url": { "type": "string", "pattern": "^[A-Za-z0-9_-]{80,128}$" }
+      }
+    },
+    "created_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "clock_uncertainty_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 }
+  }
+}

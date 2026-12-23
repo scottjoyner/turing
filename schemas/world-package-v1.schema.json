@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:turing:schema:world-package-v1",
+  "title": "Turing WorldPackage v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "world_id", "coordinate_frame", "tile_size_meters", "bounds", "tiles"],
+  "properties": {
+    "schema": { "const": "turing.world-package.v1" },
+    "world_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "coordinate_frame": { "const": "right-handed-y-up-meters" },
+    "tile_size_meters": { "type": "number", "exclusiveMinimum": 0, "maximum": 4096 },
+    "bounds": {
+      "type": "object", "additionalProperties": false,
+      "required": ["min_x", "min_z", "max_x", "max_z"],
+      "properties": {
+        "min_x": { "type": "integer" }, "min_z": { "type": "integer" },
+        "max_x": { "type": "integer" }, "max_z": { "type": "integer" }
+      }
+    },
+    "tiles": {
+      "type": "array", "maxItems": 4096,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["level", "x", "z", "asset_path", "content_sha256"],
+        "properties": {
+          "level": { "type": "integer", "const": 0 },
+          "x": { "type": "integer" }, "z": { "type": "integer" },
+          "asset_path": { "type": "string", "pattern": "^assets/tiles/[0-9a-f]{64}\\.json$" },
+          "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "turing.world-event-log.v1",
+  "world_id": "turing-demo-world",
+  "events": [
+    { "seq": 0, "type": "camera.move", "dx": 1, "dz": 0 },
+    { "seq": 1, "type": "camera.move", "dx": 2, "dz": 1 },
+    { "seq": 2, "type": "camera.move", "dx": -1, "dz": 1 },
+    { "seq": 3, "type": "camera.reset" },
+    { "seq": 4, "type": "camera.move", "dx": 0, "dz": 2 }
+  ]
+}

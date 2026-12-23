@@ -1,0 +1,43 @@
+{
+  "schema": "turing.graph-component-manifest.v1",
+  "component_id": "33333333333333333333333333333333",
+  "component_type": "note.markdown",
+  "component_version": 1,
+  "network_id": "turing-devnet",
+  "tenant_id": "demo-tenant",
+  "namespace_id": "world-context",
+  "payload_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "schema_refs": [
+    {
+      "schema_id": "note.markdown.payload.v1",
+      "version": 1,
+      "digest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "interface_refs": [
+    {
+      "interface_id": "turing.component.read.v1",
+      "version": 1,
+      "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "dependencies": [
+    {
+      "component_id": "44444444444444444444444444444444",
+      "payload_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "required_capabilities": ["artifact.read", "graph.read"],
+  "contract_ref": {
+    "registry_id": "local-test-registry",
+    "contract_id": "world-component-policy",
+    "version": 1,
+    "digest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "signer": {
+    "key_id": "demo:component:publisher-01",
+    "suite_id": "ed25519-v1",
+    "signature_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "created_at_unix_ms": 1797960000000
+}
