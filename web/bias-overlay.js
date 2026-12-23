@@ -55,6 +55,12 @@ export function applyBiasEvidence(record, evidence, nowUnixMs) {
   return next;
 }
 
+export function applyBiasEvidenceStream(record, events) {
+  let next = record;
+  for (const [evidence, nowUnixMs] of events) next = applyBiasEvidence(next, evidence, nowUnixMs);
+  return next;
+}
+
 export function renderBiasOverlay(overlay, scope, nowUnixMs, limit) {
   const selected = selectBiasOverlay(overlay, scope, nowUnixMs, limit);
   let out = '## Current Bias Overlay (advisory; verify before destructive use)\n';
