@@ -31,6 +31,28 @@ export function checkpointSha256(journalEvents, partitionId, ownerEpoch, sequenc
   return sha256Hex(parts);
 }
 
+export function snapshotFromJournal(journalEvents, { networkId, tenantId, namespaceId, completeness, createdAtUnixMs, contractRef }) {
+  const partitionIds = [...new Set(journalEvents.filter((e) => e.record === 'event').map((e) => e.event.envelope.partition_id))].sort();
+  const partitions = partitionIds.map((partitionId) => {
+    const events = journalEvents.filter((e) => e.record === 'event' && e.event.envelope.partition_id === partitionId);
+    const ownerEpoch = events.length ? events[events.length - 1].event.envelope.partition_epoch : 1;
+    const highWaterSequence = events.length;
+    const checkpoint_sha256 = checkpointSha256(journalEvents, partitionId, ownerEpoch, highWaterSequence);
+    return { partition_id: partitionId, owner_epoch: ownerEpoch, high_water_sequence: highWaterSequence, checkpoint_sha256 };
+  });
+  return {
+    schema: 'turing.graph-snapshot-vector.v1',
+    network_id: networkId,
+    tenant_id: tenantId,
+    namespace_id: namespaceId,
+    snapshot_id: snapshotId({ networkId, tenantId, namespaceId, completeness, partitions }),
+    contract_ref: contractRef,
+    partitions,
+    completeness,
+    created_at_unix_ms: createdAtUnixMs,
+  };
+}
+
 export function snapshotId({ networkId, tenantId, namespaceId, completeness, partitions }) {
   const parts = [Buffer.from('turing.graph-sim-snapshot.v1\n')];
   const pushField = (buf) => { parts.push(u64be(buf.length)); parts.push(buf); };

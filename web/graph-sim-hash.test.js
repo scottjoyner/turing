@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkpointSha256, snapshotId } from './graph-sim-hash.js';
+import { checkpointSha256, snapshotId, snapshotFromJournal } from './graph-sim-hash.js';
 
 const golden = JSON.parse(await readFile(new URL('../fixtures/graph-sim-golden-v1.json', import.meta.url)));
 
@@ -22,4 +22,15 @@ test('checkpoint and snapshot hashes match Rust golden vectors', () => {
     ],
   });
   assert.equal(id, golden.expected.snapshot_id);
+
+  const snap = snapshotFromJournal(golden.journal, {
+    networkId: 'turing-devnet',
+    tenantId: 'demo-tenant',
+    namespaceId: 'world-context',
+    completeness: 'complete',
+    createdAtUnixMs: 1797960000000,
+    contractRef: { registry_id: 'local-test-registry', contract_id: 'world-observation-v1', version: 1, digest_sha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
+  });
+  assert.equal(snap.snapshot_id, golden.expected.snapshot_id);
+  assert.equal(snap.partitions[0].checkpoint_sha256, golden.expected['p-world-0000'].checkpoint_sha256);
 });
