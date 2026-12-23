@@ -37,7 +37,11 @@ impl ContractRegistry {
             return Err("invalid signer policy".into());
         }
         let key = (reference.registry_id.clone(), reference.contract_id.clone());
-        if self.records.get(&key).is_some_and(|(old, _)| old.version >= reference.version) {
+        if self
+            .records
+            .get(&key)
+            .is_some_and(|(old, _)| old.version >= reference.version)
+        {
             return Err("nonmonotonic contract version".into());
         }
         self.records.insert(key, (reference, signers));
@@ -71,16 +75,28 @@ mod tests {
             version: 1,
             digest_sha256: "a".repeat(64),
         };
-        registry.publish(reference.clone(), BTreeSet::from(["a".into()])).unwrap();
-        assert_eq!(registry.resolve(&reference, "a"), PolicyDecision::MatchUnauthenticated);
+        registry
+            .publish(reference.clone(), BTreeSet::from(["a".into()]))
+            .unwrap();
+        assert_eq!(
+            registry.resolve(&reference, "a"),
+            PolicyDecision::MatchUnauthenticated
+        );
         assert_eq!(registry.resolve(&reference, "b"), PolicyDecision::Deny);
-        assert!(registry.publish(reference.clone(), BTreeSet::from(["b".into()])).is_err());
+        assert!(registry
+            .publish(reference.clone(), BTreeSet::from(["b".into()]))
+            .is_err());
         let old = reference.clone();
         reference.version = 2;
-        registry.publish(reference.clone(), BTreeSet::from(["b".into()])).unwrap();
+        registry
+            .publish(reference.clone(), BTreeSet::from(["b".into()]))
+            .unwrap();
         assert_eq!(registry.resolve(&old, "a"), PolicyDecision::Deny);
         assert_eq!(registry.resolve(&reference, "a"), PolicyDecision::Deny);
         registry.set_available(false);
-        assert_eq!(registry.resolve(&reference, "b"), PolicyDecision::Indeterminate);
+        assert_eq!(
+            registry.resolve(&reference, "b"),
+            PolicyDecision::Indeterminate
+        );
     }
 }
