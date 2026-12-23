@@ -188,6 +188,43 @@ impl BiasOverlayV1 {
 }
 
 impl BiasRecordV1 {
+    /// Apply an observation to produce an updated record (append-only correction).
+    /// Confirm increases confidence slightly; contradict decreases and can supersede.
+    pub fn apply_evidence(
+        &self,
+        evidence: BiasEvidenceV1,
+        now_unix_ms: u64,
+    ) -> Result<Self, String> {
+        evidence.validate()?;
+        let mut next = self.clone();
+        next.evidence.push(evidence.clone());
+        if next.evidence.len() > MAX_EVIDENCE {
+            let drop = next.evidence.len() - MAX_EVIDENCE;
+            next.evidence.drain(0..drop);
+        }
+        match evidence.outcome {
+            BiasOutcome::Confirm => {
+                next.support_count = next.support_count.saturating_add(1);
+                next.last_confirmed_at_unix_ms = now_unix_ms;
+                next.confidence = (next.confidence + (1.0 - next.confidence) * 0.1).clamp(0.0, 1.0);
+                if next.status == BiasStatus::Expired {
+                    next.status = BiasStatus::Active;
+                }
+            }
+            BiasOutcome::Contradict => {
+                next.contradict_count = next.contradict_count.saturating_add(1);
+                next.last_contradicted_at_unix_ms = now_unix_ms;
+                next.confidence = (next.confidence * 0.5).clamp(0.0, 1.0);
+                if next.confidence < 0.25 {
+                    next.status = BiasStatus::Superseded;
+                }
+            }
+            BiasOutcome::Neutral => {}
+        }
+        next.validate()?;
+        Ok(next)
+    }
+
     fn matches_scope(&self, scope: &str) -> bool {
         scope.is_empty()
             || self.scope == scope
@@ -250,6 +287,39 @@ mod tests {
 
         let self_sup = FIXTURE.replace("\"supersedes\": \"b-0039\"", "\"supersedes\": \"b-0051\"");
         assert!(BiasOverlayV1::from_json(&self_sup).is_err());
+    }
+
+    #[test]
+    fn applies_confirm_and_contradict_as_self_correction() {
+        let overlay = BiasOverlayV1::from_json(FIXTURE).expect("valid overlay");
+        let mut record = overlay.records[0].clone();
+        let confirm = BiasEvidenceV1 {
+            observed_at_unix_ms: 1_798_761_700_000,
+            source: "test".into(),
+            outcome: BiasOutcome::Confirm,
+            note: "worked".into(),
+        };
+        let confirmed = record
+            .apply_evidence(confirm, 1_798_761_700_000)
+            .expect("confirm");
+        assert!(confirmed.confidence >= record.confidence);
+        assert_eq!(confirmed.support_count, record.support_count + 1);
+
+        let contradict = BiasEvidenceV1 {
+            observed_at_unix_ms: 1_798_761_800_000,
+            source: "test".into(),
+            outcome: BiasOutcome::Contradict,
+            note: "failed".into(),
+        };
+        record = confirmed.clone();
+        let mut corrected = record.clone();
+        for _ in 0..4 {
+            corrected = corrected
+                .apply_evidence(contradict.clone(), 1_798_761_800_000)
+                .expect("contradict");
+        }
+        assert!(corrected.confidence < confirmed.confidence);
+        assert_eq!(corrected.status, BiasStatus::Superseded);
     }
 
     #[test]
