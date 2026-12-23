@@ -225,6 +225,18 @@ impl BiasRecordV1 {
         Ok(next)
     }
 
+    /// Fold an append-only evidence stream into current record state.
+    pub fn apply_evidence_stream<I>(&self, events: I) -> Result<Self, String>
+    where
+        I: IntoIterator<Item = (BiasEvidenceV1, u64)>,
+    {
+        let mut next = self.clone();
+        for (evidence, now_unix_ms) in events {
+            next = next.apply_evidence(evidence, now_unix_ms)?;
+        }
+        Ok(next)
+    }
+
     fn matches_scope(&self, scope: &str) -> bool {
         scope.is_empty()
             || self.scope == scope
