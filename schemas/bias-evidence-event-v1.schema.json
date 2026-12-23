@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turing.local/schemas/bias-evidence-event-v1.schema.json",
+  "title": "Turing Bias Evidence Event v1 (JSONL line)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts_ms", "bias_id", "outcome", "source", "note"],
+  "properties": {
+    "ts_ms": { "type": "integer", "minimum": 0 },
+    "bias_id": { "type": "string", "minLength": 1 },
+    "outcome": { "enum": ["confirm", "contradict", "neutral"] },
+    "source": { "type": "string", "minLength": 1 },
+    "note": { "type": "string" }
+  }
+}
