@@ -135,6 +135,85 @@ impl BiasOverlayV1 {
         }
         Ok(())
     }
+
+    /// Select active, non-expired records relevant to `scope`, ranked by
+    /// effective confidence (confidence * recency decay). Deterministic.
+    pub fn select(&self, scope: &str, now_unix_ms: u64, limit: usize) -> Vec<&BiasRecordV1> {
+        let mut rows: Vec<(&BiasRecordV1, f64)> = self
+            .records
+            .iter()
+            .filter(|record| record.status == BiasStatus::Active)
+            .filter(|record| record.matches_scope(scope))
+            .filter_map(|record| {
+                let score = record.effective_confidence(now_unix_ms)?;
+                (score > 0.0).then_some((record, score))
+            })
+            .collect();
+        rows.sort_by(|(a, ascore), (b, bscore)| {
+            bscore
+                .total_cmp(ascore)
+                .then_with(|| {
+                    b.last_confirmed_at_unix_ms
+                        .cmp(&a.last_confirmed_at_unix_ms)
+                })
+                .then_with(|| a.bias_id.cmp(&b.bias_id))
+        });
+        rows.into_iter()
+            .take(limit)
+            .map(|(record, _)| record)
+            .collect()
+    }
+
+    /// Render a compact overlay block for prompt injection at turn tail.
+    pub fn render_overlay(&self, scope: &str, now_unix_ms: u64, limit: usize) -> String {
+        let selected = self.select(scope, now_unix_ms, limit);
+        let mut out =
+            String::from("## Current Bias Overlay (advisory; verify before destructive use)\n");
+        if selected.is_empty() {
+            out.push_str("- (no active bias records for scope)\n");
+            return out;
+        }
+        for record in selected {
+            let score = record.effective_confidence(now_unix_ms).unwrap_or(0.0);
+            out.push_str(&format!(
+                "- [{} conf={:.2} scope={}] {}\n",
+                record.bias_id, score, record.scope, record.claim
+            ));
+            if let Some(supersedes) = &record.supersedes {
+                out.push_str(&format!("  supersedes: {supersedes}\n"));
+            }
+        }
+        out
+    }
+}
+
+impl BiasRecordV1 {
+    fn matches_scope(&self, scope: &str) -> bool {
+        scope.is_empty()
+            || self.scope == scope
+            || scope.starts_with(&self.scope)
+            || self.scope.starts_with(scope)
+    }
+
+    /// Confidence adjusted by age/ttl. Returns None when expired/invalid.
+    fn effective_confidence(&self, now_unix_ms: u64) -> Option<f64> {
+        if !self.confidence.is_finite() || !(0.0..=1.0).contains(&self.confidence) {
+            return None;
+        }
+        let anchor = self
+            .last_confirmed_at_unix_ms
+            .max(self.last_contradicted_at_unix_ms);
+        if self.ttl_seconds == 0 {
+            return Some(self.confidence);
+        }
+        let age_ms = now_unix_ms.saturating_sub(anchor);
+        let ttl_ms = u64::from(self.ttl_seconds) * 1000;
+        if age_ms >= ttl_ms {
+            return None;
+        }
+        let decay = 1.0 - (age_ms as f64 / ttl_ms as f64);
+        Some((self.confidence * decay).clamp(0.0, 1.0))
+    }
 }
 
 fn valid_id(value: &str) -> bool {
@@ -171,6 +250,26 @@ mod tests {
 
         let self_sup = FIXTURE.replace("\"supersedes\": \"b-0039\"", "\"supersedes\": \"b-0051\"");
         assert!(BiasOverlayV1::from_json(&self_sup).is_err());
+    }
+
+    #[test]
+    fn selects_active_records_by_scope_and_decay() {
+        let overlay = BiasOverlayV1::from_json(FIXTURE).expect("valid overlay");
+        let now = 1_798_761_700_000u64; // 100s after generation
+        let selected = overlay.select("host:x1-370/build", now, 10);
+        assert_eq!(selected.len(), 1);
+        assert_eq!(selected[0].bias_id, "b-0042");
+
+        let rendered = overlay.render_overlay("host:x1-370/build", now, 10);
+        assert!(rendered.contains("Current Bias Overlay"));
+        assert!(rendered.contains("b-0042"));
+        assert!(!rendered.contains("b-0051"));
+
+        // expired by ttl
+        let expired_now = 1_798_761_600_000u64 + (2_592_000u64 * 1000) + 1;
+        assert!(overlay
+            .select("host:x1-370/build", expired_now, 10)
+            .is_empty());
     }
 
     #[test]

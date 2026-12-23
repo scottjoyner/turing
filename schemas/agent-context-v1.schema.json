@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turing.local/schemas/agent-context-v1.schema.json",
+  "title": "Turing Agent Context v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "context_id",
+    "generated_at_unix_ms",
+    "session_id",
+    "task",
+    "stable_prefix_digest_sha256",
+    "bias_overlay_ref",
+    "evidence_refs"
+  ],
+  "properties": {
+    "schema": { "const": "turing.agent-context.v1" },
+    "context_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "generated_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "task": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "stable_prefix_digest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Digest of the cache-stable prefix; changing it implies a cache miss."
+    },
+    "bias_overlay_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "overlay_id", "digest_sha256"],
+      "properties": {
+        "schema": { "const": "turing.bias-overlay.v1" },
+        "overlay_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "digest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "description": "Late-bound mutable bias overlay; appended at turn tail, not baked into stable prefix."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref", "digest_sha256"],
+        "properties": {
+          "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "digest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 4096 }
+  }
+}

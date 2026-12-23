@@ -85,3 +85,8 @@ This fits Turing's AgentContext direction: deterministic, evidence-aware context
 packages. A bias overlay can be a versioned artifact referenced by AgentContext,
 with provenance and confidence, while SensorGraph/Magnitude remain authoritative
 for graph/evidence verification.
+
+`schemas/agent-context-v1.schema.json` sketches this boundary: `stable_prefix_digest_sha256`
+marks the cache-stable prefix, while `bias_overlay_ref` points to a late-bound
+`turing.bias-overlay.v1` artifact by id+digest. The overlay can change without
+rewriting the stable prefix; the context record makes that boundary explicit.
