@@ -1211,6 +1211,23 @@ mod tests {
     }
 
     #[test]
+    fn golden_query_result() {
+        let mut sim = simulator();
+        let (node_a, _node_b, _edge_id) = populate_cross_partition_edge(&mut sim);
+        let snapshot = sim
+            .snapshot_vector(&SIM_PARTITIONS, "complete", CREATED_AT)
+            .unwrap();
+        let result = sim
+            .read_snapshot(&snapshot, std::slice::from_ref(&node_a), &budgets())
+            .unwrap();
+        assert_eq!(result.completeness, "complete");
+        assert_eq!(result.nodes.len(), 2);
+        assert_eq!(result.edges.len(), 1);
+        assert!(result.edges[0].cross_partition);
+        assert_eq!(result.estimated_response_bytes, 675);
+    }
+
+    #[test]
     fn golden_checkpoint_and_snapshot_vectors() {
         let mut sim = simulator();
         let _ = populate_cross_partition_edge(&mut sim);
