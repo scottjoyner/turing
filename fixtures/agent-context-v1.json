@@ -1,0 +1,21 @@
+{
+  "schema": "turing.agent-context.v1",
+  "context_id": "ctx-demo-001",
+  "generated_at_unix_ms": 1798761600000,
+  "session_id": "sess-demo",
+  "task": "Continue Turing graph simulation work without breaking cache-stable session prefix.",
+  "stable_prefix_digest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "bias_overlay_ref": {
+    "schema": "turing.bias-overlay.v1",
+    "overlay_id": "overlay-demo-001",
+    "digest_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "evidence_refs": [
+    {
+      "kind": "test-run",
+      "ref": "gh-actions:51195567486",
+      "digest_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "notes": "Bias overlay is advisory and late-bound; stable prefix digest marks cache boundary."
+}

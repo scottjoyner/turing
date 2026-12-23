@@ -12,6 +12,9 @@ Define canonical event envelope, partition identity/owner epoch, causal dependen
 ## POC 004 — Two-partition local simulation
 Status: Rust local simulation implemented in `turing-core::graph_sim` (deterministic placement, two independent stores, owner fencing, cross-partition edges, snapshot vectors, bounded reads with explicit partial/truncated results, journal recovery and negative tests). Native tests and wasm32 compilation pass locally/CI; browser WASM invocation, durable outbox/inbox, network transport and consensus remain deferred.
 
+## POC 004b — Cache-stable bias overlay (agent context)
+Status: contract/prototype on PR #3. Bias overlay is a versioned, append-only-evidence, late-bound artifact (stable prefix digest + overlay ref). JS/Rust selection/render/self-correction parity; CLI and browser demo. Not wired into a live model session.
+
 ## POC 005 — Rust/WASM kernel
 Core IDs, coordinate frames, graph envelope validation and WorldPackage validation. Deterministic scheduler, cancellation, bounded queues, capability registry and resource accounting. Gate: native and browser WASM golden traces match. CI Rust toolchain is available; the WASM component host remains to be implemented.
 

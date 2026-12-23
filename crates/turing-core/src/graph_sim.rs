@@ -1211,6 +1211,43 @@ mod tests {
     }
 
     #[test]
+    fn golden_query_result() {
+        let mut sim = simulator();
+        let (node_a, _node_b, _edge_id) = populate_cross_partition_edge(&mut sim);
+        let snapshot = sim
+            .snapshot_vector(&SIM_PARTITIONS, "complete", CREATED_AT)
+            .unwrap();
+        let result = sim
+            .read_snapshot(&snapshot, std::slice::from_ref(&node_a), &budgets())
+            .unwrap();
+        assert_eq!(result.completeness, "complete");
+        assert_eq!(result.nodes.len(), 2);
+        assert_eq!(result.edges.len(), 1);
+        assert!(result.edges[0].cross_partition);
+        assert_eq!(result.estimated_response_bytes, 675);
+    }
+
+    #[test]
+    fn golden_checkpoint_and_snapshot_vectors() {
+        let mut sim = simulator();
+        let _ = populate_cross_partition_edge(&mut sim);
+        let cp0 = sim.checkpoint_sha256(SIM_PARTITIONS[0], 1, 2).unwrap();
+        let cp1 = sim.checkpoint_sha256(SIM_PARTITIONS[1], 1, 1).unwrap();
+        let snap = sim
+            .snapshot_vector(&SIM_PARTITIONS, "complete", CREATED_AT)
+            .unwrap();
+        assert_eq!(
+            cp0,
+            "3082dcccc1c5c5d1e658a4a9db2d076d9f85c9ef788c60bddcf873d78ae83ff9"
+        );
+        assert_eq!(
+            cp1,
+            "331dbdbdd4340cef96e9724eff6cad34ec065061992a853f6a87bc1b78ff72a8"
+        );
+        assert_eq!(snap.snapshot_id, "c1bf0e4ac9231b5dd9f1d392b929dbaa");
+    }
+
+    #[test]
     fn placement_is_deterministic_and_versioned() {
         let p0 = SIM_PARTITIONS[0];
         let p1 = SIM_PARTITIONS[1];

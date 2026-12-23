@@ -33,6 +33,11 @@ The bridge is documented in [SENSORGRAPH-MAGNITUDE-BRIDGE.md](docs/SENSORGRAPH-M
     npm test
     cargo test --workspace
 
+## Demos
+
+    node web/graph-sim-cli.js query fixtures/graph-sim-golden-v1.json --root 00000000000000000000000000000001 --now-ms 1797960000000
+    node web/bias-overlay-cli.js --overlay fixtures/bias-overlay-v1.json --events fixtures/bias-events.jsonl --scope host:x1-370/build --now-ms 1798762000000 --limit 8
+
 The browser test suite covers tile selection, WorldPackage validation/replay, SensorGraph receipt parity and distributed-graph/component-manifest contract fixtures. The Rust suite covers the core validators plus the deterministic two-partition graph simulation and recovery journal.
 
 ## Repository map

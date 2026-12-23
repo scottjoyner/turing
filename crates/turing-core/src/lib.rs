@@ -1,9 +1,12 @@
 //! Stable, dependency-light domain primitives for Turing.
 #![forbid(unsafe_code)]
 
+pub mod bias_overlay;
 pub mod contract_registry;
 pub mod graph;
 pub mod graph_sim;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
 
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};

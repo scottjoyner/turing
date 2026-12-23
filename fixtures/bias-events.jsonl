@@ -1,0 +1,3 @@
+{"ts_ms":1798761700000,"bias_id":"b-0042","outcome":"confirm","source":"build","note":"SSD scratch build passed"}
+{"ts_ms":1798761800000,"bias_id":"b-0042","outcome":"confirm","source":"test","note":"tests passed"}
+{"ts_ms":1798761900000,"bias_id":"b-0039","outcome":"contradict","source":"code-review","note":"old assumption superseded by graph_sim local-only proof"}
