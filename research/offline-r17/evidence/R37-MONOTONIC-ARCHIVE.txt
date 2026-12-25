@@ -1,0 +1,5 @@
+Local combined archive turing-r37-combined-local-bundle.zip
+SHA-256 46303ce93e11b87bca306d6dc1f2b5f297ffc9c40bf5fbaee86ce2079639a449
+Independent extraction: 138/138 checksum entries passed.
+83/83 combined tests including seven alternate-prototype tests; combined raw log Git blob ae4effdcc18102f74f1207a66df19854175e73d1 preserved locally.
+Archive and binary artifacts not uploaded to GitHub or NAS.

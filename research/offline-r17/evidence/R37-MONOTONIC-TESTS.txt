@@ -1,0 +1,35 @@
+TAP version 13
+# {"frames":16,"observations":65536,"anchorRecords":17,"primaryCompatibility":true}
+# Subtest: monotonic wrapper retains all 65536 observations and exact anchored cold recovery
+ok 1 - monotonic wrapper retains all 65536 observations and exact anchored cold recovery
+  ---
+  duration_ms: 753.685541
+  type: 'test'
+  ...
+# Subtest: live floor and cold external minimum detect joint rollback without optional call flags
+ok 2 - live floor and cold external minimum detect joint rollback without optional call flags
+  ---
+  duration_ms: 72.408708
+  type: 'test'
+  ...
+# Subtest: verified external extension raises floor; pending successors require explicit adoption
+ok 3 - verified external extension raises floor; pending successors require explicit adoption
+  ---
+  duration_ms: 78.601817
+  type: 'test'
+  ...
+# Subtest: minimum required, immutable input snapshot, same-instance overlap and stale refusal
+ok 4 - minimum required, immutable input snapshot, same-instance overlap and stale refusal
+  ---
+  duration_ms: 29.459346
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1043.924091
