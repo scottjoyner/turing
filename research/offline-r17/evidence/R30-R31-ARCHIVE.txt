@@ -1,0 +1,4 @@
+Local cumulative archive turing-r30-r31-local-bundle.zip
+SHA-256 f38c40738f5dc66b2c5e1d5b3b568f0c0b45024331f759c438d5a7dd6fe71e5c
+Independent extraction: 82/82 manifest checks passed.
+Archive bytes not published to GitHub or NAS; exact binary preservation local only.

@@ -1,0 +1,43 @@
+TAP version 13
+# {"suite":"plane","frames":5,"accepted":[16,16,16,15,0],"occupied":20,"faces":58,"coarseCells":37449,"structuralComparisons":187636,"head":{"seq":5,"tag":"d1dac4756ae2f57c738bde9bbf61616ccb0e610f9ff98f49d3f3136b0b117227"}}
+# Subtest: calibrated translated and rotated plane observations: all voxels, faces and six levels
+ok 1 - calibrated translated and rotated plane observations: all voxels, faces and six levels
+  ---
+  duration_ms: 126.495356
+  type: 'test'
+  ...
+# {"suite":"holdout","series":12,"frames":48,"structuralComparisons":1811260,"observations":825,"faces":4514}
+# Subtest: independent multi-frame holdout: deterministic binary-grid poses, depth and calibration
+ok 2 - independent multi-frame holdout: deterministic binary-grid poses, depth and calibration
+  ---
+  duration_ms: 475.789001
+  type: 'test'
+  ...
+# Subtest: binary admission rejects corrupt calibration, improper poses and malformed depth
+ok 3 - binary admission rejects corrupt calibration, improper poses and malformed depth
+  ---
+  duration_ms: 1.552973
+  type: 'test'
+  ...
+# Subtest: atomic append, trusted digest, sequence, capacity and snapshot isolation
+ok 4 - atomic append, trusted digest, sequence, capacity and snapshot isolation
+  ---
+  duration_ms: 112.677529
+  type: 'test'
+  ...
+# {"suite":"saturation","retained":61440,"rejected":65536,"head":15}
+# Subtest: saturation is refused atomically rather than silently losing observations
+ok 5 - saturation is refused atomically rather than silently losing observations
+  ---
+  duration_ms: 98.139539
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 924.755428
