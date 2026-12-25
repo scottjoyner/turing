@@ -1,6 +1,6 @@
 # R40 — non-destructive chunk journal compaction
 
-From research/offline-r17, build the existing projector with `sh web/depth-chunks/build.sh`, then run `node --test web/depth-chunk-lifecycle/test.mjs`.
+From research/offline-r17, build the existing projector with `sh web/depth-chunks/build.sh`, then run `node --test web/depth-chunk-compaction/test.mjs`.
 
 `compact({source, destinationParent, trustedHead, maxEntries})` copies the authenticated historical frame records and every chunk/index object referenced by those records into a new private directory. `source` is the R39 journal configuration. The caller supplies the trusted head and key and must quiesce writers for the entire handoff. The destination parent must be private and outside the source. The original bytes are never deleted or rewritten. Unreferenced objects and other files are omitted; a pending journal successor is refused rather than silently discarded. Both source and destination are replay-verified, and retained source bytes are checked again before return. Files and directories are synchronized. The caller explicitly chooses whether to switch to the resulting directory; no automatic switch or source deletion is performed.
 
