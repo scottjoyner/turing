@@ -1,0 +1,2 @@
+web/*/*.wasm
+web/transformer-int8/fixture.bin

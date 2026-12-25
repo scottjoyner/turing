@@ -1,0 +1,2 @@
+// Host dispatch: all transforms, clipping and rasterization in WASM.
+export function draw(a,r,id,v,near=.1,focal=64,color=0xff70b050){if(v.length!==9)throw Error('triangle shape');const n=a.clip(id,...v,near,focal);if(n<0)throw Error('invalid geometry');let pixels=0;for(let i=1;i+1<n;i++){const p=[0,i,i+1].flatMap(j=>[a.coord(j*3),a.coord(j*3+1),a.coord(j*3+2)]);const k=r.triangle(...p,color);if(k<0)throw Error('raster bounds');pixels+=k;}return pixels;}
