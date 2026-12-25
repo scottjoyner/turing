@@ -1,0 +1,4 @@
+import {fixture} from '../transformer-int8/weights.mjs';import {reference} from '../transformer-int8/reference.mjs';
+const regions=[['embeddings',0,384],['attention0',384,640],['ff0',640,896],['attention1',896,1152],['ff1',1152,1408],['output',1408,1536]];
+const policies=[0,1,32,33,3,5,9,17,7,25,31,63];
+for(const mask of policies){let max=0,agree=0;for(let seed=1;seed<=12;seed++){const w=fixture(seed),q=w.slice();for(let b=0;b<48;b++){let i=b*32;if(regions.some((r,j)=>(mask&(1<<j))&&i>=r[1]&&i<r[2]))continue;let s=Math.fround(Math.max(...w.slice(i,i+32).map(Math.abs))/127);for(let j=i;j<i+32;j++)q[j]=Math.fround(Math.round(w[j]/s)*s)}const tokens=[];for(let t=0;t<32;t++){tokens.push((t*3+seed)%16);const a=reference(w,tokens),b=reference(q,tokens);max=Math.max(max,...a.map((x,i)=>Math.abs(x-b[i])));agree+=a.indexOf(Math.max(...a))===b.indexOf(Math.max(...b));}}console.log(mask,max,agree,regions.filter((r,j)=>mask&(1<<j)).map(r=>r[0]).join(','));}

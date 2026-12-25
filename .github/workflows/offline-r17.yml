@@ -52,3 +52,25 @@ jobs:
         with:
           name: r17-fp32-quality-evidence
           path: ${{ runner.temp }}/r17-quality.log
+
+  mixed-precision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Qualify R18 calibration and holdout
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh web/transformer-mixed/build.sh
+          node --test web/transformer-mixed/test.mjs | tee "$RUNNER_TEMP/r18-mixed.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r18-mixed-evidence
+          path: ${{ runner.temp }}/r18-mixed.log
