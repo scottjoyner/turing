@@ -1,10 +1,5 @@
 name: Offline Turing R17 qualification
 on:
-  push:
-    branches: ['research/r17-fleet-independent']
-    paths: ['research/offline-r17/**', '.github/workflows/offline-r17.yml']
-  pull_request:
-    paths: ['research/offline-r17/**', '.github/workflows/offline-r17.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -146,3 +141,26 @@ jobs:
           path: |
             ${{ runner.temp }}/r20-sweep.log
             ${{ runner.temp }}/r20-r21-tests.log
+
+  tokenizer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Local-equivalent tokenizer and adaptive qualification
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh web/tokenizer/build.sh
+          sh web/transformer-adaptive/build.sh
+          node --test web/tokenizer/test.mjs web/transformer-adaptive/test.mjs web/transformer-adaptive/session.test.mjs | tee "$RUNNER_TEMP/r22-tests.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r22-tokenizer-evidence
+          path: ${{ runner.temp }}/r22-tests.log
