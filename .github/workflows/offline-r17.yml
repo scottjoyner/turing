@@ -1,0 +1,54 @@
+name: Offline Turing R17 qualification
+on:
+  push:
+    branches: ['research/r17-fleet-independent']
+    paths: ['research/offline-r17/**', '.github/workflows/offline-r17.yml']
+  pull_request:
+    paths: ['research/offline-r17/**', '.github/workflows/offline-r17.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: offline-r17-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Rebuild and test reference pipeline
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh qualify.sh | tee "$RUNNER_TEMP/r17-reference.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r17-reference-evidence
+          path: ${{ runner.temp }}/r17-reference.log
+  fp32-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Enforce existing FP32 parity gate (known failing R17 baseline)
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh qualify.sh quality | tee "$RUNNER_TEMP/r17-quality.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r17-fp32-quality-evidence
+          path: ${{ runner.temp }}/r17-quality.log
