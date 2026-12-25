@@ -4,6 +4,7 @@ import {openSync,closeSync,statSync} from 'node:fs';
 import {createHash,randomBytes} from 'node:crypto';
 import {canonicalFloor,validatePolicy,verifyQuorum} from './quorum.mjs';
 import {canonicalRequest,requestDigest,challengeFor,makeReceipt,verifyReceipt,EXECUTION_LIMITS} from './execution.mjs';
+import {stateCheckpoint} from './checkpoint.mjs';
 export const DURABLE_LIMITS=Object.freeze({pending:128,ttl_ms:30000,busy_ms:5000});
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const digest=p=>createHash('sha256').update('turing.quorum-membership.v1\0').update(JSON.stringify({root:p.root,pins:p.pins,threshold:p.threshold})).digest('hex');
@@ -11,12 +12,13 @@ const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const deny=error=>({error});
 const good=value=>({value});
 export class DurableQuorumGate {
-  #db; #policy; #pin; #clock;
+  #db; #policy; #pin; #clock; #witness;
   static create(path,policy,opts={}) {return new DurableQuorumGate(path,policy,opts,true);}
   static open(path,policy,opts={}) {return new DurableQuorumGate(path,policy,opts,false);}
-  constructor(path,policy,{clock=Date.now}={},create=false){
+  constructor(path,policy,{clock=Date.now,witness=null}={},create=false){
     if(typeof clock!=='function')throw Error('invalid trusted clock');
-    this.#policy=validatePolicy(policy);this.#pin=digest(this.#policy);this.#clock=clock;
+    this.#policy=validatePolicy(policy);this.#pin=digest(this.#policy);this.#clock=clock;this.#witness=witness;
+    if(witness&&(!hex(witness.storeId)||typeof witness.read!=='function'||typeof witness.compareAndSwap!=='function'))throw Error('invalid trusted checkpoint witness');
     if(create)closeSync(openSync(path,'wx',0o600));
     else if(!statSync(path).isFile())throw Error('not a local state file');
     this.#db=new DatabaseSync(path);
@@ -28,8 +30,9 @@ export class DurableQuorumGate {
           this.#db.exec(`CREATE TABLE state(id INTEGER PRIMARY KEY CHECK(id=1), policy TEXT NOT NULL, floor TEXT NOT NULL, last_ms INTEGER NOT NULL) STRICT;
             CREATE TABLE pending(challenge TEXT PRIMARY KEY, issued INTEGER NOT NULL, expires INTEGER NOT NULL) STRICT;`);
           this.#executionSchema();
+          if(this.#witness){this.#db.exec('CREATE TABLE checkpoint_meta(id INTEGER PRIMARY KEY CHECK(id=1),store_id TEXT NOT NULL,sequence INTEGER NOT NULL) STRICT;');this.#db.prepare('INSERT INTO checkpoint_meta VALUES(1,?,1)').run(this.#witness.storeId);}
           this.#db.prepare('INSERT INTO state VALUES(1,?,?,?)').run(this.#pin,JSON.stringify(this.#policy.floor),this.#time());return good(null);
-        });
+        },true);
       }else{
         this.#tx(()=>{const s=this.#read();if(!same(s.floor,this.#policy.floor))throw Error('external floor pin mismatch');this.#executionSchema();return good(null);});
       }
@@ -47,9 +50,28 @@ export class DurableQuorumGate {
   }
   // Only return successful proof after commit. Semantic refusals commit any
   // consumption/clock changes; unexpected storage failures roll back and throw.
-  #tx(fn){
-    this.#db.exec('BEGIN IMMEDIATE');let r;
-    try{r=fn();this.#db.exec('COMMIT');}catch(e){try{this.#db.exec('ROLLBACK');}catch{}throw e;}
+  #tx(fn,initial=false){
+    this.#db.exec('BEGIN IMMEDIATE');let r,advanced=false;
+    try{
+      const marked=!!this.#db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='checkpoint_meta'").get();
+      if(!initial&&marked!==!!this.#witness)throw Error('checkpoint mode mismatch');
+      let prior=null;
+      if(this.#witness){
+        if(!initial){prior=stateCheckpoint(this.#db);if(prior.store_id!==this.#witness.storeId)throw Error('checkpoint store identity mismatch');}
+        if(!same(this.#witness.read(),prior))throw Error('external execution checkpoint mismatch');
+      }
+      r=fn();
+      if(this.#witness){
+        let next=stateCheckpoint(this.#db);
+        if(!same(prior,next)){
+          if(prior){if(!Number.isSafeInteger(prior.sequence+1))throw Error('checkpoint sequence exhausted');this.#db.prepare('UPDATE checkpoint_meta SET sequence=? WHERE id=1').run(prior.sequence+1);next=stateCheckpoint(this.#db);}
+          // Advance independently retained state BEFORE local commit. Any crash
+          // between these commits must fail closed; never auto-adopt local state.
+          this.#witness.compareAndSwap(prior,next);advanced=true;
+        }
+      }
+      this.#db.exec('COMMIT');
+    }catch(e){try{this.#db.exec('ROLLBACK');}catch{}if(advanced)throw Error('checkpoint advanced; local commit uncertain: '+e.message);throw e;}
     if(r.error)throw Error(r.error);return r.value;
   }
   #operate(fn){return this.#tx(()=>{
