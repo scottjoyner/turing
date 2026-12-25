@@ -74,3 +74,46 @@ jobs:
         with:
           name: r18-mixed-evidence
           path: ${{ runner.temp }}/r18-mixed.log
+
+  rollout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Rebuild and qualify bounded R19 session
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh web/transformer-mixed/build.sh
+          node --test web/transformer-mixed/rollout.test.mjs | tee "$RUNNER_TEMP/r19-rollout.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r19-rollout-evidence
+          path: ${{ runner.temp }}/r19-rollout.log
+  stress-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Strict stress FP32 parity (known failing baseline)
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh web/transformer-mixed/build.sh
+          TURING_REQUIRE_STRESS_PARITY=1 node --test web/transformer-mixed/rollout.test.mjs | tee "$RUNNER_TEMP/r19-stress-quality.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r19-stress-quality-evidence
+          path: ${{ runner.temp }}/r19-stress-quality.log
