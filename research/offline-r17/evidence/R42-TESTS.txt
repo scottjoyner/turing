@@ -1,0 +1,29 @@
+TAP version 13
+# {"records":16,"objects":48,"projected":64,"uncached":544,"cold":64}
+# Subtest: exact R39 ABI parity, warm reuse and cold replay
+ok 1 - exact R39 ABI parity, warm reuse and cold replay
+  ---
+  duration_ms: 754.959788
+  type: 'test'
+  ...
+# Subtest: warm recovery still verifies superseded objects and discards cache after failure
+ok 2 - warm recovery still verifies superseded objects and discards cache after failure
+  ---
+  duration_ms: 38.105769
+  type: 'test'
+  ...
+# Subtest: external extension, explicit adoption and failed publication do not poison cache
+ok 3 - external extension, explicit adoption and failed publication do not poison cache
+  ---
+  duration_ms: 55.27866
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 918.435207
