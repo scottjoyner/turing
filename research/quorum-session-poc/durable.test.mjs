@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,copyFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawn,spawnSync} from 'node:child_process';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {DurableQuorumGate} from './durable.mjs';
+import {anchorBytes,rootDigest} from './quorum.mjs';
+import {finishWire} from './wire.mjs';
+const keys=Array.from({length:4},()=>generateKeyPairSync('ed25519'));
+const pub=k=>k.publicKey.export({format:'jwk'}).x;
+const root={authority_id:'authority-test',public_key_base64url:pub(keys[0]),network_id:'net',tenant_id:'tenant',namespace_id:'world',registry_id:'reg',contract_id:'contract'};
+const floor={generation:2,receipt_sha256:'a'.repeat(64),contract_ref:{registry_id:'reg',contract_id:'contract',version:1,digest_sha256:'b'.repeat(64)}};
+const pins=keys.slice(1).map((k,i)=>({witness_id:`witness-${i}`,public_key_base64url:pub(k)}));
+const policy=()=>structuredClone({root,floor,pins,threshold:2});
+const next=()=>({...structuredClone(floor),generation:3,receipt_sha256:'c'.repeat(64)});
+function fixture(t){const dir=mkdtempSync(join(tmpdir(),'turing-durable-')),path=join(dir,'state.db');let now=10000;const handles=[];const opts={clock:()=>now};const create=()=>{const g=DurableQuorumGate.create(path,policy(),opts);handles.push(g);return g;};const open=(p=policy())=>{const g=DurableQuorumGate.open(path,p,opts);handles.push(g);return g;};t.after(()=>{for(const g of handles)try{g.close();}catch{}rmSync(dir,{recursive:true,force:true});});return {dir,path,create,open,set:v=>now=v};}
+function votes(s){return [0,1].map(i=>{const a={schema:'turing.authority-witness.v1',witness_id:pins[i].witness_id,root_sha256:rootDigest(root),floor:s.floor,challenge:s.challenge,issued_at_ms:s.issued_at_ms,expires_at_ms:s.expires_at_ms,signature_base64url:''};a.signature_base64url=sign(null,anchorBytes(a),keys[i+1].privateKey).toString('base64url');return a;});}
+const request=(f,s,extra={})=>({path:f.path,policy:policy(),now:10000,challenge:s.challenge,anchors:votes(s),...extra});
+const worker=new URL('./durable-worker.mjs',import.meta.url).pathname;
+function race(r){return new Promise((resolve,reject)=>{const p=spawn(process.execPath,['--experimental-sqlite',worker],{stdio:['pipe','pipe','pipe']});let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',code=>resolve({code,out,err}));p.stdin.end(JSON.stringify(r));});}
+test('pending challenge survives reopen and success cannot be replayed',t=>{const f=fixture(t),g=f.create(),s=g.issue();g.close();const h=f.open();assert.equal(h.finish(s.challenge,votes(s)).status,'QUORUM_MATCH');h.close();assert.throws(()=>f.open().finish(s.challenge,votes(s)),/consumed/);});
+test('failed proof consumption survives restart',t=>{const f=fixture(t),g=f.create(),s=g.issue();assert.throws(()=>g.finish(s.challenge,[]),/insufficient/);g.close();assert.throws(()=>f.open().finish(s.challenge,votes(s)),/consumed/);});
+test('two OS processes cannot both consume one challenge',async t=>{const f=fixture(t),s=f.create().issue();const r=await Promise.all([race(request(f,s)),race(request(f,s))]);assert.equal(r.filter(x=>x.code===0).length,1);assert.equal(r.filter(x=>x.code===1&&/consumed/.test(x.err)).length,1);});
+test('worker exits after durable commit before reporting result',t=>{const f=fixture(t),s=f.create().issue();const r=spawnSync(process.execPath,['--experimental-sqlite',worker],{input:JSON.stringify(request(f,s,{exit_after_commit:true})),encoding:'utf8',timeout:10000});assert.equal(r.status,73,r.stderr);assert.equal(r.stdout,'');assert.throws(()=>f.open().finish(s.challenge,votes(s)),/consumed/);});
+test('global capacity shared across reopened handles',t=>{const f=fixture(t),g=f.create(),h=f.open();for(let i=0;i<128;i++)(i%2?g:h).issue();assert.throws(()=>h.issue(),/capacity/);f.set(40000);assert.ok(g.issue().challenge);});
+test('expired pending session refused after restart',t=>{const f=fixture(t),s=f.create().issue();f.set(s.expires_at_ms);assert.throws(()=>f.open().finish(s.challenge,votes(s)),/expired/);});
+test('persisted clock prevents rollback after restart',t=>{const f=fixture(t),g=f.create();f.set(20000);g.issue();g.close();f.set(19999);assert.throws(()=>f.open().issue(),/regressed/);});
+test('semantic refusal persists clock watermark',t=>{const f=fixture(t),g=f.create();f.set(20000);assert.throws(()=>g.finish('0'.repeat(64),[]));g.close();f.set(19999);assert.throws(()=>f.open().issue(),/regressed/);});
+test('floor advancement invalidates sessions on other handles',t=>{const f=fixture(t),g=f.create(),h=f.open(),s=h.issue();assert.deepEqual(g.installVerifiedFloor(floor,next()),next());assert.throws(()=>h.finish(s.challenge,votes(s)),/consumed/);assert.deepEqual(h.current(),next());});
+test('two independent floor CAS attempts have one winner',async t=>{const f=fixture(t),s=f.create().issue();const r=request(f,s,{op:'advance',expected:floor,next:next()});const other={...r,next:{...next(),receipt_sha256:'d'.repeat(64)}};const rs=await Promise.all([race(r),race(other)]);assert.equal(rs.filter(x=>x.code===0).length,1);assert.equal(rs.filter(x=>x.code===1).length,1);assert.match(rs.find(x=>x.code===1).err,/conflict|external floor pin mismatch/);});
+test('reopen requires current independent floor pin',t=>{const f=fixture(t),g=f.create();g.installVerifiedFloor(floor,next());assert.throws(()=>f.open(),/external floor pin mismatch/);assert.deepEqual(f.open({...policy(),floor:next()}).current(),next());});
+test('membership substitution refused',t=>{const f=fixture(t);f.create();assert.throws(()=>f.open({...policy(),threshold:3}),/persisted authority/);});
+test('missing or corrupt database never implicitly bootstraps',t=>{const f=fixture(t);assert.throws(()=>f.open());writeFileSync(f.path,'corrupt');assert.throws(()=>f.open());assert.throws(()=>f.create(),/EEXIST/);});
+test('invalid trusted successor leaves pending challenge usable',t=>{const f=fixture(t),g=f.create(),s=g.issue();assert.throws(()=>g.installVerifiedFloor(floor,{...next(),generation:4}));assert.equal(g.finish(s.challenge,votes(s)).status,'QUORUM_MATCH');});
+test('strict wire admission does not consume malformed envelope',t=>{const f=fixture(t),g=f.create(),s=g.issue();assert.throws(()=>finishWire(g,Buffer.from('{"challenge":1,"challenge":2}')));assert.equal(finishWire(g,Buffer.from(JSON.stringify({schema:'turing.quorum-submit.v1',challenge:s.challenge,anchors:votes(s)}))).status,'QUORUM_MATCH');});
+test('rolled back database rejected by independently newer floor on reopen',t=>{const f=fixture(t),g=f.create();g.close();const old=join(f.dir,'old.db');copyFileSync(f.path,old);const h=f.open();h.installVerifiedFloor(floor,next());h.close();copyFileSync(old,f.path);assert.throws(()=>f.open({...policy(),floor:next()}),/external floor pin mismatch/);assert.deepEqual(f.open().current(),floor);});
+test('same-floor disk rollback can reopen consumed nonce: explicit trust boundary',t=>{const f=fixture(t),g=f.create(),s=g.issue();g.close();const old=join(f.dir,'old.db');copyFileSync(f.path,old);const h=f.open();h.finish(s.challenge,votes(s));h.close();copyFileSync(old,f.path);assert.equal(f.open().finish(s.challenge,votes(s)).status,'QUORUM_MATCH');});
+test('uncommitted SQLite deletion rolls back after abrupt process exit',t=>{const f=fixture(t),g=f.create(),s=g.issue();g.close();const code=`const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(process.argv[1]);d.exec('BEGIN IMMEDIATE; DELETE FROM pending');process.exit(74);`;const r=spawnSync(process.execPath,['--experimental-sqlite','-e',code,f.path],{encoding:'utf8'});assert.equal(r.status,74,r.stderr);assert.equal(f.open().finish(s.challenge,votes(s)).status,'QUORUM_MATCH');});
+test('corrupt floor row fails closed',t=>{const f=fixture(t),g=f.create();g.close();const d=new DatabaseSync(f.path);d.exec("UPDATE state SET floor='{}'");d.close();assert.throws(()=>f.open());});
