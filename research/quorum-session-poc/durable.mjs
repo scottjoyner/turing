@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {openSync,closeSync,statSync} from 'node:fs';
 import {createHash,randomBytes} from 'node:crypto';
 import {canonicalFloor,validatePolicy,verifyQuorum} from './quorum.mjs';
+import {canonicalRequest,requestDigest,challengeFor,makeReceipt,verifyReceipt,EXECUTION_LIMITS} from './execution.mjs';
 export const DURABLE_LIMITS=Object.freeze({pending:128,ttl_ms:30000,busy_ms:5000});
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const digest=p=>createHash('sha256').update('turing.quorum-membership.v1\0').update(JSON.stringify({root:p.root,pins:p.pins,threshold:p.threshold})).digest('hex');
@@ -20,19 +21,22 @@ export class DurableQuorumGate {
     else if(!statSync(path).isFile())throw Error('not a local state file');
     this.#db=new DatabaseSync(path);
     try{
-      this.#db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;');
+      this.#db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;');
       if(create){
         this.#db.exec('PRAGMA journal_mode=DELETE;');
         this.#tx(()=>{
           this.#db.exec(`CREATE TABLE state(id INTEGER PRIMARY KEY CHECK(id=1), policy TEXT NOT NULL, floor TEXT NOT NULL, last_ms INTEGER NOT NULL) STRICT;
             CREATE TABLE pending(challenge TEXT PRIMARY KEY, issued INTEGER NOT NULL, expires INTEGER NOT NULL) STRICT;`);
+          this.#executionSchema();
           this.#db.prepare('INSERT INTO state VALUES(1,?,?,?)').run(this.#pin,JSON.stringify(this.#policy.floor),this.#time());return good(null);
         });
       }else{
-        this.#tx(()=>{const s=this.#read();if(!same(s.floor,this.#policy.floor))throw Error('external floor pin mismatch');return good(null);});
+        this.#tx(()=>{const s=this.#read();if(!same(s.floor,this.#policy.floor))throw Error('external floor pin mismatch');this.#executionSchema();return good(null);});
       }
     }catch(e){this.#db.close();throw e;}
   }
+  #executionSchema(){this.#db.exec(`CREATE TABLE IF NOT EXISTS bound(challenge TEXT PRIMARY KEY REFERENCES pending(challenge) ON DELETE CASCADE, job_id TEXT NOT NULL UNIQUE, request TEXT NOT NULL, salt TEXT NOT NULL, request_sha256 TEXT NOT NULL) STRICT;
+    CREATE TABLE IF NOT EXISTS completed(job_id TEXT PRIMARY KEY, receipt TEXT NOT NULL) STRICT;`);}
   close(){this.#db.close();}
   #time(){const n=this.#clock();if(!Number.isSafeInteger(n)||n<0)throw Error('invalid trusted clock');return n;}
   #read(){
@@ -65,12 +69,40 @@ export class DurableQuorumGate {
     if(!hex(challenge))return deny('unknown, expired or consumed challenge');
     const s=this.#db.prepare('SELECT issued,expires FROM pending WHERE challenge=?').get(challenge);
     if(!s)return deny('unknown, expired or consumed challenge');
+    if(this.#db.prepare('SELECT 1 FROM bound WHERE challenge=?').get(challenge))return deny('bound execution challenge requires execution endpoint');
     this.#db.prepare('DELETE FROM pending WHERE challenge=?').run(challenge);
     try{
       if(!Array.isArray(anchors)||anchors.length>this.#policy.pins.length||anchors.some(a=>!a||a.issued_at_ms<s.issued))throw Error('invalid session anchors');
       const r=verifyQuorum({...this.#policy,floor,anchors,challenge,now});
       return good({...r,challenge,policy_sha256:this.#pin});
     }catch(e){return deny(e.message||'invalid proof');}
+  });}
+  // Trusted host admits the bounded request before issuing the challenge.
+  issueExecution(request){return this.#operate((floor,now)=>{
+    let q;try{q=canonicalRequest(request);}catch(e){return deny(e.message);}
+    if(this.#db.prepare('SELECT 1 FROM completed WHERE job_id=?').get(q.job_id)||this.#db.prepare('SELECT 1 FROM bound WHERE job_id=?').get(q.job_id))return deny('execution job already exists');
+    if(this.#db.prepare('SELECT count(*) AS n FROM completed').get().n>=EXECUTION_LIMITS.receipts||this.#db.prepare('SELECT count(*) AS n FROM pending').get().n>=DURABLE_LIMITS.pending||!Number.isSafeInteger(now+DURABLE_LIMITS.ttl_ms))return deny('execution capacity or clock limit');
+    const session={salt:randomBytes(32).toString('hex'),request_sha256:requestDigest(q),policy_sha256:this.#pin,floor,issued_at_ms:now,expires_at_ms:now+DURABLE_LIMITS.ttl_ms};
+    session.challenge=challengeFor(session);
+    this.#db.prepare('INSERT INTO pending VALUES(?,?,?)').run(session.challenge,now,session.expires_at_ms);
+    this.#db.prepare('INSERT INTO bound VALUES(?,?,?,?,?)').run(session.challenge,q.job_id,JSON.stringify(q),session.salt,session.request_sha256);
+    return good(session);
+  });}
+  executeBound(challenge,anchors){return this.#operate((floor,now)=>{
+    if(!hex(challenge))return deny('unknown, expired or consumed execution challenge');
+    const s=this.#db.prepare('SELECT b.*,p.issued,p.expires FROM bound b JOIN pending p USING(challenge) WHERE challenge=?').get(challenge);
+    if(!s)return deny('unknown, expired or consumed execution challenge');
+    this.#db.prepare('DELETE FROM pending WHERE challenge=?').run(challenge);
+    if(this.#db.prepare('SELECT count(*) AS n FROM completed').get().n>=EXECUTION_LIMITS.receipts)return deny('execution receipt capacity');
+    let receipt;try{receipt=makeReceipt({...this.#policy,floor},JSON.parse(s.request),{salt:s.salt,request_sha256:s.request_sha256,policy_sha256:this.#pin,floor,issued_at_ms:s.issued,expires_at_ms:s.expires,challenge},anchors,now);}catch(e){return deny(e.message||'invalid execution proof');}
+    // Insert and nonce consumption commit atomically. No external effects here.
+    this.#db.prepare('INSERT INTO completed VALUES(?,?)').run(s.job_id,JSON.stringify(receipt));return good(receipt);
+  });}
+  lookupExecution(request){return this.#operate((floor)=>{
+    let q;try{q=canonicalRequest(request);}catch(e){return deny(e.message);}
+    const s=this.#db.prepare('SELECT receipt FROM completed WHERE job_id=?').get(q.job_id);
+    if(!s)return deny('unknown execution job');
+    try{return good(verifyReceipt({...this.#policy,floor},q,JSON.parse(s.receipt)));}catch(e){return deny(e.message||'invalid stored receipt');}
   });}
   // Trusted host must verify receipt signature and predecessor linkage first.
   installVerifiedFloor(expected,next){return this.#operate((old)=>{

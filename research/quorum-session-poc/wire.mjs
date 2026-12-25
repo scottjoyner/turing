@@ -53,3 +53,6 @@ export function finishWire(gate, bytes){
   if(!r||Array.isArray(r)||typeof r!=='object'||Object.keys(r).length!==3||r.schema!=='turing.quorum-submit.v1'||typeof r.challenge!=='string'||!/^[a-f0-9]{64}$/.test(r.challenge)||!Object.hasOwn(r,'anchors'))fail('invalid submission envelope');
   return gate.finish(r.challenge,r.anchors);
 }
+
+// Trusted endpoint selection: the submitted envelope cannot choose the operation.
+export function finishExecutionWire(gate,bytes){return finishWire({finish:(challenge,anchors)=>gate.executeBound(challenge,anchors)},bytes);}
