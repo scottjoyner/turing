@@ -1,0 +1,117 @@
+TAP version 13
+# Subtest: explicit provisioning, durable head restart and stale CAS
+ok 1 - explicit provisioning, durable head restart and stale CAS
+  ---
+  duration_ms: 281.894633
+  type: 'test'
+  ...
+# {"sigkill":3,"finalSeq":4,"explicitAdoptions":1}
+# Subtest: three anchor publication SIGKILL boundaries, explicit adoption only before link
+ok 2 - three anchor publication SIGKILL boundaries, explicit adoption only before link
+  ---
+  duration_ms: 1045.745632
+  type: 'test'
+  ...
+# Subtest: intact independent anchor rejects journal rollback, external minimum rejects joint rollback
+ok 3 - intact independent anchor rejects journal rollback, external minimum rejects joint rollback
+  ---
+  duration_ms: 143.879139
+  type: 'test'
+  ...
+# Subtest: authentication, binding, missing marker, symlink and directory alias fail closed
+ok 4 - authentication, binding, missing marker, symlink and directory alias fail closed
+  ---
+  duration_ms: 74.252876
+  type: 'test'
+  ...
+# Subtest: concurrent cooperating writers cannot publish conflicting successors
+ok 5 - concurrent cooperating writers cannot publish conflicting successors
+  ---
+  duration_ms: 124.017651
+  type: 'test'
+  ...
+# Subtest: manual journal successor cannot silently advance anchor; no adoption of arbitrary head
+ok 6 - manual journal successor cannot silently advance anchor; no adoption of arbitrary head
+  ---
+  duration_ms: 137.208076
+  type: 'test'
+  ...
+# {"frames":16,"observations":65536,"records":16,"head":{"seq":16,"tag":"3375b8f21feedff06a6a954b34d4a24249b5656846a223a9a679bf06107f6866"}}
+# Subtest: full widened-counter series is durable and exactly replayable
+ok 7 - full widened-counter series is durable and exactly replayable
+  ---
+  duration_ms: 1193.474649
+  type: 'test'
+  ...
+# {"sigkill":3,"finalSeq":3}
+# Subtest: SIGKILL before link and both post-link phases preserve explicit head adoption
+ok 8 - SIGKILL before link and both post-link phases preserve explicit head adoption
+  ---
+  duration_ms: 868.297798
+  type: 'test'
+  ...
+# Subtest: cooperating writers publish exactly one candidate for a sequence
+ok 9 - cooperating writers publish exactly one candidate for a sequence
+  ---
+  duration_ms: 75.832507
+  type: 'test'
+  ...
+# Subtest: authenticated legacy-domain record is not accepted or modified
+ok 10 - authenticated legacy-domain record is not accepted or modified
+  ---
+  duration_ms: 21.841129
+  type: 'test'
+  ...
+# Subtest: tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+ok 11 - tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+  ---
+  duration_ms: 151.615237
+  type: 'test'
+  ...
+# Subtest: invalid binary, stale head, digest and caller mutation do not alter admitted state
+ok 12 - invalid binary, stale head, digest and caller mutation do not alter admitted state
+  ---
+  duration_ms: 64.598817
+  type: 'test'
+  ...
+# {"frames":5,"observations":80,"geometry":"exact","sourceUnchanged":true}
+# Subtest: migrate authenticated legacy geometry, preserve original bytes and resume from explicit head
+ok 13 - migrate authenticated legacy geometry, preserve original bytes and resume from explicit head
+  ---
+  duration_ms: 867.43047
+  type: 'test'
+  ...
+# Subtest: source authentication, tamper, pending tail and domain alias fail before destination writes
+ok 14 - source authentication, tamper, pending tail and domain alias fail before destination writes
+  ---
+  duration_ms: 127.674764
+  type: 'test'
+  ...
+# Subtest: valid unrelated destination prefix is refused without overwriting it
+ok 15 - valid unrelated destination prefix is refused without overwriting it
+  ---
+  duration_ms: 204.896213
+  type: 'test'
+  ...
+# Subtest: published successor must be independently inspected and explicitly adopted
+ok 16 - published successor must be independently inspected and explicitly adopted
+  ---
+  duration_ms: 357.504913
+  type: 'test'
+  ...
+# {"migrated":61440,"extended":65536,"frames":16}
+# Subtest: legacy saturation boundary migrates without loss and permits widened frame sixteen
+ok 17 - legacy saturation boundary migrates without loss and permits widened frame sixteen
+  ---
+  duration_ms: 2953.34207
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9199.938472
