@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {QuorumSessionGate} from './session.mjs';
+import {anchorBytes,rootDigest} from './quorum.mjs';
+const keys=Array.from({length:4},()=>generateKeyPairSync('ed25519'));
+const pub=k=>k.publicKey.export({format:'jwk'}).x;
+const root={authority_id:'authority-test',public_key_base64url:pub(keys[0]),network_id:'net',tenant_id:'tenant',namespace_id:'world',registry_id:'reg',contract_id:'contract'};
+const floor={generation:2,receipt_sha256:'a'.repeat(64),contract_ref:{registry_id:'reg',contract_id:'contract',version:1,digest_sha256:'b'.repeat(64)}};
+const pins=keys.slice(1).map((k,i)=>({witness_id:`witness-${i}`,public_key_base64url:pub(k)}));
+const policy=()=>({root:structuredClone(root),floor:structuredClone(floor),pins:structuredClone(pins),threshold:2});
+function fixture(){let now=10000;const gate=new QuorumSessionGate(policy(),{clock:()=>now});return {gate,set:v=>now=v,now:()=>now};}
+function vote(s,i,changes={}){const a={schema:'turing.authority-witness.v1',witness_id:pins[i].witness_id,root_sha256:rootDigest(root),floor:s.floor,challenge:s.challenge,issued_at_ms:s.issued_at_ms,expires_at_ms:s.expires_at_ms,signature_base64url:'',...changes};a.signature_base64url=sign(null,anchorBytes(a),keys[i+1].privateKey).toString('base64url');return a;}
+const votes=s=>[vote(s,0),vote(s,1)];
+const next=()=>({...structuredClone(floor),generation:3,receipt_sha256:'c'.repeat(64)});
+test('successful quorum consumes challenge',()=>{const {gate}=fixture(),s=gate.issue();const r=gate.finish(s.challenge,votes(s));assert.equal(r.status,'QUORUM_MATCH');assert.equal(r.policy_sha256,s.policy_sha256);assert.throws(()=>gate.finish(s.challenge,votes(s)),/consumed/);});
+test('failed proof consumes challenge',()=>{const {gate}=fixture(),s=gate.issue();assert.throws(()=>gate.finish(s.challenge,[vote(s,0)]),/insufficient/);assert.throws(()=>gate.finish(s.challenge,votes(s)),/consumed/);});
+test('second challenge independent',()=>{const {gate}=fixture(),a=gate.issue(),b=gate.issue();assert.notEqual(a.challenge,b.challenge);assert.throws(()=>gate.finish(b.challenge,votes(a)));assert.equal(gate.finish(a.challenge,votes(a)).status,'QUORUM_MATCH');});
+test('unknown challenge rejected',()=>{const {gate}=fixture();assert.throws(()=>gate.finish('0'.repeat(64),[]),/unknown/);});
+test('session expires at exclusive deadline',()=>{const f=fixture(),s=f.gate.issue();f.set(s.expires_at_ms);assert.throws(()=>f.gate.finish(s.challenge,votes(s)),/expired/);});
+test('anchor cannot predate session',()=>{const {gate}=fixture(),s=gate.issue();assert.throws(()=>gate.finish(s.challenge,[vote(s,0,{issued_at_ms:s.issued_at_ms-1}),vote(s,1)]),/session anchors/);});
+test('bounded pending sessions and expiry reclamation',()=>{const f=fixture();for(let i=0;i<128;i++)f.gate.issue();assert.throws(()=>f.gate.issue(),/capacity/);f.set(40000);assert.ok(f.gate.issue().challenge);});
+test('host clock rollback fails closed',()=>{const f=fixture(),s=f.gate.issue();f.set(9999);assert.throws(()=>f.gate.finish(s.challenge,votes(s)),/clock/);assert.throws(()=>f.gate.issue(),/clock/);});
+test('policy input and issued session are detached',()=>{const p=policy(),gate=new QuorumSessionGate(p,{clock:()=>10000});p.threshold=1;p.floor.generation=99;p.pins.length=0;const s=gate.issue(),copy=structuredClone(s);s.floor.generation=99;assert.equal(gate.finish(copy.challenge,votes(copy)).floor.generation,2);});
+test('floor accessor is detached',()=>{const {gate}=fixture();gate.current().generation=99;assert.equal(gate.current().generation,2);});
+test('membership digest independent of pin order',()=>{const p=policy();p.pins.reverse();const a=new QuorumSessionGate(p,{clock:()=>10000});const {gate}=fixture();assert.equal(a.issue().policy_sha256,gate.issue().policy_sha256);});
+test('threshold bound into membership digest',()=>{const p=policy();p.threshold=3;const a=new QuorumSessionGate(p,{clock:()=>10000});const {gate}=fixture();assert.notEqual(a.issue().policy_sha256,gate.issue().policy_sha256);});
+test('trusted successor invalidates outstanding sessions',()=>{const {gate}=fixture(),s=gate.issue();assert.deepEqual(gate.installVerifiedFloor(floor,next()),next());assert.throws(()=>gate.finish(s.challenge,votes(s)),/consumed/);const n=gate.issue();assert.equal(gate.finish(n.challenge,votes(n)).floor.generation,3);});
+test('stale CAS refused',()=>{const {gate}=fixture();gate.installVerifiedFloor(floor,next());assert.throws(()=>gate.installVerifiedFloor(floor,next()),/conflict/);});
+for(const [name,mutate] of [['generation gap',n=>n.generation++],['same version digest substitution',n=>n.contract_ref.digest_sha256='d'.repeat(64)],['foreign contract',n=>n.contract_ref.contract_id='foreign'],['reused receipt digest',n=>n.receipt_sha256=floor.receipt_sha256]])test(name+' refused without mutating floor',()=>{const {gate}=fixture(),n=next();mutate(n);assert.throws(()=>gate.installVerifiedFloor(floor,n));assert.deepEqual(gate.current(),floor);});
+test('contract downgrade refused',()=>{const p=policy();p.floor.contract_ref.version=2;const gate=new QuorumSessionGate(p,{clock:()=>10000});assert.throws(()=>gate.installVerifiedFloor(p.floor,next()));});
+test('valid version advancement accepted',()=>{const {gate}=fixture(),n=next();n.contract_ref.version=2;n.contract_ref.digest_sha256='d'.repeat(64);assert.deepEqual(gate.installVerifiedFloor(floor,n),n);});
+test('invalid membership fails construction',()=>{const p=policy();p.threshold=1;assert.throws(()=>new QuorumSessionGate(p));});
+test('new process gate does not recognize older sessions',()=>{const a=fixture(),s=a.gate.issue(),b=fixture();assert.throws(()=>b.gate.finish(s.challenge,votes(s)),/unknown/);});
