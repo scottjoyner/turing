@@ -1,0 +1,42 @@
+TAP version 13
+# {"status":"PASS","manifestHash":"8ba6267107b1e98860eb886c99d0090c0d3eae62ab16982b1882e7609631fe12","hashes":{"graph":"2aabd2584ce701a1fbe292cd3a98189640d9923a6f80fb8b4cd4c572f5a0f0fc","fusion":"bf6f438477d7ec859a22bc0a9ce6cbb4dcbd3241924435498eb8f4c0690c1c5f","affine":"239335fb2a602ca1da8f56b324c9d8e3ca3699ab8ab82db7de8f1f03bda46827","renderer":"e1d10074e0aeb8ef4a9ba82b7a29054791162ce48f6d48542106cb922cfa5fd5"},"trajectories":32,"generatedTokens":96,"graphValues":288,"voxels":96,"faces":576,"pixelWrites":8794,"uniqueFrames":32,"journalRecords":32,"rollback":"rejected","tamper":"rejected"}
+# Subtest: held-out trained inference drives actual graph, voxel mesh and raster output
+ok 1 - held-out trained inference drives actual graph, voxel mesh and raster output
+  ---
+  duration_ms: 334.773475
+  type: 'test'
+  ...
+# Subtest: counterfactual prompt changes geometry; replay and simultaneous requests isolated
+ok 2 - counterfactual prompt changes geometry; replay and simultaneous requests isolated
+  ---
+  duration_ms: 35.635921
+  type: 'test'
+  ...
+# Subtest: trusted manifest, module ABI and caller mutation checks
+ok 3 - trusted manifest, module ABI and caller mutation checks
+  ---
+  duration_ms: 191.72837
+  type: 'test'
+  ...
+# Subtest: independent output admission rejects corrupt bytes, inconsistent geometry and wrong pin
+ok 4 - independent output admission rejects corrupt bytes, inconsistent geometry and wrong pin
+  ---
+  duration_ms: 92.041332
+  type: 'test'
+  ...
+# {"audit":"PASS","admitted":2,"duplicateSuppressed":1,"capacity":2,"staleRejected":true,"tamperRejected":true}
+# Subtest: bounded audit CAS, duplicate refusal, capacity, tamper and trusted-head recovery checks
+ok 5 - bounded audit CAS, duplicate refusal, capacity, tamper and trusted-head recovery checks
+  ---
+  duration_ms: 203.938867
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1150.880714
