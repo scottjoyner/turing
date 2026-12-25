@@ -34,16 +34,30 @@ export class LocalCheckpointWitness{
 }
 // Exact persisted rows, not just completed receipts. Include pending challenges,
 // bound request bytes, clock and authority floor to detect same-floor rollback.
-export function stateCheckpoint(db){
+const TABLES=[['state',1,'id',['id','policy','floor','last_ms']],['pending',128,'challenge',['challenge','issued','expires']],['bound',128,'challenge',['challenge','job_id','request','salt','request_sha256']],['completed',128,'job_id',['job_id','receipt']]];
+export function captureCheckpoint(db){
   const meta=db.prepare('SELECT store_id,sequence FROM checkpoint_meta WHERE id=1').get();
   if(!meta)throw Error('missing execution checkpoint metadata');
-  const tables=[['state',1,'id'],['pending',128,'challenge'],['bound',128,'challenge'],['completed',128,'job_id']];
-  const h=createHash('sha256').update('turing.execution-store.v1\0').update(JSON.stringify([meta.store_id,meta.sequence]));
-  for(const [table,max,order] of tables){
-    const rows=db.prepare(`SELECT * FROM ${table} ORDER BY ${order} LIMIT ${max+1}`).all();
-    if(rows.length>max||(table==='state'&&rows.length!==1))throw Error('checkpoint row limit');
+  const tables={};
+  for(const [table,max,order,columns] of TABLES){
+    tables[table]=db.prepare(`SELECT * FROM ${table} ORDER BY ${order} LIMIT ${max+1}`).all();
+  }
+  return {store_id:meta.store_id,sequence:meta.sequence,tables};
+}
+export function checkpointFromSnapshot(s){
+  if(!s||Object.keys(s).length!==3||!hex(s.store_id)||!Number.isSafeInteger(s.sequence)||s.sequence<1||!s.tables||Object.keys(s.tables).length!==TABLES.length)throw Error('invalid checkpoint snapshot');
+  const h=createHash('sha256').update('turing.execution-store.v1\0').update(JSON.stringify([s.store_id,s.sequence]));
+  for(const [table,max,order,columns] of TABLES){
+    const rows=s.tables[table];
+    if(!Array.isArray(rows)||rows.length>max||(table==='state'&&rows.length!==1))throw Error('checkpoint row limit');
+    let prior;
+    for(const r of rows){
+      if(!r||Object.keys(r).join(',')!==columns.join(',')||Object.values(r).some(v=>typeof v!=='string'&&!(Number.isSafeInteger(v)&&v>=0))||(prior!==undefined&&r[order]<=prior))throw Error('invalid checkpoint row');
+      prior=r[order];
+    }
     const bytes=JSON.stringify(rows);if(Buffer.byteLength(bytes)>8*1024*1024)throw Error('checkpoint byte limit');
     h.update(JSON.stringify([table,bytes]));
   }
-  return canonicalCheckpoint({store_id:meta.store_id,sequence:meta.sequence,sha256:h.digest('hex')});
+  return canonicalCheckpoint({store_id:s.store_id,sequence:s.sequence,sha256:h.digest('hex')});
 }
+export function stateCheckpoint(db){return checkpointFromSnapshot(captureCheckpoint(db));}

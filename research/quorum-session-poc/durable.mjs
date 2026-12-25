@@ -4,7 +4,7 @@ import {openSync,closeSync,statSync} from 'node:fs';
 import {createHash,randomBytes} from 'node:crypto';
 import {canonicalFloor,validatePolicy,verifyQuorum} from './quorum.mjs';
 import {canonicalRequest,requestDigest,challengeFor,makeReceipt,verifyReceipt,EXECUTION_LIMITS} from './execution.mjs';
-import {stateCheckpoint} from './checkpoint.mjs';
+import {stateCheckpoint,captureCheckpoint,checkpointFromSnapshot} from './checkpoint.mjs';
 export const DURABLE_LIMITS=Object.freeze({pending:128,ttl_ms:30000,busy_ms:5000});
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const digest=p=>createHash('sha256').update('turing.quorum-membership.v1\0').update(JSON.stringify({root:p.root,pins:p.pins,threshold:p.threshold})).digest('hex');
@@ -62,12 +62,12 @@ export class DurableQuorumGate {
       }
       r=fn();
       if(this.#witness){
-        let next=stateCheckpoint(this.#db);
+        let snapshot=captureCheckpoint(this.#db),next=checkpointFromSnapshot(snapshot);
         if(!same(prior,next)){
-          if(prior){if(!Number.isSafeInteger(prior.sequence+1))throw Error('checkpoint sequence exhausted');this.#db.prepare('UPDATE checkpoint_meta SET sequence=? WHERE id=1').run(prior.sequence+1);next=stateCheckpoint(this.#db);}
+          if(prior){if(!Number.isSafeInteger(prior.sequence+1))throw Error('checkpoint sequence exhausted');this.#db.prepare('UPDATE checkpoint_meta SET sequence=? WHERE id=1').run(prior.sequence+1);snapshot=captureCheckpoint(this.#db);next=checkpointFromSnapshot(snapshot);}
           // Advance independently retained state BEFORE local commit. Any crash
           // between these commits must fail closed; never auto-adopt local state.
-          this.#witness.compareAndSwap(prior,next);advanced=true;
+          this.#witness.compareAndSwap(prior,next,snapshot);advanced=true;
         }
       }
       this.#db.exec('COMMIT');
