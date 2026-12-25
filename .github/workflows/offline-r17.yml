@@ -117,3 +117,32 @@ jobs:
         with:
           name: r19-stress-quality-evidence
           path: ${{ runner.temp }}/r19-stress-quality.log
+
+  adaptive-precision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASM-capable compiler
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Reproduce calibration sweep
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          node web/transformer-adaptive/sweep.mjs | tee "$RUNNER_TEMP/r20-sweep.log"
+      - name: Enforce adaptive precision qualification
+        working-directory: research/offline-r17
+        run: |
+          set -o pipefail
+          sh web/transformer-adaptive/build.sh
+          node --test web/transformer-adaptive/test.mjs | tee "$RUNNER_TEMP/r20-tests.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r20-adaptive-evidence
+          path: |
+            ${{ runner.temp }}/r20-sweep.log
+            ${{ runner.temp }}/r20-tests.log
