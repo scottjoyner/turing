@@ -1,0 +1,42 @@
+TAP version 13
+# {"records":8,"retained":24,"orphans":3,"other":1,"copiedBytes":11023}
+# Subtest: historical reachability, orphan exclusion, exact byte copy and further append
+ok 1 - historical reachability, orphan exclusion, exact byte copy and further append
+  ---
+  duration_ms: 420.389394
+  type: 'test'
+  ...
+# Subtest: pending successor, stale floor, tampered historical object and missing index refuse compaction
+ok 2 - pending successor, stale floor, tampered historical object and missing index refuse compaction
+  ---
+  duration_ms: 26.931772
+  type: 'test'
+  ...
+# Subtest: inventory limit, symlink orphan exclusion and destination isolation
+ok 3 - inventory limit, symlink orphan exclusion and destination isolation
+  ---
+  duration_ms: 22.872062
+  type: 'test'
+  ...
+# Subtest: empty journal compacts without treating stray objects as admitted state
+ok 4 - empty journal compacts without treating stray objects as admitted state
+  ---
+  duration_ms: 6.297799
+  type: 'test'
+  ...
+# {"chunks":64,"voxels":32768,"edges":112,"faces":10240,"retained":520,"copiedBytes":1959088}
+# Subtest: full resident capacity compacts all historical chunk objects without losing seam geometry
+ok 5 - full resident capacity compacts all historical chunk objects without losing seam geometry
+  ---
+  duration_ms: 12875.617183
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13457.720626

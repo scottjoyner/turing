@@ -1,0 +1,4 @@
+Local cumulative archive turing-r40-local-bundle.zip
+SHA-256 cf778ce0835e82a368f5d7dddfe4f908c6c7057b4197c3f15fcb7e647586f919
+Independent extraction: 160/160 checksum entries passed.
+Archive and raw cumulative logs retained locally; not uploaded to NAS or GitHub.
