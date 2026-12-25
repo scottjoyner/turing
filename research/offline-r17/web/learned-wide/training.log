@@ -1,0 +1,6 @@
+{"before_validation_sample": {"triples": 384, "positions": 23808, "correct": 1066, "loss": 3.6421808222288727}}
+{"step": 250, "loss": 0.02911623753607273, "validation_sample": {"triples": 384, "positions": 23808, "correct": 23808, "loss": 0.028399709732301773}}
+{"step": 500, "loss": 0.008527529425919056, "validation_sample": {"triples": 384, "positions": 23808, "correct": 23808, "loss": 0.008406591992224417}}
+{"step": 750, "loss": 0.004245538730174303, "validation_sample": {"triples": 384, "positions": 23808, "correct": 23808, "loss": 0.004207040994398056}}
+{"step": 1000, "loss": 0.0026089821476489305, "validation_sample": {"triples": 384, "positions": 23808, "correct": 23808, "loss": 0.002571017030746706}}
+{"seed": 26, "steps": 1000, "torch": "2.10.0+cpu", "parameters": 6144, "before_validation_sample": {"triples": 384, "positions": 23808, "correct": 1066, "loss": 3.6421808222288727}, "train": {"triples": 23916, "positions": 1482792, "correct": 1482792, "loss": 0.0025847480008553635}, "validation": {"triples": 2940, "positions": 182280, "correct": 182280, "loss": 0.002587494736102843}, "test": {"triples": 2904, "positions": 180048, "correct": 180048, "loss": 0.0025950059047076244}, "weights_sha256": "0cb271528fc585437df6fe2355d44e9c1e0427b01f4d5576c55c30a97e713e2f"}

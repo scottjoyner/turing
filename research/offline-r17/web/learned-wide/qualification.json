@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "policy": 1,
+  "weightsHash": "0cb271528fc585437df6fe2355d44e9c1e0427b01f4d5576c55c30a97e713e2f",
+  "moduleHash": "096c58c1e75866fc64b02811c7324df9256717d70e3df60c4bfb4d691da7856b",
+  "checkpointHash": "d14564b7eb3252a96c81e14cce8e9bd25c9d5d3674559c2cabc52005fbbeea76",
+  "checkpointBytes": 13792,
+  "blocks8": 2,
+  "blocks16": 190,
+  "quality": {
+    "train": {
+      "totalTriples": 23916,
+      "sampled": 128,
+      "positions": 7936,
+      "comparisons": 253952,
+      "correct": 7936,
+      "oracle": 7936,
+      "fp": 7936,
+      "exact": 128,
+      "max": 0.0000039304897860859,
+      "delta": 0.00859485684042105,
+      "minMargin": 6.806794881820679
+    },
+    "validation": {
+      "totalTriples": 2940,
+      "sampled": 128,
+      "positions": 7936,
+      "comparisons": 253952,
+      "correct": 7936,
+      "oracle": 7936,
+      "fp": 7936,
+      "exact": 128,
+      "max": 0.000004163812677759893,
+      "delta": 0.008690123762937763,
+      "minMargin": 6.976562023162842
+    },
+    "test": {
+      "totalTriples": 2904,
+      "sampled": 128,
+      "positions": 7936,
+      "comparisons": 253952,
+      "correct": 7936,
+      "oracle": 7936,
+      "fp": 7936,
+      "exact": 128,
+      "max": 0.000003741504228660375,
+      "delta": 0.008333889752119683,
+      "minMargin": 6.531008720397949
+    }
+  },
+  "text": {
+    "trajectories": 128,
+    "tokens": 7936,
+    "manifestHash": "cf9716e616eb7bd35063bfc195b34f223d322b1e5a18e99b5ab689f18510f40f",
+    "vocabularyHash": "811266fa9381ca4c911a5194cc5804decd6f1a9427b9ebb10c4445d4e9210d4a",
+    "tokenizerHash": "a2cbe73505e1efa349a3fbb0dc90b13fa053fa1bf0f3ebac693290a4ac933f68",
+    "linearMemoryBytes": 393216
+  },
+  "counterfactuals": 32
+}

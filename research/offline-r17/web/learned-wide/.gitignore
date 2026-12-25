@@ -1,0 +1,6 @@
+weights.f32
+checkpoint.bin
+model.wasm
+vocabulary.bin
+manifest.json
+*.exit
