@@ -1,0 +1,43 @@
+TAP version 13
+# {"frames":8,"chunks":9,"edges":8,"objects":24}
+# Subtest: cross-chunk durable index, deduplication and exact independent world replay
+ok 1 - cross-chunk durable index, deduplication and exact independent world replay
+  ---
+  duration_ms: 254.29189
+  type: 'test'
+  ...
+# {"sigkill":4,"pending":2,"finalSeq":2}
+# Subtest: four SIGKILL boundaries: staged objects invisible, published tail explicitly recovered
+ok 2 - four SIGKILL boundaries: staged objects invisible, published tail explicitly recovered
+  ---
+  duration_ms: 309.55403
+  type: 'test'
+  ...
+# Subtest: referenced chunk corruption, missing index, symlink and wrong trusted head refused
+ok 3 - referenced chunk corruption, missing index, symlink and wrong trusted head refused
+  ---
+  duration_ms: 19.897024
+  type: 'test'
+  ...
+# Subtest: capacity rejection is atomic; competing publications and caller mutation isolated
+ok 4 - capacity rejection is atomic; competing publications and caller mutation isolated
+  ---
+  duration_ms: 37.850212
+  type: 'test'
+  ...
+# {"residentChunks":64,"voxels":32768,"faces":10240,"edges":112,"objects":520,"overflow":"rejected"}
+# Subtest: full 64-chunk resident capacity, 32768 occupied voxels and atomic 65th chunk refusal
+ok 5 - full 64-chunk resident capacity, 32768 occupied voxels and atomic 65th chunk refusal
+  ---
+  duration_ms: 9090.065116
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9829.366409

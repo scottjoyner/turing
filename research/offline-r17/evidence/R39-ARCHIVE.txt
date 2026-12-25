@@ -1,0 +1,4 @@
+Local cumulative archive turing-r39-local-bundle.zip
+SHA-256 ec3cf0f4536a8b11a69bd58c92fb8c4712733c480591462d566be27a64240b6d
+Independent extraction: 151/151 checks passed.
+Cumulative log blob 3f4c80b3377977bae081eac214bc0ca245d864ff; strict log ff7e1f148c417083a4cf031b7ccd1a47386a316c; both preserved locally. No archive upload to GitHub or NAS.
