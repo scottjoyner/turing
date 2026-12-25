@@ -1,0 +1,42 @@
+{
+  "schema": "turing/learned-repeat/v1",
+  "seed": 23,
+  "steps": 1200,
+  "torch": "2.10.0+cpu",
+  "before": {
+    "train": {
+      "pairs": 176,
+      "positions": 5456,
+      "correct": 285,
+      "loss": 2.9804930686950684
+    },
+    "validation": {
+      "pairs": 32,
+      "positions": 992,
+      "correct": 32,
+      "loss": 2.9524450302124023
+    }
+  },
+  "after": {
+    "train": {
+      "pairs": 176,
+      "positions": 5456,
+      "correct": 5456,
+      "loss": 0.002537140855565667
+    },
+    "validation": {
+      "pairs": 32,
+      "positions": 992,
+      "correct": 992,
+      "loss": 0.0033137965947389603
+    },
+    "test": {
+      "pairs": 32,
+      "positions": 992,
+      "correct": 992,
+      "loss": 0.004880520980805159
+    }
+  },
+  "weights_sha256": "d557583b0c1f2c75f59134a0cb5008b8184368e706afd535230c9887fdd898db",
+  "max_abs_weight": 2.0
+}

@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "schema": "turing/learned-repeat/v1",
+  "policy": 1,
+  "moduleHash": "6c2dd461d435fe766ca616b3870f2d1f27f48ff67fa761d45d8f661bee90ce3a",
+  "weightsHash": "d557583b0c1f2c75f59134a0cb5008b8184368e706afd535230c9887fdd898db",
+  "checkpointHash": "8a4b6f88cd3662937ffa4b2272d2b9d21eff93d121dd2e46ddddb810e0dd4daa",
+  "checkpointBytes": 3328,
+  "blocks8": 5,
+  "blocks16": 43,
+  "quality": {
+    "train": {
+      "pairs": 176,
+      "positions": 5456,
+      "comparisons": 87296,
+      "correct": 5456,
+      "oracle": 5456,
+      "fpCorrect": 5456,
+      "fpAgree": 5456,
+      "exact": 176,
+      "maxError": 0.000008910519881499823,
+      "delta": 0.004144622981570478,
+      "minMargin": 5.875977993011475
+    },
+    "validation": {
+      "pairs": 32,
+      "positions": 992,
+      "comparisons": 15872,
+      "correct": 992,
+      "oracle": 992,
+      "fpCorrect": 992,
+      "fpAgree": 992,
+      "exact": 32,
+      "maxError": 0.000015026329843847996,
+      "delta": 0.00523932514112202,
+      "minMargin": 2.131220817565918
+    },
+    "test": {
+      "pairs": 32,
+      "positions": 992,
+      "comparisons": 15872,
+      "correct": 992,
+      "oracle": 992,
+      "fpCorrect": 992,
+      "fpAgree": 992,
+      "exact": 32,
+      "maxError": 0.00001327500839942708,
+      "delta": 0.006527206936880248,
+      "minMargin": 0.8833584785461426
+    }
+  },
+  "contextPairs": 16,
+  "decoderLinearMemoryBytes": 131072,
+  "example": {
+    "prompt": [
+      0,
+      5
+    ],
+    "generated": [
+      0,
+      5,
+      0,
+      5,
+      0,
+      5,
+      0,
+      5,
+      0,
+      5,
+      0,
+      5
+    ]
+  }
+}
