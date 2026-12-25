@@ -1,0 +1,48 @@
+TAP version 13
+# {"frames":16,"observations":65536,"records":16,"head":{"seq":16,"tag":"3375b8f21feedff06a6a954b34d4a24249b5656846a223a9a679bf06107f6866"}}
+# Subtest: full widened-counter series is durable and exactly replayable
+ok 1 - full widened-counter series is durable and exactly replayable
+  ---
+  duration_ms: 3747.436202
+  type: 'test'
+  ...
+# {"sigkill":3,"finalSeq":3}
+# Subtest: SIGKILL before link and both post-link phases preserve explicit head adoption
+ok 2 - SIGKILL before link and both post-link phases preserve explicit head adoption
+  ---
+  duration_ms: 1511.350948
+  type: 'test'
+  ...
+# Subtest: cooperating writers publish exactly one candidate for a sequence
+ok 3 - cooperating writers publish exactly one candidate for a sequence
+  ---
+  duration_ms: 111.997684
+  type: 'test'
+  ...
+# Subtest: authenticated legacy-domain record is not accepted or modified
+ok 4 - authenticated legacy-domain record is not accepted or modified
+  ---
+  duration_ms: 22.518536
+  type: 'test'
+  ...
+# Subtest: tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+ok 5 - tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+  ---
+  duration_ms: 233.214317
+  type: 'test'
+  ...
+# Subtest: invalid binary, stale head, digest and caller mutation do not alter admitted state
+ok 6 - invalid binary, stale head, digest and caller mutation do not alter admitted state
+  ---
+  duration_ms: 67.753444
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6121.707645
