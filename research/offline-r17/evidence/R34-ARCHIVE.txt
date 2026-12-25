@@ -1,0 +1,4 @@
+Local cumulative archive turing-r34-local-bundle.zip
+SHA-256 f341df111438f57532a11f1f7bfd9658b4c328bec92d60c6fe0d2c41ff191e95
+Independent extraction: 101/101 manifest checks passed.
+Archive bytes not uploaded to GitHub or NAS.

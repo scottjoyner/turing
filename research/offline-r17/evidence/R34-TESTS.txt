@@ -1,0 +1,36 @@
+TAP version 13
+# {"suite":"holdout","series":8,"frames":64,"comparisons":2430138,"observations":1099,"samples":1307,"replaySamples":6069}
+# Subtest: fresh holdout: incremental, legacy replay and independent FP64 oracle agree
+ok 1 - fresh holdout: incremental, legacy replay and independent FP64 oracle agree
+  ---
+  duration_ms: 1319.283592
+  type: 'test'
+  ...
+# {"suite":"saturation","frames":16,"observations":65536,"incrementalSamples":65536,"replaySamples":557056,"memory":2097152}
+# Subtest: all 65536 observations survive sixteen frames; original saturating replay refuses final frame
+ok 2 - all 65536 observations survive sixteen frames; original saturating replay refuses final frame
+  ---
+  duration_ms: 191.871527
+  type: 'test'
+  ...
+# Subtest: raw WASM staging: missing samples, abort, overflow and stale input are atomic
+ok 3 - raw WASM staging: missing samples, abort, overflow and stale input are atomic
+  ---
+  duration_ms: 3.83768
+  type: 'test'
+  ...
+# Subtest: host CAS, caller mutation, invalid digest and calibration preserve committed state
+ok 4 - host CAS, caller mutation, invalid digest and calibration preserve committed state
+  ---
+  duration_ms: 15.729623
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1627.142373
