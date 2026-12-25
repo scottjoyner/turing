@@ -1,0 +1,4 @@
+Local combined archive turing-r36-combined-local-bundle.zip
+SHA-256 efe159c7e35fd35c2dce00499b4189c4d34011e16ffcb55e2b0452cef9f470cf
+Independent extraction: 119/119 checksum entries verified.
+Combined regression: 66/66; raw logs and binary artifacts remain in the local archive, not uploaded to GitHub or NAS.
