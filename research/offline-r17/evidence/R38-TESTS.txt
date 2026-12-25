@@ -1,0 +1,143 @@
+TAP version 13
+# Subtest: explicit provisioning, durable head restart and stale CAS
+ok 1 - explicit provisioning, durable head restart and stale CAS
+  ---
+  duration_ms: 328.532482
+  type: 'test'
+  ...
+# {"sigkill":3,"finalSeq":4,"explicitAdoptions":1}
+# Subtest: three anchor publication SIGKILL boundaries, explicit adoption only before link
+ok 2 - three anchor publication SIGKILL boundaries, explicit adoption only before link
+  ---
+  duration_ms: 1014.78652
+  type: 'test'
+  ...
+# Subtest: intact independent anchor rejects journal rollback, external minimum rejects joint rollback
+ok 3 - intact independent anchor rejects journal rollback, external minimum rejects joint rollback
+  ---
+  duration_ms: 130.866988
+  type: 'test'
+  ...
+# Subtest: authentication, binding, missing marker, symlink and directory alias fail closed
+ok 4 - authentication, binding, missing marker, symlink and directory alias fail closed
+  ---
+  duration_ms: 92.168934
+  type: 'test'
+  ...
+# Subtest: concurrent cooperating writers cannot publish conflicting successors
+ok 5 - concurrent cooperating writers cannot publish conflicting successors
+  ---
+  duration_ms: 101.015724
+  type: 'test'
+  ...
+# Subtest: manual journal successor cannot silently advance anchor; no adoption of arbitrary head
+ok 6 - manual journal successor cannot silently advance anchor; no adoption of arbitrary head
+  ---
+  duration_ms: 125.235679
+  type: 'test'
+  ...
+# {"seamChunks":3,"edges":2,"faces":36}
+# Subtest: signed chunk seams suppress internal faces and create graph edges
+ok 7 - signed chunk seams suppress internal faces and create graph edges
+  ---
+  duration_ms: 24.388268
+  type: 'test'
+  ...
+# {"series":8,"frames":64,"comparisons":27840,"observations":902,"maxChunks":16}
+# Subtest: seeded independent FP64 holdout and deterministic replay
+ok 8 - seeded independent FP64 holdout and deterministic replay
+  ---
+  duration_ms: 930.262633
+  type: 'test'
+  ...
+# Subtest: chunk budget refusal is atomic, including a partly admitted frame
+ok 9 - chunk budget refusal is atomic, including a partly admitted frame
+  ---
+  duration_ms: 54.274089
+  type: 'test'
+  ...
+# Subtest: widened count, bounds, frame digest and caller mutation
+ok 10 - widened count, bounds, frame digest and caller mutation
+  ---
+  duration_ms: 140.634202
+  type: 'test'
+  ...
+# {"frames":16,"observations":65536,"records":16,"head":{"seq":16,"tag":"3375b8f21feedff06a6a954b34d4a24249b5656846a223a9a679bf06107f6866"}}
+# Subtest: full widened-counter series is durable and exactly replayable
+ok 11 - full widened-counter series is durable and exactly replayable
+  ---
+  duration_ms: 1129.571477
+  type: 'test'
+  ...
+# {"sigkill":3,"finalSeq":3}
+# Subtest: SIGKILL before link and both post-link phases preserve explicit head adoption
+ok 12 - SIGKILL before link and both post-link phases preserve explicit head adoption
+  ---
+  duration_ms: 685.322473
+  type: 'test'
+  ...
+# Subtest: cooperating writers publish exactly one candidate for a sequence
+ok 13 - cooperating writers publish exactly one candidate for a sequence
+  ---
+  duration_ms: 83.125076
+  type: 'test'
+  ...
+# Subtest: authenticated legacy-domain record is not accepted or modified
+ok 14 - authenticated legacy-domain record is not accepted or modified
+  ---
+  duration_ms: 26.042245
+  type: 'test'
+  ...
+# Subtest: tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+ok 15 - tampered frame, wrong head, wrong stream, truncation and symlink fail closed
+  ---
+  duration_ms: 138.420912
+  type: 'test'
+  ...
+# Subtest: invalid binary, stale head, digest and caller mutation do not alter admitted state
+ok 16 - invalid binary, stale head, digest and caller mutation do not alter admitted state
+  ---
+  duration_ms: 57.670477
+  type: 'test'
+  ...
+# {"frames":5,"observations":80,"geometry":"exact","sourceUnchanged":true}
+# Subtest: migrate authenticated legacy geometry, preserve original bytes and resume from explicit head
+ok 17 - migrate authenticated legacy geometry, preserve original bytes and resume from explicit head
+  ---
+  duration_ms: 938.544994
+  type: 'test'
+  ...
+# Subtest: source authentication, tamper, pending tail and domain alias fail before destination writes
+ok 18 - source authentication, tamper, pending tail and domain alias fail before destination writes
+  ---
+  duration_ms: 155.097128
+  type: 'test'
+  ...
+# Subtest: valid unrelated destination prefix is refused without overwriting it
+ok 19 - valid unrelated destination prefix is refused without overwriting it
+  ---
+  duration_ms: 291.610917
+  type: 'test'
+  ...
+# Subtest: published successor must be independently inspected and explicitly adopted
+ok 20 - published successor must be independently inspected and explicitly adopted
+  ---
+  duration_ms: 387.557122
+  type: 'test'
+  ...
+# {"migrated":61440,"extended":65536,"frames":16}
+# Subtest: legacy saturation boundary migrates without loss and permits widened frame sixteen
+ok 21 - legacy saturation boundary migrates without loss and permits widened frame sixteen
+  ---
+  duration_ms: 3185.640352
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10631.51122
