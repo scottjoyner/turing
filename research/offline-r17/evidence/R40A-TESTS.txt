@@ -1,0 +1,41 @@
+TAP version 13
+# {"live":5,"references":6,"orphans":1,"liveBytes":477}
+# Subtest: all historical objects remain live; orphan inventory is read-only and deduplicated
+ok 1 - all historical objects remain live; orphan inventory is read-only and deduplicated
+  ---
+  duration_ms: 38.711379
+  type: 'test'
+  ...
+# Subtest: unadopted tail, rollback and wrong stream refuse any inventory
+ok 2 - unadopted tail, rollback and wrong stream refuse any inventory
+  ---
+  duration_ms: 18.034932
+  type: 'test'
+  ...
+# Subtest: historical object corruption and symlink are refused even when latest index is intact
+ok 3 - historical object corruption and symlink are refused even when latest index is intact
+  ---
+  duration_ms: 22.06984
+  type: 'test'
+  ...
+# Subtest: authenticated malformed geometry metadata and wrong domain are refused
+ok 4 - authenticated malformed geometry metadata and wrong domain are refused
+  ---
+  duration_ms: 7.327099
+  type: 'test'
+  ...
+# Subtest: bounded inventory, empty genesis, and nonregular orphan names
+ok 5 - bounded inventory, empty genesis, and nonregular orphan names
+  ---
+  duration_ms: 4.252134
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 206.2886
