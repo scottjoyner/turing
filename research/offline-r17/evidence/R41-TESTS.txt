@@ -1,0 +1,86 @@
+TAP version 13
+# {"frames":2,"chunks":3,"edges":2,"faces":36}
+# Subtest: real R39 journal: provisioning, exact restart, cross-seam geometry and stale CAS
+ok 1 - real R39 journal: provisioning, exact restart, cross-seam geometry and stale CAS
+  ---
+  duration_ms: 142.259394
+  type: 'test'
+  ...
+# {"sigkill":3,"explicitAdoptions":1,"finalSeq":4,"observations":16}
+# Subtest: three real SIGKILL authority boundaries recover exact acknowledged or pending R39 state
+ok 2 - three real SIGKILL authority boundaries recover exact acknowledged or pending R39 state
+  ---
+  duration_ms: 497.516662
+  type: 'test'
+  ...
+# Subtest: intact authority rejects data rollback; live and external minima reject joint rollback
+ok 3 - intact authority rejects data rollback; live and external minima reject joint rollback
+  ---
+  duration_ms: 55.913991
+  type: 'test'
+  ...
+# Subtest: configuration binding, wrong stream, receipt tampering, symlink, bounded scan and nested directory refusal
+ok 4 - configuration binding, wrong stream, receipt tampering, symlink, bounded scan and nested directory refusal
+  ---
+  duration_ms: 130.651291
+  type: 'test'
+  ...
+# Subtest: competing cooperating writers publish one successor and raw journal append requires adoption
+ok 5 - competing cooperating writers publish one successor and raw journal append requires adoption
+  ---
+  duration_ms: 63.749334
+  type: 'test'
+  ...
+# Subtest: rejected stale operation remembers authenticated newer floor; caller mutation is isolated
+ok 6 - rejected stale operation remembers authenticated newer floor; caller mutation is isolated
+  ---
+  duration_ms: 27.241249
+  type: 'test'
+  ...
+# {"handoff":true,"liveObjects":6,"omittedObjects":1,"sourceUnchanged":true,"finalSeq":3}
+# Subtest: quiescent compaction handoff preserves authority, source bytes and historical reachability
+ok 7 - quiescent compaction handoff preserves authority, source bytes and historical reachability
+  ---
+  duration_ms: 138.387529
+  type: 'test'
+  ...
+# {"live":5,"references":6,"orphans":1,"liveBytes":477}
+# Subtest: all historical objects remain live; orphan inventory is read-only and deduplicated
+ok 8 - all historical objects remain live; orphan inventory is read-only and deduplicated
+  ---
+  duration_ms: 27.714965
+  type: 'test'
+  ...
+# Subtest: unadopted tail, rollback and wrong stream refuse any inventory
+ok 9 - unadopted tail, rollback and wrong stream refuse any inventory
+  ---
+  duration_ms: 11.57922
+  type: 'test'
+  ...
+# Subtest: historical object corruption and symlink are refused even when latest index is intact
+ok 10 - historical object corruption and symlink are refused even when latest index is intact
+  ---
+  duration_ms: 17.820198
+  type: 'test'
+  ...
+# Subtest: authenticated malformed geometry metadata and wrong domain are refused
+ok 11 - authenticated malformed geometry metadata and wrong domain are refused
+  ---
+  duration_ms: 5.459736
+  type: 'test'
+  ...
+# Subtest: bounded inventory, empty genesis, and nonregular orphan names
+ok 12 - bounded inventory, empty genesis, and nonregular orphan names
+  ---
+  duration_ms: 3.13274
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1273.899524
