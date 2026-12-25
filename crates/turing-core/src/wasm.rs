@@ -14,3 +14,10 @@ pub fn replay_world(package: &str, events: &str) -> Result<String, JsValue> {
     })
     .to_string())
 }
+
+#[wasm_bindgen]
+pub fn replay_batch(input: &str) -> Result<String, JsValue> {
+    crate::kernel::replay_batch(input)
+        .map(|value| value.to_string())
+        .map_err(|error| JsValue::from_str(&error))
+}

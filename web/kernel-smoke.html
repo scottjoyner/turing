@@ -7,5 +7,6 @@ window.runReplay = async () => {
   const result=await client.replay(world,events);
   return {result,elapsedMs:performance.now()-start};
 };
+window.runBatch = input => client.batch(input);
 window.cancelKernel = () => client.cancel();
 </script>

@@ -15,6 +15,15 @@ export class KernelClient {
     if (world.length > 1048576 || events.length > 4194304 ||
         encoder.encode(world).length > 1048576 || encoder.encode(events).length > 4194304)
       return Promise.reject(new Error("input budget exceeded"));
+    return this.#request({op: "world.replay", world, events});
+  }
+  batch(input) {
+    if (typeof input !== "string" || input.length > 8388608 || new TextEncoder().encode(input).length > 8388608)
+      return Promise.reject(new Error("batch input budget exceeded"));
+    return this.#request({op: "kernel.batch", input});
+  }
+  #request(payload) {
+    if (this.pending) return Promise.reject(new Error("kernel busy"));
     return new Promise((resolve, reject) => {
       const id = this.nextId++;
       try {
@@ -35,7 +44,7 @@ export class KernelClient {
         worker.onerror = () => {
           if (this.worker === worker) this.cancel("kernel worker failed");
         };
-        worker.postMessage({version: 1, id, op: "world.replay", world, events});
+        worker.postMessage({version: 1, id, ...payload});
       } catch (error) {
         if (this.pending) this.cancel(String(error));
         else reject(error);

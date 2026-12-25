@@ -40,3 +40,14 @@ test("kernel timeout terminates the guest", async () => {
   await assert.rejects(client.replay("{}", "{}"), /timeout/);
   assert.equal(workers[0].dead,true);
 });
+
+test("batch routes bounded requests and rejects busy or oversized work", async () => {
+  const {client, workers} = harness();
+  await assert.rejects(client.batch("x".repeat(8388609)), /budget/);
+  assert.equal(workers.length,0);
+  const p = client.batch('{"jobs":[],"cancel":[]}');
+  assert.equal(workers[0].request.op,"kernel.batch");
+  await assert.rejects(client.replay("{}", "{}"), /busy/);
+  client.cancel();
+  await assert.rejects(p, /cancelled/);
+});

@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod graph;
+pub mod kernel;
 
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
