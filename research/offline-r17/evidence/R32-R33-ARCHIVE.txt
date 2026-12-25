@@ -1,0 +1,3 @@
+turing-r32-r33-local-bundle.zip
+SHA-256 0d8917fde38dc234b3d9bc272b6c89cf570bf4511709d4029fca3fd8a473bc8e
+91/91 checksums verified after independent extraction. Exact archive local only; NAS pending.

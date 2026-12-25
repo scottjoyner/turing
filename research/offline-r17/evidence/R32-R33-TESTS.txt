@@ -1,0 +1,42 @@
+TAP version 13
+# {"replayed":4,"observations":16,"head":{"seq":4,"tag":"ace46f5edf6a7a1c6218bcda1c7bce7d79055dfdb9381f47dc9c97a86b3ea575"}}
+# Subtest: reopen authenticates and replays exact geometry with no stored mutable world snapshot
+ok 1 - reopen authenticates and replays exact geometry with no stored mutable world snapshot
+  ---
+  duration_ms: 225.870289
+  type: 'test'
+  ...
+# {"sigkill":3,"prePublication":"prior head","linkedTail":"explicit adoption","syncedTail":"explicit adoption","finalSeq":3}
+# Subtest: real SIGKILL before publication leaves prior head; after publication requires explicit adoption
+ok 2 - real SIGKILL before publication leaves prior head; after publication requires explicit adoption
+  ---
+  duration_ms: 363.566576
+  type: 'test'
+  ...
+# Subtest: racing writers cannot overwrite a record and stale writers cannot advance
+ok 3 - racing writers cannot overwrite a record and stale writers cannot advance
+  ---
+  duration_ms: 29.288746
+  type: 'test'
+  ...
+# Subtest: tamper, truncation, wrong key/stream and symlink refuse recovery
+ok 4 - tamper, truncation, wrong key/stream and symlink refuse recovery
+  ---
+  duration_ms: 51.393033
+  type: 'test'
+  ...
+# Subtest: input validation and capacity preserve durable head
+ok 5 - input validation and capacity preserve durable head
+  ---
+  duration_ms: 748.563399
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1531.654029
