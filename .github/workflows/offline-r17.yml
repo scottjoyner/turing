@@ -138,11 +138,11 @@ jobs:
         run: |
           set -o pipefail
           sh web/transformer-adaptive/build.sh
-          node --test web/transformer-adaptive/test.mjs | tee "$RUNNER_TEMP/r20-tests.log"
+          node --test web/transformer-adaptive/test.mjs web/transformer-adaptive/session.test.mjs | tee "$RUNNER_TEMP/r20-r21-tests.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r20-adaptive-evidence
+          name: r20-r21-adaptive-evidence
           path: |
             ${{ runner.temp }}/r20-sweep.log
-            ${{ runner.temp }}/r20-tests.log
+            ${{ runner.temp }}/r20-r21-tests.log
