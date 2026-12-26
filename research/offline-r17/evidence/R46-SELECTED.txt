@@ -1,0 +1,76 @@
+TAP version 13
+# {"frames":16,"journalFiles":64,"anchorFiles":17,"coldProjected":64,"uncachedAppendVisits":544}
+# Subtest: cold resumed authority matches full and warm authority byte for byte
+ok 1 - cold resumed authority matches full and warm authority byte for byte
+  ---
+  duration_ms: 2489.433688
+  type: 'test'
+  ...
+# {"sigkill":7,"unchanged":2,"adoptions":3,"committed":2,"finalSeq":5}
+# Subtest: seven real process kills across journal and anchor publication
+ok 2 - seven real process kills across journal and anchor publication
+  ---
+  duration_ms: 1221.221493
+  type: 'test'
+  ...
+# Subtest: stale CAS advances trusted floor; historical tamper and joint rollback refused
+ok 3 - stale CAS advances trusted floor; historical tamper and joint rollback refused
+  ---
+  duration_ms: 69.469364
+  type: 'test'
+  ...
+# {"observations":65536,"frames":16,"winningWriters":1}
+# Subtest: mixed authority writers race safely and resumed world preserves widened counts
+ok 4 - mixed authority writers race safely and resumed world preserves widened counts
+  ---
+  duration_ms: 827.604061
+  type: 'test'
+  ...
+# {"generation":2,"finalSeq":2,"oldUnchanged":true}
+# Subtest: verified handoff fences old handles before any writes and preserves exact history
+ok 5 - verified handoff fences old handles before any writes and preserves exact history
+  ---
+  duration_ms: 251.067896
+  type: 'test'
+  ...
+# Subtest: destination tamper and stale heads refuse handoff without changing generation
+ok 6 - destination tamper and stale heads refuse handoff without changing generation
+  ---
+  duration_ms: 110.712048
+  type: 'test'
+  ...
+# Subtest: lock spans asynchronous handoff and excludes old writer before publication
+ok 7 - lock spans asynchronous handoff and excludes old writer before publication
+  ---
+  duration_ms: 128.631699
+  type: 'test'
+  ...
+# {"sigkill":2,"explicitGenerationAdoption":1,"finalSeq":2}
+# Subtest: SIGKILL before and after generation publication releases lock and permits explicit successor adoption
+ok 8 - SIGKILL before and after generation publication releases lock and permits explicit successor adoption
+  ---
+  duration_ms: 376.862708
+  type: 'test'
+  ...
+# Subtest: generation authentication and externally retained token reject truncation
+ok 9 - generation authentication and externally retained token reject truncation
+  ---
+  duration_ms: 97.478707
+  type: 'test'
+  ...
+# {"reachableObjects":6,"omittedObjects":1,"finalSeq":3}
+# Subtest: fenced compaction omits unreachable residue and keeps authenticated source intact
+ok 10 - fenced compaction omits unreachable residue and keeps authenticated source intact
+  ---
+  duration_ms: 250.625247
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6006.254407

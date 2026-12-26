@@ -1,0 +1,4 @@
+Local archive turing-r46-local-bundle.zip
+SHA-256 f47bc126619a00e8f1e181ee821b4836ad0627f52f12e44a3fed35e436025b55
+169/169 checksums verified after independent extraction.
+Full recovered and strict logs in local archive; no NAS upload.
