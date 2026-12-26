@@ -4,6 +4,7 @@ import {resolve,join,relative,isAbsolute} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {genesis,seal,verifyChain} from '../poc009/chain.mjs';
 import {createJournal} from '../depth-chunk-journal/journal.mjs';
+import {createJournal as createCachedJournal} from '../depth-chunk-cache/journal.mjs';
 const SHA=/^[a-f0-9]{64}$/,STREAM=/^[a-zA-Z0-9_-]{1,64}$/,MAX=2048,LIMIT=16;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag;
 const name=i=>'anchor-'+String(i).padStart(2,'0')+'.json';
@@ -13,7 +14,9 @@ function inside(a,b){const r=relative(a,b);return !r||(!isAbsolute(r)&&r!=='..'&
 async function syncDir(p){const f=await open(p,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await f.sync();}finally{await f.close();}}
 async function read(p){const f=await open(p,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>MAX)throw Error('anchor size');const b=Buffer.alloc(MAX+1);let n=0;while(n<b.length){const r=await f.read(b,n,b.length-n,null);if(!r.bytesRead)break;n+=r.bytesRead;}if(n!==s.size||n>MAX)throw Error('anchor size');const raw=b.subarray(0,n).toString('utf8'),r=JSON.parse(raw);if(!r||JSON.stringify({seq:r.seq,prev:r.prev,payload:r.payload,tag:r.tag})!==raw)throw Error('anchor format');return r;}finally{await f.close();}}
 // Separate local chunk authority with mandatory retained minimum; not a hardware counter.
-export async function openChunkAnchor({journal,anchor,minimumHead,initialize=false,phase=async()=>{}}){
+export function openChunkAnchor(config){return openWithJournal(config,createJournal);}
+export function openCachedChunkAnchor(config){return openWithJournal(config,createCachedJournal);}
+async function openWithJournal({journal,anchor,minimumHead,initialize=false,phase=async()=>{}},factory){
  let floor=head(minimumHead);if(initialize===true&&floor.seq!==0)throw Error('initialization requires genesis minimum');
  if(!journal||!anchor||typeof journal.dir!=='string'||typeof anchor.dir!=='string'||!STREAM.test(journal.stream)||!STREAM.test(anchor.stream)||journal.stream===anchor.stream||typeof journal.moduleHash!=='string'||!SHA.test(journal.moduleHash)||!anchor.key||!journal.key||anchor.key===journal.key)throw Error('distinct anchor configuration required');
  const maxChunks=journal.maxChunks??64;if(!Number.isInteger(maxChunks)||maxChunks<1||maxChunks>64)throw Error('chunk budget');
@@ -23,7 +26,7 @@ export async function openChunkAnchor({journal,anchor,minimumHead,initialize=fal
  const a=await privateDir(ap),b=await privateDir(jp),dir=await realpath(ap),jdir=await realpath(jp);if((a.dev===b.dev&&a.ino===b.ino)||inside(dir,jdir)||inside(jdir,dir))throw Error('distinct directories required');
  const binding=['turing/depth-chunk-anchor/v1',journal.stream,journal.moduleHash,maxChunks];
  const payload=h=>new TextEncoder().encode(JSON.stringify([...binding,h.seq,h.tag]));
- const j=await createJournal({...journal,dir:jdir});let busy=false;
+ const j=await factory({...journal,dir:jdir});let busy=false;
  async function exclusive(fn){if(busy)throw Error('anchor busy');busy=true;try{return await fn();}finally{busy=false;}}
  async function inventory(){const files=[];let scanned=0;for await(const e of await opendir(dir)){if(++scanned>256)throw Error('anchor inventory budget');if(e.name.startsWith('anchor-'))files.push(e.name);}return files.sort();}
  async function load(){
@@ -59,5 +62,5 @@ export async function openChunkAnchor({journal,anchor,minimumHead,initialize=fal
   return advance(expected,h=>j.append(copy,hash,h));
  }
  async function adopt(expected,successor){const next=head(successor);return advance(expected,async h=>{const r=await j.recover(h,{allowPending:true});if(!r.pending||!same(next,r.head))throw Error('pending successor mismatch');return r;});}
- return Object.freeze({recover,append,adopt,minimumHead:()=>({...floor})});
+ return Object.freeze({recover,append,adopt,minimumHead:()=>({...floor}),...(factory===createCachedJournal?{metrics:()=>j.metrics()}: {})});
 }
