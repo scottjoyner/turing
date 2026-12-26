@@ -1,0 +1,4 @@
+Local archive turing-r48c-local-bundle.zip
+SHA-256 95a5834245fc75c989296860e79f59bd6a65b9d9c34807cf66d84522a22a0978
+195/195 checksum entries independently verified after extraction.
+Raw candidate, cumulative and strict logs preserved locally. No NAS upload.

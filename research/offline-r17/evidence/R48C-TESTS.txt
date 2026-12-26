@@ -1,0 +1,41 @@
+TAP version 13
+# {"frames":16,"identicalRecords":16,"chunks":128,"occupied":65536,"checkpointBytes":262740,"projectedSamples":65536,"fullReplayAppendVisits":557056,"selectiveCounters":8}
+# Subtest: sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+ok 1 - sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+  ---
+  duration_ms: 1571.068356
+  type: 'test'
+  ...
+# Subtest: signed selective queries match independent analytical fixture, isolated immutable view
+ok 2 - signed selective queries match independent analytical fixture, isolated immutable view
+  ---
+  duration_ms: 28.56435
+  type: 'test'
+  ...
+# Subtest: wrong checkpoint or journal history refuses before publication
+ok 3 - wrong checkpoint or journal history refuses before publication
+  ---
+  duration_ms: 25.006763
+  type: 'test'
+  ...
+# Subtest: capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+ok 4 - capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+  ---
+  duration_ms: 148.360479
+  type: 'test'
+  ...
+# Subtest: competing restored writers admit exactly one successor and copy input buffers
+ok 5 - competing restored writers admit exactly one successor and copy input buffers
+  ---
+  duration_ms: 50.406745
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1954.52379
