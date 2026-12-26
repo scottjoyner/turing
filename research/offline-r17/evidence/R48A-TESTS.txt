@@ -1,0 +1,42 @@
+TAP version 13
+# {"frames":16,"chunks":128,"occupied":65536,"observations":65536,"chunkPayloadBytes":262144,"diskBytes":362373}
+# Subtest: 128 chunks and 65536 occupied voxels persist and recover at full frame capacity
+ok 1 - 128 chunks and 65536 occupied voxels persist and recover at full frame capacity
+  ---
+  duration_ms: 1960.31764
+  type: 'test'
+  ...
+# Subtest: capacity refusal preserves previous authenticated state and files
+ok 2 - capacity refusal preserves previous authenticated state and files
+  ---
+  duration_ms: 218.609804
+  type: 'test'
+  ...
+# {"series":4,"frames":32,"voxelComparisons":1773}
+# Subtest: signed coordinates and seeded binary-exact FP64 oracle across successive states
+ok 3 - signed coordinates and seeded binary-exact FP64 oracle across successive states
+  ---
+  duration_ms: 196.32316
+  type: 'test'
+  ...
+# Subtest: pending publication explicit recovery, historical tamper and stale refusal
+ok 4 - pending publication explicit recovery, historical tamper and stale refusal
+  ---
+  duration_ms: 233.760397
+  type: 'test'
+  ...
+# Subtest: widened counter, caller isolation and competing writers
+ok 5 - widened counter, caller isolation and competing writers
+  ---
+  duration_ms: 82.940127
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2855.976066
