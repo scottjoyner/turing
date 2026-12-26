@@ -1,0 +1,42 @@
+TAP version 13
+# (node:578) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: stale refusal remembers authenticated newer generation; restored old chain cannot admit a write
+ok 1 - stale refusal remembers authenticated newer generation; restored old chain cannot admit a write
+  ---
+  duration_ms: 263.876898
+  type: 'test'
+  ...
+# Subtest: successful handoff immediately advances observed floor but never retokens old handle
+ok 2 - successful handoff immediately advances observed floor but never retokens old handle
+  ---
+  duration_ms: 78.928257
+  type: 'test'
+  ...
+# Subtest: same-height authenticated fork fails membership check; valid original successor restores recovery
+ok 3 - same-height authenticated fork fails membership check; valid original successor restores recovery
+  ---
+  duration_ms: 144.678396
+  type: 'test'
+  ...
+# Subtest: failed authentication does not advance floor; explicit successor adoption still works
+ok 4 - failed authentication does not advance floor; explicit successor adoption still works
+  ---
+  duration_ms: 147.726308
+  type: 'test'
+  ...
+# Subtest: linked successor after injected interruption becomes observed only after verified load
+ok 5 - linked successor after injected interruption becomes observed only after verified load
+  ---
+  duration_ms: 97.121605
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 963.054336

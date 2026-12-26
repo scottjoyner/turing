@@ -1,0 +1,128 @@
+TAP version 13
+# (node:531) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: stale refusal remembers authenticated newer generation; restored old chain cannot admit a write
+not ok 1 - stale refusal remembers authenticated newer generation; restored old chain cannot admit a write
+  ---
+  duration_ms: 222.194807
+  type: 'test'
+  location: '/tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /generation below trusted minimum/. Input:
+    
+    'Error: unexpected backend write'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'unexpected backend write'
+  stack: |-
+    Object.append (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:10:139)
+    file:///tmp/turing-r47/web/depth-chunk-fence/fence.mjs:61:344
+    file:///tmp/turing-r47/web/depth-chunk-fence/fence.mjs:52:198
+    async locked (file:///tmp/turing-r47/web/depth-chunk-fence/fence.mjs:36:11)
+    async waitForActual (node:assert:566:5)
+    async Function.rejects (node:assert:687:25)
+    async file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:26:2
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  operator: 'rejects'
+  stack: |-
+    async file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:26:2
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: successful handoff immediately advances observed floor but never retokens old handle
+not ok 2 - successful handoff immediately advances observed floor but never retokens old handle
+  ---
+  duration_ms: 93.268867
+  type: 'test'
+  location: '/tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:30:1'
+  failureType: 'testCodeFailure'
+  error: 'a.minimumGeneration is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:31:156
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: same-height authenticated fork fails membership check; valid original successor restores recovery
+not ok 3 - same-height authenticated fork fails membership check; valid original successor restores recovery
+  ---
+  duration_ms: 127.357572
+  type: 'test'
+  location: '/tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /generation below trusted minimum/. Input:
+    
+    'Error: stale generation'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'stale generation'
+  stack: |-
+    file:///tmp/turing-r47/web/depth-chunk-fence/fence.mjs:52:165
+    async locked (file:///tmp/turing-r47/web/depth-chunk-fence/fence.mjs:36:11)
+    async waitForActual (node:assert:566:5)
+    async Function.rejects (node:assert:687:25)
+    async file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:36:260
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  operator: 'rejects'
+  stack: |-
+    async file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:36:260
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: failed authentication does not advance floor; explicit successor adoption still works
+not ok 4 - failed authentication does not advance floor; explicit successor adoption still works
+  ---
+  duration_ms: 148.528533
+  type: 'test'
+  location: '/tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: 'b.minimumGeneration is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:39:298
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: linked successor after injected interruption becomes observed only after verified load
+not ok 5 - linked successor after injected interruption becomes observed only after verified load
+  ---
+  duration_ms: 62.391667
+  type: 'test'
+  location: '/tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:42:1'
+  failureType: 'testCodeFailure'
+  error: 'b.minimumGeneration is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:43:226
+    async dirs (file:///tmp/turing-r47/web/depth-chunk-fence/generation-floor.probe.mjs:17:461)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 980.658815
