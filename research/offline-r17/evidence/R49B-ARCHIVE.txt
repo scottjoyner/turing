@@ -1,0 +1,3 @@
+Local archive turing-r49b-local-bundle.zip
+SHA-256 644bd56d8336daf2e832673344eda39abc7717bb1376a44ccef52e1690aa21c1
+205/205 checksum entries verified after independent extraction. No NAS upload.
