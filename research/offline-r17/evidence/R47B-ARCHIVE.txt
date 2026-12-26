@@ -1,0 +1,4 @@
+Local archive turing-r47-canonical-bundle.zip
+SHA-256 02ca2ed81ddbbb1aa67b14c54bfbd909fc31503a5d363d334915323f1f2523e5
+174/174 checksums independently verified after extraction.
+Raw canonical selected and cumulative logs preserved locally; no NAS upload.
