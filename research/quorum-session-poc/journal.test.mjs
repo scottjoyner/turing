@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,copyFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawn,spawnSync} from 'node:child_process';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {DurableQuorumGate} from './durable.mjs';
+import {anchorBytes,rootDigest} from './quorum.mjs';
+import {canonicalRequest,requestDigest,compute,verifyReceipt,challengeFor} from './execution.mjs';
+import {finishExecutionWire} from './wire.mjs';
+const keys=Array.from({length:5},()=>generateKeyPairSync('ed25519'));
+const pub=k=>k.publicKey.export({format:'jwk'}).x;
+const root={authority_id:'authority-test',public_key_base64url:pub(keys[0]),network_id:'net',tenant_id:'tenant',namespace_id:'world',registry_id:'reg',contract_id:'contract'};
+const floor={generation:2,receipt_sha256:'a'.repeat(64),contract_ref:{registry_id:'reg',contract_id:'contract',version:1,digest_sha256:'b'.repeat(64)}};
+const pins=keys.slice(1,4).map((k,i)=>({witness_id:`witness-${i}`,public_key_base64url:pub(k)}));
+const policy=()=>structuredClone({root,floor,pins,threshold:2});
+const n=i=>i.toString(16).padStart(32,'0');
+const job=(i=100)=>({schema:'turing.reachability.v1',job_id:n(i),nodes:[n(1),n(2),n(3),n(4)],edges:[[n(1),n(2)],[n(2),n(3)],[n(3),n(1)]],roots:[n(1)],max_hops:2});
+function fixture(t){const dir=mkdtempSync(join(tmpdir(),'turing-exec-')),path=join(dir,'state.db');let now=10000;const hs=[];const get=(create,p=policy())=>{const g=DurableQuorumGate[create?'create':'open'](path,p,{clock:()=>now});hs.push(g);return g;};t.after(()=>{for(const g of hs)try{g.close()}catch{}rmSync(dir,{recursive:true,force:true});});return {path,create:()=>get(true),open:p=>get(false,p),set:v=>now=v};}
+function votes(s){return [0,1].map(i=>{const a={schema:'turing.authority-witness.v1',witness_id:pins[i].witness_id,root_sha256:rootDigest(root),floor:s.floor,challenge:s.challenge,issued_at_ms:s.issued_at_ms,expires_at_ms:s.expires_at_ms,signature_base64url:''};a.signature_base64url=sign(null,anchorBytes(a),keys[i+1].privateKey).toString('base64url');return a;});}
+import {journalSigningBytes,journalHead,verifyJournal,journalRequest,issueJournal,executeJournal,verifyJournalReceipt,JOURNAL_LIMITS} from './journal.mjs';
+const signer={signer_id:'journal-test',public_key_base64url:pub(keys[4])};
+const events=()=>[{seq:1,op:'put_node',node_id:n(1)},{seq:2,op:'put_node',node_id:n(2)},{seq:3,op:'put_node',node_id:n(3)},{seq:4,op:'put_edge',from:n(1),to:n(2)},{seq:5,op:'put_edge',from:n(2),to:n(3)}];
+function seal(changes={},key=keys[4]){const j={schema:'turing.signed-journal-reference.v1',signer_id:signer.signer_id,signer_key:signer.public_key_base64url,root_sha256:rootDigest(root),floor:structuredClone(floor),events:events(),signature_base64url:'',...changes};j.signature_base64url=sign(null,journalSigningBytes(j),key.privateKey).toString('base64url');return j;}
+const trust=(j,p=policy(),s=signer)=>({policy:p,signer:s,expectedHead:journalHead(j)});
+const query={job_id:n(100),roots:[n(1)],max_hops:2};
+test('signed journal derives bounded reachability and durable receipt',t=>{const f=fixture(t),g=f.create(),j=seal(),p=trust(j),s=issueJournal(g,j,query,p),r=executeJournal(g,s.challenge,votes(s),j,query,p);assert.deepEqual(r.result.reachable,[{node_id:n(1),hops:0},{node_id:n(2),hops:1},{node_id:n(3),hops:2}]);assert.deepEqual(verifyJournalReceipt(j,query,p,r),r);g.close();assert.deepEqual(f.open().lookupExecution(journalRequest(j,query,p)),r);});
+test('canonical property order independent',()=>{const j=seal(),rev=x=>Array.isArray(x)?x.map(rev):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).reverse().map(([k,v])=>[k,rev(v)])):x;assert.deepEqual(verifyJournal(rev(j),trust(j)),verifyJournal(j,trust(j)));});
+test('tampered journal refused with old pin and recomputed pin',()=>{const j=seal(),p=trust(j);j.events[4].to=n(1);assert.throws(()=>verifyJournal(j,p),/head/);assert.throws(()=>verifyJournal(j,trust(j)),/signature/);});
+test('valid alternative signed head refused',()=>{const j=seal(),a=seal({events:events().slice(0,4)});assert.throws(()=>verifyJournal(a,trust(j)),/head/);});
+test('wrong signer and wrong signer key refused',()=>{const j=seal();assert.throws(()=>verifyJournal(j,{...trust(j),signer:{...signer,signer_id:'other'}}),/authority/);assert.throws(()=>verifyJournal(j,{...trust(j),signer:{...signer,public_key_base64url:pub(keys[0])}}),/authority/);});
+test('authority and witness key reuse refused',()=>{for(const k of keys.slice(0,4)){const s={...signer,public_key_base64url:pub(k)},j=seal({signer_key:pub(k)},k);assert.throws(()=>verifyJournal(j,trust(j,policy(),s)),/separate key/);}});
+test('wrong signing private key refused',()=>{const j=seal({},keys[0]);assert.throws(()=>verifyJournal(j,trust(j)),/signature/);});
+test('stale floor and foreign root refused',()=>{for(const j of [seal({floor:{...floor,generation:1}}),seal({root_sha256:'0'.repeat(64)})])assert.throws(()=>verifyJournal(j,trust(j)),/authority/);});
+test('event sequence, unknown fields and oversized journal refused',()=>{const j=seal();for(const x of [{...j,events:[{...j.events[0],seq:2}]},{...j,events:[{...j.events[0],extra:1}]},{...j,events:Array(513).fill(j.events[0])},{...j,extra:1}])assert.throws(()=>journalSigningBytes(x));});
+test('dangling edges, duplicate mutations and referenced node removal refused',()=>{const extras=[{op:'put_edge',from:n(1),to:n(9)},{op:'put_edge',from:n(1),to:n(2)},{op:'put_node',node_id:n(1)},{op:'delete_node',node_id:n(2)},{op:'delete_edge',from:n(1),to:n(3)}];for(const e of extras){const j=seal({events:[...events(),{seq:6,...e}]});assert.throws(()=>verifyJournal(j,trust(j)));}});
+test('ordered edge and node deletions respected',()=>{const j=seal({events:[...events(),{seq:6,op:'delete_edge',from:n(2),to:n(3)},{seq:7,op:'delete_node',node_id:n(3)}]});assert.deepEqual(compute(journalRequest(j,query,trust(j))).reachable,[{node_id:n(1),hops:0},{node_id:n(2),hops:1}]);});
+test('node capacity enforced throughout replay',()=>{const j=seal({events:Array.from({length:129},(_,i)=>({seq:i+1,op:'put_node',node_id:n(i)}))});assert.throws(()=>verifyJournal(j,trust(j)),/capacity/);});
+test('edge capacity enforced throughout replay',()=>{const ev=Array.from({length:17},(_,i)=>({seq:i+1,op:'put_node',node_id:n(i)}));for(let i=0;i<257;i++)ev.push({seq:ev.length+1,op:'put_edge',from:n(Math.floor(i/17)),to:n(i%17)});const j=seal({events:ev});assert.throws(()=>verifyJournal(j,trust(j)),/capacity/);});
+test('caller cannot inject graph rows or absent roots',()=>{const j=seal();for(const q of [{...query,nodes:[n(1)]},{...query,roots:[n(9)]}])assert.throws(()=>journalRequest(j,q,trust(j)));});
+test('same final graph different history has distinct request commitment',()=>{const j=seal(),a=seal({events:[...events(),{seq:6,op:'put_node',node_id:n(9)},{seq:7,op:'delete_node',node_id:n(9)}]});const q=journalRequest(j,query,trust(j)),b=journalRequest(a,query,trust(a));assert.deepEqual(compute(q),compute(b));assert.notEqual(requestDigest(q),requestDigest(b));});
+test('current-head substitution cannot execute pending challenge',t=>{const g=fixture(t).create(),j=seal(),a=seal({events:events().slice(0,4)}),s=issueJournal(g,j,query,trust(j));assert.throws(()=>executeJournal(g,s.challenge,votes(s),a,query,trust(a)),/guard mismatch/);assert.deepEqual(executeJournal(g,s.challenge,votes(s),j,query,trust(j)).result,compute(journalRequest(j,query,trust(j))));});
+test('authenticated request cannot use unguarded low-level endpoints',t=>{const g=fixture(t).create(),j=seal(),p=trust(j);assert.throws(()=>g.issueExecution(journalRequest(j,query,p)),/guard mismatch/);const s=issueJournal(g,j,query,p);assert.throws(()=>g.executeBound(s.challenge,votes(s)),/guard mismatch/);assert.ok(executeJournal(g,s.challenge,votes(s),j,query,p));});
+test('gate policy or floor mismatch refuses issuance atomically',t=>{const g=fixture(t).create(),j=seal();assert.throws(()=>issueJournal(g,j,query,trust(j,{...policy(),threshold:3})),/guard mismatch/);g.installVerifiedFloor(floor,{...floor,generation:3,receipt_sha256:'c'.repeat(64)});assert.throws(()=>issueJournal(g,j,query,trust(j)),/guard mismatch/);});
+test('historical receipt cannot be relabeled with different signed history',t=>{const g=fixture(t).create(),j=seal(),p=trust(j),s=issueJournal(g,j,query,p),r=executeJournal(g,s.challenge,votes(s),j,query,p),a=seal({events:[...events(),{seq:6,op:'put_node',node_id:n(9)},{seq:7,op:'delete_node',node_id:n(9)}]});assert.throws(()=>verifyJournalReceipt(a,query,trust(a),r),/mismatch/);});
+test('explicit trust boundary: valid fork with substituted trusted head can verify',()=>{const j=seal({events:events().slice(0,4)});assert.equal(verifyJournal(j,trust(j)).edges.length,1);});

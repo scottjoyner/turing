@@ -10,15 +10,16 @@ const exact=(v,keys)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys
 const hash=(domain,v)=>createHash('sha256').update(domain+'\0').update(JSON.stringify(v)).digest('hex');
 export const EXECUTION_LIMITS=Object.freeze({nodes:128,edges:256,roots:16,hops:8,receipts:128});
 export function canonicalRequest(r){
-  exact(r,['schema','job_id','nodes','edges','roots','max_hops']);
-  if(r.schema!=='turing.reachability.v1'||!hex(r.job_id,32)||!uint(r.max_hops)||r.max_hops>EXECUTION_LIMITS.hops)fail('invalid execution request');
+  const authenticated=r?.schema==='turing.journal-reachability.v1';
+  exact(r,['schema','job_id','nodes','edges','roots','max_hops',...(authenticated?['journal_sha256']:[])]);
+  if((!authenticated&&r.schema!=='turing.reachability.v1')||(authenticated&&!hex(r.journal_sha256,64))||!hex(r.job_id,32)||!uint(r.max_hops)||r.max_hops>EXECUTION_LIMITS.hops)fail('invalid execution request');
   if(!Array.isArray(r.nodes)||!r.nodes.length||r.nodes.length>EXECUTION_LIMITS.nodes||[...r.nodes].some(n=>!hex(n,32))||new Set(r.nodes).size!==r.nodes.length)fail('invalid nodes');
   const nodes=[...r.nodes].sort(),set=new Set(nodes);
   if(!Array.isArray(r.roots)||!r.roots.length||r.roots.length>EXECUTION_LIMITS.roots||[...r.roots].some(n=>!set.has(n))||new Set(r.roots).size!==r.roots.length)fail('invalid roots');
   if(!Array.isArray(r.edges)||r.edges.length>EXECUTION_LIMITS.edges||[...r.edges].some(e=>!Array.isArray(e)||e.length!==2||!set.has(e[0])||!set.has(e[1])))fail('invalid edges');
   const edges=r.edges.map(e=>[...e]).sort((a,b)=>a[0]===b[0]?cmp(a[1],b[1]):cmp(a[0],b[0]));
   if(edges.some((e,i)=>i&&e[0]===edges[i-1][0]&&e[1]===edges[i-1][1]))fail('duplicate edge');
-  return {schema:r.schema,job_id:r.job_id,nodes,edges,roots:[...r.roots].sort(),max_hops:r.max_hops};
+  return {schema:r.schema,job_id:r.job_id,nodes,edges,roots:[...r.roots].sort(),max_hops:r.max_hops,...(authenticated?{journal_sha256:r.journal_sha256}:{})};
 }
 export function requestDigest(r){return hash('turing.execution-request.v1',canonicalRequest(r));}
 export function membershipDigest(p){const {root,pins,threshold}=validatePolicy(p);return hash('turing.quorum-membership.v1',{root,pins,threshold});}

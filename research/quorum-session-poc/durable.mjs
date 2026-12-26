@@ -100,8 +100,9 @@ export class DurableQuorumGate {
     }catch(e){return deny(e.message||'invalid proof');}
   });}
   // Trusted host admits the bounded request before issuing the challenge.
-  issueExecution(request){return this.#operate((floor,now)=>{
+  issueExecution(request,guard){return this.#operate((floor,now)=>{
     let q;try{q=canonicalRequest(request);}catch(e){return deny(e.message);}
+    if((q.schema==='turing.journal-reachability.v1'&&!guard)||(guard&&(!same(guard.floor,floor)||guard.policy_sha256!==this.#pin||guard.request_sha256!==requestDigest(q))))return deny('journal execution guard mismatch');
     if(this.#db.prepare('SELECT 1 FROM completed WHERE job_id=?').get(q.job_id)||this.#db.prepare('SELECT 1 FROM bound WHERE job_id=?').get(q.job_id))return deny('execution job already exists');
     if(this.#db.prepare('SELECT count(*) AS n FROM completed').get().n>=EXECUTION_LIMITS.receipts||this.#db.prepare('SELECT count(*) AS n FROM pending').get().n>=DURABLE_LIMITS.pending||!Number.isSafeInteger(now+DURABLE_LIMITS.ttl_ms))return deny('execution capacity or clock limit');
     const session={salt:randomBytes(32).toString('hex'),request_sha256:requestDigest(q),policy_sha256:this.#pin,floor,issued_at_ms:now,expires_at_ms:now+DURABLE_LIMITS.ttl_ms};
@@ -110,10 +111,11 @@ export class DurableQuorumGate {
     this.#db.prepare('INSERT INTO bound VALUES(?,?,?,?,?)').run(session.challenge,q.job_id,JSON.stringify(q),session.salt,session.request_sha256);
     return good(session);
   });}
-  executeBound(challenge,anchors){return this.#operate((floor,now)=>{
+  executeBound(challenge,anchors,guard){return this.#operate((floor,now)=>{
     if(!hex(challenge))return deny('unknown, expired or consumed execution challenge');
     const s=this.#db.prepare('SELECT b.*,p.issued,p.expires FROM bound b JOIN pending p USING(challenge) WHERE challenge=?').get(challenge);
     if(!s)return deny('unknown, expired or consumed execution challenge');
+    if((JSON.parse(s.request).schema==='turing.journal-reachability.v1'&&!guard)||(guard&&(!same(guard.floor,floor)||guard.policy_sha256!==this.#pin||guard.request_sha256!==s.request_sha256)))return deny('journal execution guard mismatch');
     this.#db.prepare('DELETE FROM pending WHERE challenge=?').run(challenge);
     if(this.#db.prepare('SELECT count(*) AS n FROM completed').get().n>=EXECUTION_LIMITS.receipts)return deny('execution receipt capacity');
     let receipt;try{receipt=makeReceipt({...this.#policy,floor},JSON.parse(s.request),{salt:s.salt,request_sha256:s.request_sha256,policy_sha256:this.#pin,floor,issued_at_ms:s.issued,expires_at_ms:s.expires,challenge},anchors,now);}catch(e){return deny(e.message||'invalid execution proof');}
