@@ -1,0 +1,33 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {compute,requestDigest} from './execution.mjs';
+import {encodePortable,portableKernel,computePortable,computeJournalPortable} from './portable.mjs';
+import {journalHead,journalSigningBytes,journalRequest} from './journal.mjs';
+import {rootDigest} from './quorum.mjs';
+import {generateKeyPairSync,sign} from 'node:crypto';
+const dir=mkdtempSync(join(tmpdir(),'turing-portable-'));after(()=>rmSync(dir,{recursive:true,force:true}));
+const src=fileURLToPath(new URL('./portable.c',import.meta.url)),wasm=join(dir,'core.wasm'),native=join(dir,'native');
+const clang=process.env.CLANG||'clang';
+function build(args){const r=spawnSync(clang,args,{encoding:'utf8',timeout:30000});assert.equal(r.status,0,r.stderr||String(r.error));}
+const flags=['-std=c11','-O2','-Wall','-Wextra','-Werror'];
+build([...flags,'--target=wasm32','-ffreestanding','-fno-builtin','-nostdlib','-Wl,--no-entry','-Wl,--export=reach','-Wl,--export=input_ptr','-Wl,--export=output_ptr','-Wl,--export=input_cap','-Wl,--export-memory','-Wl,--initial-memory=131072','-Wl,--max-memory=131072',src,'-o',wasm]);
+build([...flags,...(process.env.PORTABLE_SANITIZE?['-fsanitize=address,undefined','-fno-sanitize-recover=all']:[]),'-DPORTABLE_NATIVE',src,'-o',native]);
+const kernel=await portableKernel(readFileSync(wasm));
+const n=i=>i.toString(16).padStart(32,'0');
+const golden={schema:'turing.journal-reachability.v1',job_id:n(42),nodes:[n(4),n(1),n(3),n(2)],edges:[[n(2),n(3)],[n(1),n(2)],[n(3),n(1)]],roots:[n(1)],max_hops:2,journal_sha256:'a'.repeat(64)};
+const oracle=q=>({request_sha256:requestDigest(q),result:compute(q)});
+function runNative(frame){return spawnSync(native,[],{input:frame,timeout:5000});}
+function parity(q){const frame=encodePortable(q),w=kernel(frame),r=runNative(frame);assert.equal(r.status,0,String(r.stderr));assert.deepEqual(w,r.stdout);assert.deepEqual(computePortable(kernel,q),oracle(q));}
+test('golden TQP1 vector fixes exact encoding and expected distances',()=>{assert.equal(encodePortable(golden).toString('hex'),'5451503104010200030000010102020000');assert.deepEqual([...kernel(encodePortable(golden))],[0,1,2,255]);assert.equal(requestDigest(golden),'93652f48f80120871656f88b6dae9b68bea90609f01e859c2cb7d807b4579ffd');parity(golden);});
+test('WASM module imports nothing; deterministic fixed memory',async()=>{const m=await WebAssembly.compile(readFileSync(wasm));assert.deepEqual(WebAssembly.Module.imports(m),[]);const i=await WebAssembly.instantiate(m);assert.equal(i.exports.memory.buffer.byteLength,131072);assert.throws(()=>i.exports.memory.grow(1));});
+test('canonical input ordering and journal head binding',()=>{const q={...golden,nodes:[...golden.nodes].reverse(),edges:[...golden.edges].reverse()};assert.deepEqual(encodePortable(q),encodePortable(golden));assert.equal(requestDigest(q),requestDigest(golden));const other={...q,journal_sha256:'b'.repeat(64)};assert.deepEqual(encodePortable(other),encodePortable(q));assert.notEqual(computePortable(kernel,other).request_sha256,computePortable(kernel,q).request_sha256);});
+test('maximum graph, maximum roots, zero and eight hop budgets',()=>{const nodes=Array.from({length:128},(_,i)=>n(i)),edges=nodes.flatMap((a,i)=>[[a,n((i+1)%128)],[a,n((i+8)%128)]]);const q={...golden,nodes,edges,roots:nodes.slice(0,16),max_hops:8};assert.equal(encodePortable(q).length,538);parity(q);parity({...q,max_hops:0});});
+test('128 deterministic randomized graphs: native/WASM/JS parity',()=>{let state=0x9e3779b9;const rnd=k=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state%k;};for(let i=0;i<128;i++){const size=1+rnd(128),nodes=Array.from({length:size},(_,j)=>n(j)),edges=new Map(),count=rnd(257);for(let j=0;j<count;j++){const a=rnd(size),b=rnd(size);edges.set(a*128+b,[nodes[a],nodes[b]]);}const roots=[...new Set(Array.from({length:1+rnd(Math.min(16,size))},()=>nodes[rnd(size)]))];parity({...golden,job_id:n(i),nodes,edges:[...edges.values()],roots,max_hops:rnd(9)});}});
+test('malformed binary frames refused in native and WASM',()=>{const good=encodePortable(golden),bad=[];for(let i=0;i<good.length;i++)bad.push(good.subarray(0,i));bad.push(Buffer.concat([good,Buffer.of(0)]),Buffer.alloc(539));for(const [i,v] of [[0,0],[4,0],[4,129],[5,0],[5,17],[6,9],[7,1],[8,255],[9,2],[10,4],[11,4],[14,0],[16,4]]){const b=Buffer.from(good);b[i]=v;bad.push(b);}const duplicate=Buffer.from(good);duplicate[12]=0;duplicate[13]=1;bad.push(duplicate);const rootDuplicate=encodePortable({...golden,roots:[n(1),n(2)]});rootDuplicate[rootDuplicate.length-1]=0;bad.push(rootDuplicate);for(const b of bad){assert.throws(()=>kernel(b));const r=runNative(b);assert.equal(r.status,2,String(r.stderr));assert.equal(r.stdout.length,0);}});
+test('invalid frame cannot contaminate subsequent valid output',()=>{const good=encodePortable(golden);assert.throws(()=>kernel(Buffer.alloc(10)));assert.deepEqual([...kernel(good)],[0,1,2,255]);assert.deepEqual([...kernel(encodePortable({...golden,max_hops:0}))],[0,255,255,255]);assert.deepEqual([...kernel(good)],[0,1,2,255]);});
+test('signed journal host admission produces same portable result; signature tamper refused',()=>{const keys=Array.from({length:5},()=>generateKeyPairSync('ed25519')),pub=k=>k.publicKey.export({format:'jwk'}).x;const root={authority_id:'authority',public_key_base64url:pub(keys[0]),network_id:'net',tenant_id:'tenant',namespace_id:'world',registry_id:'reg',contract_id:'contract'},floor={generation:2,receipt_sha256:'a'.repeat(64),contract_ref:{registry_id:'reg',contract_id:'contract',version:1,digest_sha256:'b'.repeat(64)}},policy={root,floor,pins:keys.slice(1,4).map((k,i)=>({witness_id:'witness-'+i,public_key_base64url:pub(k)})),threshold:2},signer={signer_id:'journal',public_key_base64url:pub(keys[4])};const j={schema:'turing.signed-journal-reference.v1',signer_id:signer.signer_id,signer_key:signer.public_key_base64url,root_sha256:rootDigest(root),floor,events:[{seq:1,op:'put_node',node_id:n(1)},{seq:2,op:'put_node',node_id:n(2)},{seq:3,op:'put_edge',from:n(1),to:n(2)}],signature_base64url:''};j.signature_base64url=sign(null,journalSigningBytes(j),keys[4].privateKey).toString('base64url');const trust={policy,signer,expectedHead:journalHead(j)},query={job_id:n(5),roots:[n(1)],max_hops:2};assert.deepEqual(computeJournalPortable(kernel,j,query,trust),oracle(journalRequest(j,query,trust)));assert.throws(()=>computeJournalPortable(kernel,{...j,signature_base64url:'A'.repeat(86)},query,trust),/signature/);});
