@@ -12,11 +12,12 @@ const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const deny=error=>({error});
 const good=value=>({value});
 export class DurableQuorumGate {
-  #db; #policy; #pin; #clock; #witness;
+  #db; #policy; #pin; #clock; #witness; #evaluate;
   static create(path,policy,opts={}) {return new DurableQuorumGate(path,policy,opts,true);}
   static open(path,policy,opts={}) {return new DurableQuorumGate(path,policy,opts,false);}
-  constructor(path,policy,{clock=Date.now,witness=null}={},create=false){
+  constructor(path,policy,{clock=Date.now,witness=null,evaluate}={},create=false){
     if(typeof clock!=='function')throw Error('invalid trusted clock');
+    if(evaluate!==undefined&&typeof evaluate!=='function')throw Error('invalid trusted execution backend');this.#evaluate=evaluate;
     this.#policy=validatePolicy(policy);this.#pin=digest(this.#policy);this.#clock=clock;this.#witness=witness;
     if(witness&&(!hex(witness.storeId)||typeof witness.read!=='function'||typeof witness.compareAndSwap!=='function'))throw Error('invalid trusted checkpoint witness');
     if(create)closeSync(openSync(path,'wx',0o600));
@@ -118,7 +119,7 @@ export class DurableQuorumGate {
     if((JSON.parse(s.request).schema==='turing.journal-reachability.v1'&&!guard)||(guard&&(!same(guard.floor,floor)||guard.policy_sha256!==this.#pin||guard.request_sha256!==s.request_sha256)))return deny('journal execution guard mismatch');
     this.#db.prepare('DELETE FROM pending WHERE challenge=?').run(challenge);
     if(this.#db.prepare('SELECT count(*) AS n FROM completed').get().n>=EXECUTION_LIMITS.receipts)return deny('execution receipt capacity');
-    let receipt;try{receipt=makeReceipt({...this.#policy,floor},JSON.parse(s.request),{salt:s.salt,request_sha256:s.request_sha256,policy_sha256:this.#pin,floor,issued_at_ms:s.issued,expires_at_ms:s.expires,challenge},anchors,now);}catch(e){return deny(e.message||'invalid execution proof');}
+    let receipt;try{receipt=makeReceipt({...this.#policy,floor},JSON.parse(s.request),{salt:s.salt,request_sha256:s.request_sha256,policy_sha256:this.#pin,floor,issued_at_ms:s.issued,expires_at_ms:s.expires,challenge},anchors,now,this.#evaluate);}catch(e){return deny(e.message||'invalid execution proof');}
     // Insert and nonce consumption commit atomically. No external effects here.
     this.#db.prepare('INSERT INTO completed VALUES(?,?)').run(s.job_id,JSON.stringify(receipt));return good(receipt);
   });}

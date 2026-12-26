@@ -34,10 +34,13 @@ export function compute(r){
   return {schema:'turing.reachability-result.v1',max_hops:q.max_hops,reachable:[...distance].sort(([a],[b])=>cmp(a,b)).map(([node_id,hops])=>({node_id,hops}))};
 }
 const canonicalAnchor=a=>({schema:a.schema,witness_id:a.witness_id,root_sha256:a.root_sha256,floor:canonicalFloor(a.floor),challenge:a.challenge,issued_at_ms:a.issued_at_ms,expires_at_ms:a.expires_at_ms,signature_base64url:a.signature_base64url});
-export function makeReceipt(policy,request,session,anchors,now){
+export function makeReceipt(policy,request,session,anchors,now,evaluate){
   const p=validatePolicy(policy),q=canonicalRequest(request),request_sha256=requestDigest(q),policy_sha256=membershipDigest(p);
   if(session.request_sha256!==request_sha256||session.policy_sha256!==policy_sha256||JSON.stringify(canonicalFloor(session.floor))!==JSON.stringify(p.floor)||session.challenge!==challengeFor(session)||!uint(now)||now<session.issued_at_ms||now>=session.expires_at_ms||!Array.isArray(anchors)||anchors.length>p.pins.length||anchors.some(a=>!a||a.issued_at_ms<session.issued_at_ms))fail('execution session mismatch or expired');
   const proof=verifyQuorum({...p,anchors,challenge:session.challenge,now}),result=compute(q);
+  if(evaluate!==undefined){
+    if(typeof evaluate!=='function'||JSON.stringify(evaluate(structuredClone(q),structuredClone(p)))!==JSON.stringify(result))fail('execution backend parity mismatch');
+  }
   const body={schema:'turing.execution-receipt.v1',job_id:q.job_id,request_sha256,policy_sha256,floor:p.floor,salt:session.salt,challenge:session.challenge,issued_at_ms:session.issued_at_ms,expires_at_ms:session.expires_at_ms,verified_at_ms:now,accepted:proof.accepted,anchors:anchors.map(canonicalAnchor).sort((a,b)=>cmp(a.witness_id,b.witness_id)),result,result_sha256:hash('turing.execution-result.v1',result)};
   return {...body,receipt_sha256:hash('turing.execution-receipt.v1',body)};
 }
