@@ -33,13 +33,39 @@ export function compute(r){
   for(let i=0;i<queue.length;i++){const a=queue[i],d=distance.get(a);if(d===q.max_hops)continue;for(const b of adj.get(a))if(!distance.has(b)){distance.set(b,d+1);queue.push(b);}}
   return {schema:'turing.reachability-result.v1',max_hops:q.max_hops,reachable:[...distance].sort(([a],[b])=>cmp(a,b)).map(([node_id,hops])=>({node_id,hops}))};
 }
+// Q22: exact shortest-hop certificate, using labels, closure and predecessor witnesses.
+// No traversal, no backend trust: every finite label has a descending path to a root.
+export function verifyReachabilityResult(request,candidate){
+  const q=canonicalRequest(request),idx=new Map(q.nodes.map((n,i)=>[n,i])),roots=new Set(q.roots);
+  const bad=()=>fail('execution backend parity mismatch');
+  if(!candidate||typeof candidate!=='object'||Array.isArray(candidate)||Object.keys(candidate).join(',')!=='schema,max_hops,reachable'||candidate.schema!=='turing.reachability-result.v1'||candidate.max_hops!==q.max_hops||!Array.isArray(candidate.reachable)||candidate.reachable.length>q.nodes.length)bad();
+  const d=new Uint8Array(q.nodes.length).fill(255),parent=new Uint8Array(q.nodes.length),reachable=[];
+  let prev=-1;
+  for(const row of candidate.reachable){
+    if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).join(',')!=='node_id,hops')bad();
+    const i=idx.get(row.node_id),h=row.hops;
+    if(i===undefined||i<=prev||!uint(h)||h>q.max_hops||(h===0)!==roots.has(row.node_id))bad();
+    d[i]=h;prev=i;reachable.push({node_id:row.node_id,hops:h});
+  }
+  for(const r of q.roots)if(d[idx.get(r)]!==0)bad();
+  for(const [a,b] of q.edges){
+    const i=idx.get(a),j=idx.get(b);
+    if(d[i]<q.max_hops&&d[j]>d[i]+1)bad();
+    if(d[i]<q.max_hops&&d[j]===d[i]+1)parent[j]=1;
+  }
+  for(let i=0;i<d.length;i++)if(d[i]!==255&&d[i]!==0&&!parent[i])bad();
+  return {schema:'turing.reachability-result.v1',max_hops:q.max_hops,reachable};
+}
 const canonicalAnchor=a=>({schema:a.schema,witness_id:a.witness_id,root_sha256:a.root_sha256,floor:canonicalFloor(a.floor),challenge:a.challenge,issued_at_ms:a.issued_at_ms,expires_at_ms:a.expires_at_ms,signature_base64url:a.signature_base64url});
 export function makeReceipt(policy,request,session,anchors,now,evaluate){
   const p=validatePolicy(policy),q=canonicalRequest(request),request_sha256=requestDigest(q),policy_sha256=membershipDigest(p);
   if(session.request_sha256!==request_sha256||session.policy_sha256!==policy_sha256||JSON.stringify(canonicalFloor(session.floor))!==JSON.stringify(p.floor)||session.challenge!==challengeFor(session)||!uint(now)||now<session.issued_at_ms||now>=session.expires_at_ms||!Array.isArray(anchors)||anchors.length>p.pins.length||anchors.some(a=>!a||a.issued_at_ms<session.issued_at_ms))fail('execution session mismatch or expired');
-  const proof=verifyQuorum({...p,anchors,challenge:session.challenge,now}),result=compute(q);
-  if(evaluate!==undefined){
-    if(typeof evaluate!=='function'||JSON.stringify(evaluate(structuredClone(q),structuredClone(p)))!==JSON.stringify(result))fail('execution backend parity mismatch');
+  const proof=verifyQuorum({...p,anchors,challenge:session.challenge,now});
+  let result;
+  if(evaluate===undefined)result=compute(q);
+  else{
+    if(typeof evaluate!=='function')fail('execution backend parity mismatch');
+    result=verifyReachabilityResult(q,evaluate(structuredClone(q),structuredClone(p)));
   }
   const body={schema:'turing.execution-receipt.v1',job_id:q.job_id,request_sha256,policy_sha256,floor:p.floor,salt:session.salt,challenge:session.challenge,issued_at_ms:session.issued_at_ms,expires_at_ms:session.expires_at_ms,verified_at_ms:now,accepted:proof.accepted,anchors:anchors.map(canonicalAnchor).sort((a,b)=>cmp(a.witness_id,b.witness_id)),result,result_sha256:hash('turing.execution-result.v1',result)};
   return {...body,receipt_sha256:hash('turing.execution-receipt.v1',body)};
