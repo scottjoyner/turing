@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,randomBytes,sign} from 'node:crypto';
+import {mkdtempSync,rmSync,existsSync,copyFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DurableQuorumGate} from './durable.mjs';
+import {RecoverableCheckpointWitness} from './recovery.mjs';
+import {anchorBytes,rootDigest} from './quorum.mjs';
+import {exportEncryptedRecovery,verifyEncryptedRecovery} from './encrypted-recovery.mjs';
+import {encodeRecoveryFrame,decodeRecoveryFrame,restoreFramedExecutor,FRAME_LIMITS} from './recovery-frame.mjs';
+import {RecoveryReceiver,RECEIVER_LIMITS} from './receiver.mjs';
+import {RecoverableReceiverWitness,restoreReceiver} from './receiver-recovery.mjs';
+import {receiverCheckpoint,receiverCheckpointFromSnapshot} from './receiver-anchor.mjs';
+import {spawn,spawnSync} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+const keys=Array.from({length:5},()=>generateKeyPairSync('ed25519')),pub=k=>k.publicKey.export({format:'jwk'}).x;
+const root={authority_id:'authority',public_key_base64url:pub(keys[0]),network_id:'net',tenant_id:'tenant',namespace_id:'world',registry_id:'reg',contract_id:'contract'};
+const floor={generation:2,receipt_sha256:'a'.repeat(64),contract_ref:{registry_id:'reg',contract_id:'contract',version:1,digest_sha256:'b'.repeat(64)}};
+const policy={root,floor,pins:keys.slice(1,4).map((k,i)=>({witness_id:'witness-'+i,public_key_base64url:pub(k)})),threshold:2};
+const recipientKeys=generateKeyPairSync('x25519');
+const recipient={recipient_id:'recipient-a',public_key_base64url:pub(recipientKeys)};
+const pin={signer_id:'recovery-a',public_key_base64url:pub(keys[4])};
+const n=i=>i.toString(16).padStart(32,'0');
+const job={schema:'turing.reachability.v1',job_id:n(100),nodes:[n(1),n(2)],edges:[[n(1),n(2)]],roots:[n(1)],max_hops:1};
+function fixture(t){const dir=mkdtempSync(join(tmpdir(),'signed-recovery-')),path=join(dir,'executor.db'),dest=join(dir,'restored.db'),w=RecoverableCheckpointWitness.create(join(dir,'witness.db'),'f'.repeat(64)),g=DurableQuorumGate.create(path,policy,{clock:()=>10000,witness:w});t.after(()=>{g.close();w.close();rmSync(dir,{recursive:true,force:true});});const challenge=randomBytes(32).toString('hex'),options={pin,privateKey:keys[4].privateKey,policy,challenge,now:10000};const capture=()=>{const bundle=exportEncryptedRecovery(w,{...options,recipient});return {bundle,trust:{pin,policy,challenge,now:10000,expectedCheckpoint:w.read(),recipient,recipientPrivateKey:recipientKeys.privateKey}};};return {dir,g,w,dest,witnessPath:join(dir,'witness.db'),options,capture};}
+function votes(s){return [0,1].map(i=>{const a={schema:'turing.authority-witness.v1',witness_id:policy.pins[i].witness_id,root_sha256:rootDigest(root),floor:s.floor,challenge:s.challenge,issued_at_ms:s.issued_at_ms,expires_at_ms:s.expires_at_ms,signature_base64url:''};a.signature_base64url=sign(null,anchorBytes(a),keys[i+1].privateKey).toString('base64url');return a;});}
+function anchored(t){
+  const f=fixture(t),file=join(f.dir,'receiver.db'),anchorPath=join(f.dir,'receiver-anchor.db'),anchorId='e'.repeat(64),witness=RecoverableReceiverWitness.create(anchorPath,anchorId);
+  let now=10000;const trust={policy,pin,recipient,recipientPrivateKey:recipientKeys.privateKey,expectedCheckpoint:f.w.read()};const opts={clock:()=>now,readCurrent:()=>f.w.read(),receiverWitness:witness};const opened=[];
+  const get=(create,o=opts)=>{const r=RecoveryReceiver[create?'create':'open'](file,trust,o);opened.push(r);return r;};
+  t.after(()=>{for(const r of opened)try{r.close()}catch{}try{witness.close()}catch{}});
+  const frame=s=>encodeRecoveryFrame(exportEncryptedRecovery(f.w,{...f.options,recipient,challenge:s.challenge,now}));
+  return {...f,file,anchorPath,anchorId,witness,trust,opts,create:o=>get(true,o),open:o=>get(false,o),frame,setTime:v=>now=v};
+}
+const submit=(r,f,s,frame=f.frame(s),path=f.dest)=>r.restore(path,s.challenge,[frame]);
+const worker=new URL('./receiver-recovery-worker.mjs',import.meta.url).pathname;
+const req=(f,s,extra={})=>({file:f.file,anchorPath:f.anchorPath,anchorId:f.anchorId,dest:f.dest,challenge:s.challenge,frame:f.frame(s).toString('base64'),trust:{...f.trust,recipientPrivateKey:recipientKeys.privateKey.export({type:'pkcs8',format:'pem'})},now:10000,...extra});
+const run=r=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,['--experimental-sqlite',worker],{stdio:['pipe','pipe','pipe']});let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',code=>resolve({code,out,err}));p.stdin.end(JSON.stringify(r));});
+const restore=(f,extra={},path=f.file+'.recovered')=>restoreReceiver(path,f.witness,{expectedReceiverCheckpoint:f.witness.read(),trust:f.trust,readCurrent:f.opts.readCurrent,...extra});
+const reopen=(f,path=f.file+'.recovered')=>RecoveryReceiver.open(path,f.trust,f.opts);
+test('snapshot commitment equals local receiver at genesis and issue',t=>{const f=anchored(t),r=f.create();r.issue();const {checkpoint,snapshot}=f.witness.readSnapshot();const db=new DatabaseSync(f.file);assert.deepEqual(receiverCheckpoint(db),checkpoint);db.close();assert.deepEqual(receiverCheckpointFromSnapshot(snapshot),checkpoint);});
+test('actual split commit recovery never revives claimed challenge',async t=>{const f=anchored(t),r=f.create(),s=r.issue(),other=r.issue(),q=req(f,s,{crash_after_anchor:true});r.close();const result=spawnSync(process.execPath,['--experimental-sqlite',worker],{input:JSON.stringify(q),encoding:'utf8',timeout:10000});assert.equal(result.status,79,result.stderr);assert.equal(existsSync(f.dest),false);assert.throws(()=>f.open(),/checkpoint mismatch/);const pin=f.witness.read();assert.deepEqual(restore(f),pin);const h=reopen(f);try{await assert.rejects(submit(h,f,s),/consumed/);assert.deepEqual(f.witness.read(),pin);assert.deepEqual(await submit(h,f,other),other.checkpoint);}finally{h.close();}});
+test('lost receiver restores unconsumed challenge',async t=>{const f=anchored(t),r=f.create(),s=r.issue();r.close();rmSync(f.file);restore(f);const h=reopen(f);try{assert.deepEqual(await submit(h,f,s),s.checkpoint);}finally{h.close();}});
+test('recovered successful consumption refuses same challenge',async t=>{const f=anchored(t),r=f.create(),s=r.issue();await submit(r,f,s);r.close();restore(f);const h=reopen(f);try{await assert.rejects(submit(h,f,s,f.frame(s),f.dest+'.2'),/consumed/);}finally{h.close();}});
+test('failed admitted proof is also consumed in recovery snapshot',async t=>{const f=anchored(t),r=f.create(),s=r.issue(),b=f.frame(s);b[b.length-1]^=1;await assert.rejects(submit(r,f,s,b));r.close();restore(f);const h=reopen(f);try{await assert.rejects(submit(h,f,s),/consumed/);}finally{h.close();}});
+test('stale external receiver checkpoint refused before file creation',t=>{const f=anchored(t),r=f.create(),old=f.witness.read();r.issue();assert.throws(()=>restore(f,{expectedReceiverCheckpoint:old}),/checkpoint mismatch/);assert.equal(existsSync(f.file+'.recovered'),false);});
+test('different trusted execution checkpoint refused before creation',t=>{const f=anchored(t);f.create();f.g.issue();assert.throws(()=>restore(f),/current checkpoint mismatch/);assert.equal(existsSync(f.file+'.recovered'),false);});
+test('wrong membership trust rejected before creation',t=>{const f=anchored(t);f.create();assert.throws(()=>restore(f,{trust:{...f.trust,policy:{...policy,threshold:3}}}),/trust mismatch/);assert.equal(existsSync(f.file+'.recovered'),false);});
+test('existing destination never overwritten',t=>{const f=anchored(t),r=f.create();const pin=f.witness.read();assert.throws(()=>restore(f,{},f.file),/EEXIST/);assert.deepEqual(f.witness.read(),pin);assert.ok(r.issue().challenge);});
+test('tampered retained snapshot rejected',t=>{const f=anchored(t),r=f.create();r.issue();const db=new DatabaseSync(f.anchorPath);const s=JSON.parse(db.prepare('SELECT snapshot FROM receiver_recovery').get().snapshot);s.pending=[];db.prepare('UPDATE receiver_recovery SET snapshot=?').run(JSON.stringify(s));db.close();assert.throws(()=>restore(f),/snapshot commitment mismatch/);assert.equal(existsSync(f.file+'.recovered'),false);});
+test('wrong CAS snapshot and stale CAS rejected',t=>{const f=anchored(t),r=f.create(),old=f.witness.readSnapshot();r.issue();const s={...old.snapshot,sequence:old.snapshot.sequence+1};assert.throws(()=>f.witness.compareAndSwap(old.checkpoint,{...receiverCheckpointFromSnapshot(s),sha256:'9'.repeat(64)},s),/commitment mismatch/);assert.throws(()=>f.witness.compareAndSwap(old.checkpoint,receiverCheckpointFromSnapshot(s),s),/CAS conflict/);});
+test('restore checks external checkpoint movement at reconstruction boundary',t=>{const f=anchored(t);f.create();const pin=f.witness.read();let calls=0;const reader=()=>++calls>=2?{...f.trust.expectedCheckpoint,sequence:f.trust.expectedCheckpoint.sequence+1}:f.trust.expectedCheckpoint;assert.throws(()=>restore(f,{readCurrent:reader}),/current checkpoint mismatch/);assert.equal(existsSync(f.file+'.recovered'),false);assert.deepEqual(f.witness.read(),pin);});
+test('clock high-water survives snapshot restoration',t=>{const f=anchored(t),r=f.create();f.setTime(11000);r.issue();r.close();restore(f);f.setTime(10000);const h=reopen(f);try{assert.throws(()=>h.issue(),/regressed/);}finally{h.close();}});
+test('snapshot row ordering, duplicates and bounds checked',t=>{const f=anchored(t),r=f.create();r.issue();r.issue();const {snapshot}=f.witness.readSnapshot();for(const pending of [[...snapshot.pending].reverse(),[snapshot.pending[0],snapshot.pending[0]],Array(129).fill(snapshot.pending[0]),[{...snapshot.pending[0],issued:-1}]])assert.throws(()=>receiverCheckpointFromSnapshot({...snapshot,pending}),/invalid/);});
+test('separate processes race and recovered receiver cannot reuse challenge',async t=>{const f=anchored(t),r=f.create(),s=r.issue(),q=req(f,s);r.close();const results=await Promise.all([run(q),run({...q,dest:f.dest+'.2'})]);assert.equal(results.filter(x=>x.code===0).length,1,JSON.stringify(results));assert.equal(results.filter(x=>x.code===1&&/consumed/.test(x.err)).length,1);restore(f);const h=reopen(f);try{await assert.rejects(submit(h,f,s,f.frame(s),f.dest+'.3'),/consumed/);}finally{h.close();}});

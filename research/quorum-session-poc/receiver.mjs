@@ -16,17 +16,21 @@ function pin(p,id){
   if(!p||Object.keys(p).length!==2||typeof p[id]!=='string'||!(/^[a-z0-9][a-z0-9._:-]{0,127}$/).test(p[id])||typeof p.public_key_base64url!=='string'||!(/^[A-Za-z0-9_-]{43}$/).test(p.public_key_base64url)||Buffer.from(p.public_key_base64url,'base64url').toString('base64url')!==p.public_key_base64url)throw Error('invalid receiver pin');
   return {[id]:p[id],public_key_base64url:p.public_key_base64url};
 }
+// Shared trust normalization for ordinary open and offline recovery.
+export function receiverTrust(trust){
+    const policy=validatePolicy(trust.policy),expectedCheckpoint=canonicalCheckpoint(trust.expectedCheckpoint),signer=pin(trust.pin,'signer_id'),recipient=pin(trust.recipient,'recipient_id'),key=trust.recipientPrivateKey;
+    if([policy.root.public_key_base64url,...policy.pins.map(p=>p.public_key_base64url)].includes(signer.public_key_base64url))throw Error('recovery signer must use separate key');
+    if(key?.type!=='private'||key.asymmetricKeyType!=='x25519'||createPublicKey(key).export({format:'jwk'}).x!==recipient.public_key_base64url)throw Error('receiver private key mismatch');
+  return {normalized:{policy,expectedCheckpoint,pin:signer,recipient,recipientPrivateKey:key},digest:createHash('sha256').update('turing.recovery-receiver.v1\0').update(JSON.stringify({policy,expectedCheckpoint,signer,recipient})).digest('hex')};
+}
 export class RecoveryReceiver {
   #db;#trust;#digest;#clock;#readCurrent;#anchor;
   static create(path,trust,opts){return new RecoveryReceiver(path,trust,opts,true);}
   static open(path,trust,opts){return new RecoveryReceiver(path,trust,opts,false);}
   constructor(path,trust,{clock=Date.now,readCurrent,receiverWitness}={},create=false){
     if(typeof clock!=='function'||typeof readCurrent!=='function')throw Error('trusted receiver clock and checkpoint source required');
-    const policy=validatePolicy(trust.policy),expectedCheckpoint=canonicalCheckpoint(trust.expectedCheckpoint),signer=pin(trust.pin,'signer_id'),recipient=pin(trust.recipient,'recipient_id'),key=trust.recipientPrivateKey;
-    if([policy.root.public_key_base64url,...policy.pins.map(p=>p.public_key_base64url)].includes(signer.public_key_base64url))throw Error('recovery signer must use separate key');
-    if(key?.type!=='private'||key.asymmetricKeyType!=='x25519'||createPublicKey(key).export({format:'jwk'}).x!==recipient.public_key_base64url)throw Error('receiver private key mismatch');
-    this.#trust={policy,expectedCheckpoint,pin:signer,recipient,recipientPrivateKey:key};this.#clock=clock;this.#readCurrent=readCurrent;
-    this.#digest=createHash('sha256').update('turing.recovery-receiver.v1\0').update(JSON.stringify({policy,expectedCheckpoint,signer,recipient})).digest('hex');
+    const {normalized,digest}=receiverTrust(trust);this.#trust=normalized;this.#digest=digest;this.#clock=clock;this.#readCurrent=readCurrent;
+    const {expectedCheckpoint}=normalized;
     this.#current();
     if(create)closeSync(openSync(path,'wx',0o600));else if(!statSync(path).isFile())throw Error('not a receiver state file');
     this.#db=new DatabaseSync(path);
