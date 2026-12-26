@@ -1,0 +1,35 @@
+TAP version 13
+# {"frames":16,"identicalFiles":64,"projected":64,"uncached":544,"restored":120}
+# Subtest: sixteen cold checkpoint appends preserve all R39 records, objects and geometry
+ok 1 - sixteen cold checkpoint appends preserve all R39 records, objects and geometry
+  ---
+  duration_ms: 4785.54835
+  type: 'test'
+  ...
+# Subtest: cold restore retains widened observations, fixed calibration and capacity
+ok 2 - cold restore retains widened observations, fixed calibration and capacity
+  ---
+  duration_ms: 1710.686671
+  type: 'test'
+  ...
+# Subtest: historical tamper and pending tails fail closed; explicit successor head recovers
+ok 3 - historical tamper and pending tails fail closed; explicit successor head recovers
+  ---
+  duration_ms: 142.642361
+  type: 'test'
+  ...
+# Subtest: failed publication and competing writers preserve authenticated checkpoint state
+ok 4 - failed publication and competing writers preserve authenticated checkpoint state
+  ---
+  duration_ms: 205.923801
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7034.919588
