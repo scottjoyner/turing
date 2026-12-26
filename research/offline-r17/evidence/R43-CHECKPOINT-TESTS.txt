@@ -1,0 +1,36 @@
+TAP version 13
+# {"frames":16,"frameSamples":64,"projectedSamples":0,"uniqueObjects":48,"objectReferences":90,"objectBytes":8025,"voxels":16,"chunks":5,"exact":true}
+# Subtest: sixteen prefixes, cross-chunk geometry and empty genesis equal full WASM replay
+ok 1 - sixteen prefixes, cross-chunk geometry and empty genesis equal full WASM replay
+  ---
+  duration_ms: 1255.304829
+  type: 'test'
+  ...
+# Subtest: historical object corruption, rollback, unexpected tail, wrong domain and symlink refuse
+ok 2 - historical object corruption, rollback, unexpected tail, wrong domain and symlink refuse
+  ---
+  duration_ms: 56.184675
+  type: 'test'
+  ...
+# {"observations":65536,"frames":16,"frameSamples":65536,"projectedSamples":0,"uniqueObjects":32,"objectReferences":32,"objectBytes":2318,"exact":true}
+# Subtest: all 65536 observations survive exact cold reconstruction with zero projection visits
+ok 3 - all 65536 observations survive exact cold reconstruction with zero projection visits
+  ---
+  duration_ms: 952.04274
+  type: 'test'
+  ...
+# Subtest: authenticated but incorrect world binding is refused even with a valid HMAC
+ok 4 - authenticated but incorrect world binding is refused even with a valid HMAC
+  ---
+  duration_ms: 15.614245
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2472.787406

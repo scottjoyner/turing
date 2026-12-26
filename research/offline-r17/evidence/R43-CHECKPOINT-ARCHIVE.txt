@@ -1,0 +1,4 @@
+Local archive turing-r43-local-bundle.zip
+SHA-256 b51df5ea4e0a0e141dc2c028fc1af4d8b4ac51bb5b72d1a1ca8d7a0e6a838ae9
+152 manifest entries, independently extracted and verified.
+87/87 recovered tests; strict gate failed unchanged. Archive is recovered subset, not entire current branch. Candidate test uses original local test.mjs path; on branch relocated to checkpoint.test.mjs. No NAS or binary archive upload.
