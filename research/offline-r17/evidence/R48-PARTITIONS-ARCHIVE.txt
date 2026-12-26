@@ -1,0 +1,4 @@
+Local archive turing-r48-partitions-local-bundle.zip
+SHA-256 f30f1b55c43f33acb95c59ebd0b4c28a702f96a59d3683d96152ac51c5009caf
+184/184 checksums independently verified after extraction.
+Raw recovered regression and strict logs preserved locally; no NAS upload.

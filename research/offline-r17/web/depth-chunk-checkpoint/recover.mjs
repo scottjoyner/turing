@@ -22,8 +22,9 @@ function geometry(map,accepted){
 // Read-only recovery from authenticated R39 objects. This verifies committed state
 // hashes, not the original sensor-to-voxel computation. Use R39 replay to audit it.
 // Quiescent private local directory and externally retained exact head required.
-export async function recoverCheckpoint({dir,key:secret,stream,moduleHash,maxChunks=64,expectedHead,maxEntries=4096}){
+export async function recoverCheckpoint({dir,key:secret,stream,moduleHash,maxChunks=64,expectedHead,maxEntries=4096,expectedCell}){
  if(typeof dir!=='string'||!dir||typeof stream!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(stream)||typeof moduleHash!=='string'||!SHA.test(moduleHash)||!Number.isInteger(maxChunks)||maxChunks<1||maxChunks>64||!Number.isInteger(maxEntries)||maxEntries<1||maxEntries>4096)throw Error('checkpoint contract');
+ if(expectedCell!==undefined&&(!Number.isFinite(expectedCell)||expectedCell<.125||expectedCell>4||Math.fround(expectedCell)!==expectedCell))throw Error('expected cell');
  const h=expectedHead;if(!h||!Number.isInteger(h.seq)||h.seq<0||h.seq>LIMIT||typeof h.tag!=='string'||!SHA.test(h.tag))throw Error('trusted head');const trusted={seq:h.seq,tag:h.tag};
  const stat=await lstat(dir);if(!stat.isDirectory()||(stat.mode&0o077)!==0)throw Error('private directory');
  const names=await frames(dir,maxEntries);if(names.length!==trusted.seq||names.some((n,i)=>n!==name(i+1)))throw Error('journal length or sequence');
@@ -33,7 +34,7 @@ export async function recoverCheckpoint({dir,key:secret,stream,moduleHash,maxChu
  let map=new Map(),total=0,cell=null,worldHead={seq:0,tag:hashJSON(['turing/depth-chunks/v1',moduleHash,maxChunks])},indexHash=null;const accepted=[];let result=geometry(map,accepted);
  for(const [i,{record,frame}] of entries.entries()){
   const f=parse(new Uint8Array(frame)),frameHash=hash(frame),p=JSON.parse(Buffer.from(record.payload,'hex').toString('utf8'));
-  if(f.seq!==i+1||cell!==null&&cell!==f.cell)throw Error('frame sequence or cell');cell=f.cell;
+  if(f.seq!==i+1||cell!==null&&cell!==f.cell)throw Error('frame sequence or cell');cell=f.cell;if(expectedCell!==undefined&&cell!==expectedCell)throw Error('partition cell mismatch');
   if(!Array.isArray(p)||p.length!==7||p[0]!=='turing/depth-chunk-journal/v1'||p[1]!==moduleHash||p[2]!==maxChunks||p[3]!==frameHash||p[4]!==f.seq||typeof p[5]!=='string'||!SHA.test(p[5]))throw Error('manifest binding');
   const idx=await object(p[6]);if(!Array.isArray(idx)||idx.length!==2||idx[0]!=='turing/chunk-index/v1'||!Array.isArray(idx[1])||idx[1].length>maxChunks)throw Error('index format');
   const next=new Map();let prior=null,sum=0;

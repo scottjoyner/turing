@@ -1,0 +1,35 @@
+TAP version 13
+# {"partitions":4,"frames":34,"observations":139264,"chunks":130,"voxels":8194}
+# Subtest: four persistent tiles exceed original frame, chunk and observation limits
+ok 1 - four persistent tiles exceed original frame, chunk and observation limits
+  ---
+  duration_ms: 3839.013359
+  type: 'test'
+  ...
+# Subtest: global half-open seam query selects adjacent signed tiles exactly once
+ok 2 - global half-open seam query selects adjacent signed tiles exactly once
+  ---
+  duration_ms: 77.066046
+  type: 'test'
+  ...
+# Subtest: reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+ok 3 - reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+  ---
+  duration_ms: 38.225496
+  type: 'test'
+  ...
+# Subtest: receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+ok 4 - receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+  ---
+  duration_ms: 79.536158
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4225.764356

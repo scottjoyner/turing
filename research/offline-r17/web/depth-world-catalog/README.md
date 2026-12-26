@@ -1,0 +1,5 @@
+# R48 partition composition
+
+From research/offline-r17, build the original projector with `sh web/depth-chunks/build.sh` and run `node --test --test-concurrency=1 web/depth-world-catalog/test.mjs`.
+
+publishCatalog binds up to eight R39 partition heads, unique tile coordinates, streams, module digests, chunk capacities and a common FP32 cell size to one immutable authenticated receipt. openCatalog takes the independently retained receipt head and separately provisioned local locators/keys. summarize verifies every partition; query({min,max,limit}) verifies intersecting tiles only and returns up to 4096 global voxel rows in half-open bounds. Tile origins are 256 times signed tile indices in [-8,8]; local coordinates remain [-128,128). Query results do not certify unrelated tiles. No automatic updates to a catalog, partition writes, cross-tile geometry stitching, or cross-partition transaction. Quiesce the partition journals and retain exact heads before publishing. Keys must be independently provisioned; object identity checks do not prove distinct secret material. No measured total heap limit. Preserve existing R39/R46 and separate R48A/B formats.
