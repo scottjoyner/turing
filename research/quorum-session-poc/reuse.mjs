@@ -1,6 +1,6 @@
 // Q16 reference reuse contract, not a live SensorGraph/Magnitude adapter.
 import {createHash} from 'node:crypto';
-import {canonicalRequest,compute,membershipDigest,requestDigest,verifyReceipt} from './execution.mjs';
+import {canonicalRequest,verifyReachabilityResult,membershipDigest,requestDigest,verifyReceipt} from './execution.mjs';
 import {validatePolicy} from './quorum.mjs';
 import {portableKernel,computePortable} from './portable.mjs';
 import {journalRequest} from './journal.mjs';
@@ -24,9 +24,9 @@ export async function createReuseBackend(bytes,expectedSha,{capacity=REUSE_CAP}=
   const evaluate=(request,policy)=>{
     const q=canonicalRequest(request),id=reuseIdentity(q,policy,expectedSha),key=id.reuse_sha256;
     if(cache.has(key)){hits++;return structuredClone(cache.get(key));}
-    misses++;const {result}=computePortable(kernel,q);
-    // Retain only independently recomputed exact results, not proof or receipt.
-    if(JSON.stringify(result)!==JSON.stringify(compute(q)))throw Error('portable result parity mismatch');
+    misses++;const candidate=computePortable(kernel,q).result;
+    // Independently certify exact distances before retention, without another BFS.
+    const result=verifyReachabilityResult(q,candidate);
     if(capacity){if(cache.size===capacity){cache.delete(cache.keys().next().value);evictions++;}cache.set(key,structuredClone(result));}
     return result;
   };

@@ -49,3 +49,23 @@ test('synthetic input cannot enter authenticated reuse path',async()=>{const b=a
 test('verified provenance links distinct jobs to one reuse identity without backend attestation',async t=>{const b=await backend(),g=fixture(t,b.evaluate).create(),j=seal(),p=trust(j),r=execute(g,j,query,p),s=execute(g,j,q2,p);const a=verifiedReuseLink(j,query,p,r,sha),c=verifiedReuseLink(j,q2,p,s,sha);assert.deepEqual(a.source,c.source);assert.notEqual(a.receipt_sha256,c.receipt_sha256);assert.equal(a.result_sha256,c.result_sha256);assert.throws(()=>verifiedReuseLink(j,q2,p,r,sha),/mismatch/);assert.throws(()=>verifiedReuseLink(j,query,p,{...r,result_sha256:'0'.repeat(64)},sha),/mismatch/);});
 test('recovered anchored receipt verifies independently without the backend cache',async t=>{const b=await backend(),dir=mkdtempSync(join(tmpdir(),'turing-reuse-recover-')),path=join(dir,'state'),dest=join(dir,'recovered'),w=RecoverableCheckpointWitness.create(join(dir,'witness'),'d'.repeat(64));t.after(()=>{w.close();rmSync(dir,{recursive:true,force:true});});const p=policy(),g=DurableQuorumGate.create(path,p,{clock:()=>10000,witness:w,evaluate:b.evaluate}),j=seal(),tr=trust(j);const r=execute(g,j,query,tr);g.close();b.clear();restoreExecutor(dest,w,{expectedCheckpoint:w.read(),policy:p});const h=DurableQuorumGate.open(dest,p,{clock:()=>10000,witness:w});try{assert.deepEqual(h.lookupExecution(journalRequest(j,query,tr)),r);assert.equal(b.stats().entries,0);}finally{h.close();}});
 test('32 independently authorized repeat jobs avoid 31 WASM calls, not reference verification',async t=>{const b=await backend(),g=fixture(t,b.evaluate).create(),j=seal(),p=trust(j),receipts=new Set();for(let i=0;i<32;i++){const q={...query,job_id:n(200+i)},r=execute(g,j,q,p);assert.deepEqual(verifyJournalReceipt(j,q,p,r),r);receipts.add(r.receipt_sha256);}assert.equal(receipts.size,32);assert.deepEqual(b.stats(),{hits:31,misses:1,evictions:0,entries:1});});
+test('Q23 incomplete but in-range WASM result cannot enter retention or commit a receipt',async t=>{
+  // Deliberately incomplete local computation fixture: return only root labels.
+  const file=join(buildDir,'root-only.c'),out=join(buildDir,'root-only.wasm');
+  const {writeFileSync}=await import('node:fs');
+  writeFileSync(file,'static unsigned char in[538],out[128]; unsigned char* input_ptr(void){return in;} unsigned char* output_ptr(void){return out;} unsigned input_cap(void){return 538;} int reach(unsigned len){if(len<10)return -1; for(unsigned i=0;i<128;i++)out[i]=255; unsigned e=in[8]+256u*in[9]; for(unsigned i=0;i<in[5];i++)out[in[10+2*e+i]]=0; return in[4];}');
+  const build=spawnSync(process.env.CLANG||'clang',['-std=c11','-O2','--target=wasm32','-ffreestanding','-fno-builtin','-nostdlib','-Wl,--no-entry','-Wl,--export=reach','-Wl,--export=input_ptr','-Wl,--export=output_ptr','-Wl,--export=input_cap','-Wl,--export-memory','-Wl,--initial-memory=131072','-Wl,--max-memory=131072',file,'-o',out],{encoding:'utf8',timeout:30000});
+  assert.equal(build.status,0,build.stderr);
+  const code=readFileSync(out),b=await createReuseBackend(code,createHash('sha256').update(code).digest('hex'));
+  const j=seal(),p=trust(j),q=journalRequest(j,query,p);
+  assert.throws(()=>b.evaluate(q,p.policy),/parity mismatch/);
+  assert.equal(b.stats().entries,0);
+  const g=fixture(t,b.evaluate).create(),s=issueJournal(g,j,query,p);
+  assert.throws(()=>executeJournal(g,s.challenge,votes(s),j,query,p),/parity mismatch/);
+  assert.throws(()=>g.lookupExecution(q),/unknown/);
+  assert.throws(()=>executeJournal(g,s.challenge,votes(s),j,query,p),/consumed/);
+  assert.deepEqual(b.stats(),{hits:0,misses:2,evictions:0,entries:0});
+  const zero={...query,job_id:n(123),max_hops:0},r=execute(g,j,zero,p);
+  assert.deepEqual(verifyJournalReceipt(j,zero,p,r),r);
+  assert.equal(b.stats().entries,1);
+});
