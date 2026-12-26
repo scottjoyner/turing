@@ -1,0 +1,10 @@
+# R49B — authenticated checkpoint region aggregation
+
+Base: 42788aafe0378882816bfcef5d181bceeb5a5039. Additive R48C integration; existing formats and source remain unchanged. Run from research/offline-r17:
+
+    sh web/depth-chunks/build.sh
+    node --test --test-concurrency=1 web/depth-checkpoint-aggregate/test.mjs
+
+Node 22.16.0, clang 17.0.0. Ten recovered dependency Git blobs matched the published identities. Rebuilt projector SHA-256 895865ba150c69e3398d704ab8d21dff6a3e68f40efa4f29103ce568ca35688a (exact published binary). Actual candidate test exit 0, 4/4 pass, no skips, 2724.357368 ms. Full 16-frame fixture: 128 chunks, 65536 occupied voxels and observations, checkpoint 262740 bytes. 64 seeded regions matched a separately replayed WASM world. Full-world aggregation: 87 attempts, 43 splits, 44 successful leaves, max 4096 returned rows, 65536 successful leaf counter visits, 5632 successful leaf chunk header visits. Dense fixture conserved 65536 observations in one voxel. Empty genesis, malformed bounds, budget refusals, immutable snapshot isolation, stale head, wrong head and modified checkpoint refusals tested. Journal file hashes unchanged in full fixture.
+
+The aggregator opens an authenticated immutable R48C view once; every leaf binds the exact head and state hash. Full-world counts must equal committed summary. It does not revalidate current disk state after open. Metrics exclude failed oversized queries and initial checkpoint authentication; no claimed elapsed speedup or measured heap/RSS bound. Synthetic calibrated inputs only. Full branch regression and historical strict INT8 gate not rerun; original qualify.sh unavailable in recovered local subset. Fleet Commander probe returned HTTP 429 twice; no host command, NAS or knowledge repository write. Direct Git transport failed DNS; GitHub connector used for publication. No hosted CI dispatch. Production HOLD. Next: one-pass authenticated counter reduction avoiding failed query subdivisions, then fenced checkpoint lifecycle and multi-partition generation handoff.
