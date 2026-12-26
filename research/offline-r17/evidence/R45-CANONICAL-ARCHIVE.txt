@@ -1,0 +1,4 @@
+Local archive turing-r45-canonical-bundle.zip
+SHA-256 e1811a834a14cbe65c43d608793b0e51dc5dbdc778d179ada45b15478963ad82
+159/159 checksums verified after independent extraction.
+Full local logs and historical experimental source identities preserved in archive; no NAS upload.
