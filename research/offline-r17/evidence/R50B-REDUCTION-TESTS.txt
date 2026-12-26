@@ -1,0 +1,35 @@
+TAP version 13
+# {"frames":16,"checkpointBytes":262740,"holdouts":128,"holdoutCounterVisits":11665,"head":{"seq":16,"tag":"cbd4fa86a5e730c50e1d4f6ae2fc733a2e5697496723f896704c026186305b0a"},"stateHash":"088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24","occupied":65536,"observations":65536,"metrics":{"chunkHeaders":128,"intersectingChunks":128,"countersVisited":65536,"materializedVoxelRows":0}}
+# Subtest: full capacity and 128 seeded regions agree with independent replay
+ok 1 - full capacity and 128 seeded regions agree with independent replay
+  ---
+  duration_ms: 614.490385
+  type: 'test'
+  ...
+# Subtest: dense single voxel retains full counter
+ok 2 - dense single voxel retains full counter
+  ---
+  duration_ms: 370.362207
+  type: 'test'
+  ...
+# Subtest: empty, budgets and invalid bounds
+ok 3 - empty, budgets and invalid bounds
+  ---
+  duration_ms: 40.323321
+  type: 'test'
+  ...
+# Subtest: immutable exact-head snapshot and corrupted checkpoint refusal
+ok 4 - immutable exact-head snapshot and corrupted checkpoint refusal
+  ---
+  duration_ms: 72.787342
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1147.827231
