@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {adaptiveCost} from './adaptive.mjs';
+import {optimalCost} from './economics.mjs';
+const row=(i,miss=10,hit=1,insert=2,size=1)=>({key:i.toString(16).padStart(64,'0'),size,miss,hit,insert});
+test('cold unique and costly repeat decline retention',()=>{for(const [t,h] of [[Array.from({length:8},(_,i)=>row(i)),1],[Array(8).fill(row(1)),20]])assert.equal(adaptiveCost(t,4,h).cost,80);});
+test('repeat benefits without speculative first insertion',()=>{const t=Array(8).fill(row(1)),r=adaptiveCost(t,1,1);assert.equal(r.hits,6);assert.equal(r.cost,35);assert.deepEqual(r.steps[0].retained,[]);});
+test('stale predictions expire without unbounded rent',()=>{const t=[row(1),row(1),row(2),row(3),row(4)];const r=adaptiveCost(t,4,1);assert.deepEqual(r.steps[2].retained,[]);});
+test('zero capacity, no savings and insertion cost refuse retention',()=>{for(const [r,c] of [[row(1),0],[row(1,1,2),1],[row(1,10,1,20),1]])assert.equal(adaptiveCost(Array(5).fill(r),c,1).insertions,0);});
+test('729 traces: exact oracle lower bound, independently accounted cost and capacity',()=>{let count=0;for(let a=0;a<27;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(let cap=0;cap<3;cap++){const t=[row(a%3),row(Math.floor(a/3)%3),row(Math.floor(a/9)),row(b,7,2,3),row(c,15,1,1)],r=adaptiveCost(t,cap,1);let prior=[],cost=0,evictions=0;for(let i=0;i<t.length;i++){const s=r.steps[i],q=t[i],hit=prior.includes(q.key);assert.equal(s.hit,hit);assert.ok(s.retained.every(k=>prior.includes(k)||k===q.key));assert.ok(s.weight<=cap);assert.equal(s.weight,s.retained.length);cost+=(hit?q.hit:q.miss)+(!hit&&s.retained.includes(q.key)?q.insert:0)+s.weight;evictions+=prior.filter(k=>!s.retained.includes(k)).length;prior=s.retained;}assert.equal(r.evictions,evictions);assert.equal(r.cost,cost);assert.ok(cost>=optimalCost(t,cap,1));count++;}assert.equal(count,729);});
+test('causal prefix identical under unrelated future suffix',()=>{const t=[row(1),row(1),row(2),row(1)],a=adaptiveCost(t,2,1),b=adaptiveCost([...t,row(2),row(3)],2,1);assert.deepEqual(a.steps,b.steps.slice(0,t.length));});
+test('variable size capacity and invalid model limits',()=>{const t=[row(1,12,1,1,2),row(1,12,1,1,2),row(2),row(2),row(1,12,1,1,2)];assert.ok(adaptiveCost(t,2,1).steps.every(s=>s.weight<=2));assert.throws(()=>adaptiveCost(Array(65).fill(row(1)),1,1));});
