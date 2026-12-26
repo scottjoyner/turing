@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtemp,rm,readFile,readdir,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createJournal} from '../depth-large/journal.mjs';
+import {createWorld} from '../depth-large/world.mjs';
+import {openAggregate} from './aggregate.mjs';
+import {encode,digest} from '../depth-ingest/format.mjs';
+import {genesis} from '../poc009/chain.mjs';
+const moduleBytes=new Uint8Array(await readFile(new URL('../depth-chunks/project.wasm',import.meta.url))),moduleHash=await digest(moduleBytes);
+const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(49),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+const cfg=dir=>({dir,key,stream:'r49b-aggregate',moduleBytes,moduleHash});
+const full={min:[-128,-128,-128],max:[128,128,128]};
+const plane=(seq,z,over={})=>encode({seq,width:64,height:64,fx:1,fy:1,cx:32,cy:32,cell:1,pose:[1,0,0,0,0,1,0,0,0,0,1,z-1],depth:Array(4096).fill(1),...over});
+async function temp(fn){const d=await mkdtemp(join(tmpdir(),'r49b-'));try{await fn(d);}finally{await rm(d,{recursive:true,force:true});}}
+async function hashes(dir){return Promise.all((await readdir(dir)).sort().map(async n=>[n,await digest(await readFile(join(dir,n)))]));}
+const reduce=(rows,{min,max})=>{let occupied=0,observations=0;for(const r of rows)if(r.slice(0,3).every((x,i)=>x>=min[i]&&x<max[i])){occupied++;observations+=r[3];}return [occupied,observations];};
+test('real WASM checkpoint full capacity and 64 independently replayed holdouts',()=>temp(async d=>{
+ const j=await createJournal(cfg(d)),w=await createWorld(moduleBytes,moduleHash);let h=genesis();for(let i=1;i<=16;i++){const f=plane(i,i-1),hash=await digest(f);h=(await j.append(f,hash,h)).head;await w.append(f,hash);}
+ const c=await j.exportCheckpoint(h),before=await hashes(d),a=await openAggregate(cfg(d),c.bytes,h),rows=w.voxels();assert.equal(rows.length,65536);const q=a.aggregate(full);assert.deepEqual([q.occupied,q.observations],reduce(rows,full));assert.deepEqual([q.occupied,q.observations],[65536,65536]);assert.ok(q.peakRows<=4096);assert.equal(q.queries,2*q.splits+1);assert.equal(q.leaves,q.splits+1);assert.equal(q.successfulCounterVisits,65536);let seed=4902,visited=0;const rand=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n;};for(let i=0;i<64;i++){const min=[rand(90)-45,rand(90)-45,rand(24)-4],box={min,max:min.map(x=>x+1+rand(12))},r=a.aggregate(box);assert.deepEqual([r.occupied,r.observations],reduce(rows,box));visited+=r.successfulCounterVisits;}assert.deepEqual(await hashes(d),before);console.log(JSON.stringify({fixture:'full',frames:16,chunks:c.state.chunks,checkpointBytes:c.bytes.length,holdouts:64,holdoutCounterVisits:visited,...q}));
+}));
+test('65536 observations concentrated in one voxel are conserved',()=>temp(async d=>{const j=await createJournal(cfg(d));let h=genesis();for(let i=1;i<=16;i++){const f=plane(i,1,{fx:4096,fy:4096,cx:0,cy:0});h=(await j.append(f,await digest(f),h)).head;}const c=await j.exportCheckpoint(h),a=await openAggregate(cfg(d),c.bytes,h),q=a.aggregate(full);assert.deepEqual([q.occupied,q.observations,q.queries],[1,65536,1]);console.log(JSON.stringify({fixture:'dense',...q}));}));
+test('budget refusals are atomic, empty and malformed bounds',()=>temp(async d=>{const j=await createJournal(cfg(d)),g=await j.exportCheckpoint(genesis()),a0=await openAggregate(cfg(d),g.bytes,genesis());assert.equal(a0.aggregate(full).occupied,0);let h=genesis();for(let i=1;i<=2;i++){const f=plane(i,i-1);h=(await j.append(f,await digest(f),h)).head;}const c=await j.exportCheckpoint(h),a=await openAggregate(cfg(d),c.bytes,h),before=a.aggregate(full);assert.throws(()=>a.aggregate({...full,maxQueries:1}),/query budget/);assert.throws(()=>a.aggregate({...full,maxVoxels:1}),/voxel budget/);for(const min of [[0,,0],[0,0,NaN],[129,0,0]])assert.throws(()=>a.aggregate({min,max:[1,1,1]}),/contract/);assert.deepEqual(a.aggregate(full),before);}));
+test('authentication, independent pin and immutable snapshot isolation',()=>temp(async d=>{const j=await createJournal(cfg(d)),f=plane(1,0),one=await j.append(f,await digest(f),genesis()),c=await j.exportCheckpoint(one.head),bytes=c.bytes.slice(),head={...one.head},pending=openAggregate(cfg(d),bytes,head);bytes.fill(0);head.tag='f'.repeat(64);const a=await pending,first=a.aggregate(full);first.head.tag='e'.repeat(64);a.summary().state.accepted[0]=0;assert.equal(a.aggregate(full).observations,4096);const f2=plane(2,1),two=await j.append(f2,await digest(f2),one.head),next=await j.exportCheckpoint(two.head);await assert.rejects(openAggregate(cfg(d),c.bytes,one.head),/length/);await assert.rejects(openAggregate(cfg(d),next.bytes,{...two.head,tag:'f'.repeat(64)}),/head mismatch/);const broken=next.bytes.slice();new DataView(broken.buffer).setUint32(88,2,true);await assert.rejects(openAggregate(cfg(d),broken,two.head),/conservation|commitment/);assert.equal(a.aggregate(full).observations,4096);assert.equal((await openAggregate(cfg(d),next.bytes,two.head)).aggregate(full).observations,8192);}));
