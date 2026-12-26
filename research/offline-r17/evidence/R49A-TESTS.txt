@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: verified publication, exact-head readback and idempotent no-overwrite retry
+ok 1 - verified publication, exact-head readback and idempotent no-overwrite retry
+  ---
+  duration_ms: 55.594989
+  type: 'test'
+  ...
+# Subtest: invalid checkpoint, wrong head, tampered disk and symlink refuse without overwriting
+ok 2 - invalid checkpoint, wrong head, tampered disk and symlink refuse without overwriting
+  ---
+  duration_ms: 62.984893
+  type: 'test'
+  ...
+# Subtest: interruption before link leaves no admitted file; after link permits verified retry
+ok 3 - interruption before link leaves no admitted file; after link permits verified retry
+  ---
+  duration_ms: 33.99952
+  type: 'test'
+  ...
+# Subtest: bounded inventory, same-session exclusion and copied caller input
+ok 4 - bounded inventory, same-session exclusion and copied caller input
+  ---
+  duration_ms: 43.453041
+  type: 'test'
+  ...
+# Subtest: competing identical publications converge and directory replacement refuses
+ok 5 - competing identical publications converge and directory replacement refuses
+  ---
+  duration_ms: 27.605584
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 459.60874
