@@ -1,0 +1,36 @@
+TAP version 13
+# {"fixture":"full","frames":16,"chunks":128,"checkpointBytes":262740,"holdouts":64,"holdoutCounterVisits":4797,"head":{"seq":16,"tag":"f99fde283ef29e366e97aeb9b963fd8554a9c6239f8bac387d152941d81077c4"},"stateHash":"8a7fcb4ebba85f9bb4107c57ca95d4d3fae671bde2806ef1425ca7896515d31d","occupied":65536,"observations":65536,"queries":87,"splits":43,"leaves":44,"peakRows":4096,"successfulCounterVisits":65536,"successfulChunkHeaders":5632}
+# Subtest: real WASM checkpoint full capacity and 64 independently replayed holdouts
+ok 1 - real WASM checkpoint full capacity and 64 independently replayed holdouts
+  ---
+  duration_ms: 1647.773494
+  type: 'test'
+  ...
+# {"fixture":"dense","head":{"seq":16,"tag":"798fe90004ea111ef32a0a627f47a2f00f5f9ecc65a361fa6cc6717581078f51"},"stateHash":"79c0db30b1e8e34135afdbaff94fa5ed494aa7191b0aee9d5514a3ad65da2b80","occupied":1,"observations":65536,"queries":1,"splits":0,"leaves":1,"peakRows":1,"successfulCounterVisits":512,"successfulChunkHeaders":1}
+# Subtest: 65536 observations concentrated in one voxel are conserved
+ok 2 - 65536 observations concentrated in one voxel are conserved
+  ---
+  duration_ms: 625.491821
+  type: 'test'
+  ...
+# Subtest: budget refusals are atomic, empty and malformed bounds
+ok 3 - budget refusals are atomic, empty and malformed bounds
+  ---
+  duration_ms: 127.049757
+  type: 'test'
+  ...
+# Subtest: authentication, independent pin and immutable snapshot isolation
+ok 4 - authentication, independent pin and immutable snapshot isolation
+  ---
+  duration_ms: 125.645889
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2724.357368
