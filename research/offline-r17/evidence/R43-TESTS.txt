@@ -1,0 +1,36 @@
+TAP version 13
+# {"frames":16,"ordinaryProjectionSamples":64,"projectedSamples":0,"verifiedStates":16,"uniqueObjects":48,"observations":54}
+# Subtest: actual R39 sixteen-frame cold replay parity at every prefix, including negative seams and missing samples
+ok 1 - actual R39 sixteen-frame cold replay parity at every prefix, including negative seams and missing samples
+  ---
+  duration_ms: 2329.027439
+  type: 'test'
+  ...
+# Subtest: historical corruption, missing object, symlink and stale head fail closed
+ok 2 - historical corruption, missing object, symlink and stale head fail closed
+  ---
+  duration_ms: 111.439793
+  type: 'test'
+  ...
+# Subtest: valid HMAC cannot substitute an incorrect world-state hash
+ok 3 - valid HMAC cannot substitute an incorrect world-state hash
+  ---
+  duration_ms: 31.301198
+  type: 'test'
+  ...
+# {"chunks":64,"voxels":32768,"faces":10240,"edges":112,"projectedSamples":0,"verifiedStates":8,"uniqueObjects":520}
+# Subtest: full resident 64-chunk checkpoint exactly matches WASM replay
+ok 4 - full resident 64-chunk checkpoint exactly matches WASM replay
+  ---
+  duration_ms: 20470.765145
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23153.042107
