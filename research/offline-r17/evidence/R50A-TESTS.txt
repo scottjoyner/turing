@@ -1,0 +1,91 @@
+TAP version 13
+# {"prefixes":17,"checkpoints":17,"storedBytes":3153300,"fullCheckpointBytes":262740,"chunks":128,"voxels":65536,"freshProcess":true}
+# Subtest: all seventeen checkpoints publish, restart and retain original frame bytes
+ok 1 - all seventeen checkpoints publish, restart and retain original frame bytes
+  ---
+  duration_ms: 2283.959635
+  type: 'test'
+  ...
+# Subtest: missing checkpoint regenerates only from explicitly retained journal head
+ok 2 - missing checkpoint regenerates only from explicitly retained journal head
+  ---
+  duration_ms: 88.553254
+  type: 'test'
+  ...
+# Subtest: interrupted checkpoint publication preserves committed journal and permits verified retry
+ok 3 - interrupted checkpoint publication preserves committed journal and permits verified retry
+  ---
+  duration_ms: 60.542196
+  type: 'test'
+  ...
+# Subtest: invalid checkpoint and mismatched head are refused before publication
+ok 4 - invalid checkpoint and mismatched head are refused before publication
+  ---
+  duration_ms: 96.869244
+  type: 'test'
+  ...
+# Subtest: verified publication, exact-head readback and idempotent no-overwrite retry
+ok 5 - verified publication, exact-head readback and idempotent no-overwrite retry
+  ---
+  duration_ms: 22.778772
+  type: 'test'
+  ...
+# Subtest: invalid checkpoint, wrong head, tampered disk and symlink refuse without overwriting
+ok 6 - invalid checkpoint, wrong head, tampered disk and symlink refuse without overwriting
+  ---
+  duration_ms: 21.192759
+  type: 'test'
+  ...
+# Subtest: interruption before link leaves no admitted file; after link permits verified retry
+ok 7 - interruption before link leaves no admitted file; after link permits verified retry
+  ---
+  duration_ms: 13.690086
+  type: 'test'
+  ...
+# Subtest: bounded inventory, same-session exclusion and copied caller input
+ok 8 - bounded inventory, same-session exclusion and copied caller input
+  ---
+  duration_ms: 23.311502
+  type: 'test'
+  ...
+# Subtest: competing identical publications converge and directory replacement refuses
+ok 9 - competing identical publications converge and directory replacement refuses
+  ---
+  duration_ms: 25.498572
+  type: 'test'
+  ...
+# {"committedFrames":1,"checkpointFiles":1,"excludedWhilePending":true}
+# Subtest: single lifecycle lock spans real journal append and checkpoint publication
+ok 10 - single lifecycle lock spans real journal append and checkpoint publication
+  ---
+  duration_ms: 108.975936
+  type: 'test'
+  ...
+# Subtest: binding rejects mismatched pair, duplicate initialization and replaced directories
+ok 11 - binding rejects mismatched pair, duplicate initialization and replaced directories
+  ---
+  duration_ms: 40.345125
+  type: 'test'
+  ...
+# Subtest: replacement lock inode and changed control binding fail closed
+ok 12 - replacement lock inode and changed control binding fail closed
+  ---
+  duration_ms: 37.123965
+  type: 'test'
+  ...
+# {"sigkill":1,"lockReleased":true}
+# Subtest: actual process termination releases the shared advisory lock
+ok 13 - actual process termination releases the shared advisory lock
+  ---
+  duration_ms: 87.082823
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3302.112463
