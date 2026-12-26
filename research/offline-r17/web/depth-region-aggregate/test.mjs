@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {aggregateRegion} from './aggregate.mjs';
+const head={seq:1,tag:'a'.repeat(64)},box={min:[-128,0,0],max:[384,64,2],head};
+const rows=[];for(let z=0;z<2;z++)for(let y=0;y<64;y++)for(let x=-128;x<384;x+=4)rows.push([x,y,z,1+((x+128+y+z)%19)]);
+function view(data=rows){return {async query({min,max,limit}){const voxels=data.filter(v=>v.slice(0,3).every((x,i)=>x>=min[i]&&x<max[i]));if(voxels.length>limit)throw Error('query capacity');return {head:{...head},verifiedPartitions:1,voxels};}};}
+test('dense signed region exactly matches independent flat reduction',async()=>{const r=await aggregateRegion(view(),box);assert.equal(r.occupiedVoxels,rows.length);assert.equal(r.observations,rows.reduce((a,v)=>a+v[3],0));assert.equal(r.queries,2*r.splits+1);assert.equal(r.leaves,r.splits+1);assert.ok(r.splits>0);console.log(JSON.stringify(r));});
+test('half-open seam and sparse subregion',async()=>{const b={...box,min:[127,0,0],max:[129,64,2]};const r=await aggregateRegion(view(),b);assert.equal(r.occupiedVoxels,128);assert.equal(r.queries,1);assert.equal((await aggregateRegion(view([]),box)).occupiedVoxels,0);});
+test('bounded refusal rather than partial aggregate',async()=>{await assert.rejects(aggregateRegion(view(),{...box,maxQueries:1}),/query budget/);await assert.rejects(aggregateRegion(view(),{...box,maxVoxels:100}),/voxel budget/);await assert.rejects(aggregateRegion(view(),{...box,max:[-128,1,1]}),/contract/);});
+test('stale head and unrelated errors propagate',async()=>{let n=0;const w=view();await assert.rejects(aggregateRegion({async query(q){const r=await w.query(q);if(++n===2)r.head.tag='b'.repeat(64);return r;}},box),/aggregate response/);await assert.rejects(aggregateRegion({async query(){throw Error('object digest');}},box),/object digest/);});
+test('malformed coordinates, duplicates and invalid counters refused',async()=>{const v=[-128,0,0,1];for(const voxels of [[v,v],[[384,0,0,1]],[[-128,0,0,65537]],[[0,1,0,1],[0,0,0,1]]])await assert.rejects(aggregateRegion({async query(){return {head,verifiedPartitions:1,voxels};}},box),/aggregate (order|voxel)/);});
+test('caller and adapter mutation do not change bounds or trusted head',async()=>{const b={min:[0,0,0],max:[1,1,1],head:{...head}};const r=await aggregateRegion({async query(q){q.min[0]=-128;b.head.tag='c'.repeat(64);b.max[0]=128;return {head,verifiedPartitions:1,voxels:[[0,0,0,2]]};}},b);assert.equal(r.head.tag,head.tag);assert.equal(r.observations,2);});
