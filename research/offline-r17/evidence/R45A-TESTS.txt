@@ -1,0 +1,35 @@
+TAP version 13
+# {"frames":16,"journalFiles":64,"anchorFiles":17,"coldAppendVisits":64,"coldRecoverVisits":0,"fullReplayBaseline":544}
+# Subtest: all three authority modes publish identical bytes; checkpoint cold appends project only new samples
+ok 1 - all three authority modes publish identical bytes; checkpoint cold appends project only new samples
+  ---
+  duration_ms: 3449.492045
+  type: 'test'
+  ...
+# Subtest: checkpoint authority validates historical objects and explicit pending adoption across backends
+ok 2 - checkpoint authority validates historical objects and explicit pending adoption across backends
+  ---
+  duration_ms: 207.492293
+  type: 'test'
+  ...
+# Subtest: injected anchor interruption leaves pending successor; cached backend adopts it
+ok 3 - injected anchor interruption leaves pending successor; cached backend adopts it
+  ---
+  duration_ms: 104.060656
+  type: 'test'
+  ...
+# Subtest: checkpoint authority remembers newer floor after stale CAS and refuses coordinated rollback
+ok 4 - checkpoint authority remembers newer floor after stale CAS and refuses coordinated rollback
+  ---
+  duration_ms: 34.339717
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3932.715348

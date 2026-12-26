@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {genesis,seal,verifyChain} from '../poc009/chain.mjs';
 import {createJournal} from '../depth-chunk-journal/journal.mjs';
 import {createJournal as createCachedJournal} from '../depth-chunk-cache/journal.mjs';
+import {createJournal as createCheckpointJournal} from '../depth-chunk-resume/journal.mjs';
 const SHA=/^[a-f0-9]{64}$/,STREAM=/^[a-zA-Z0-9_-]{1,64}$/,MAX=2048,LIMIT=16;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag;
 const name=i=>'anchor-'+String(i).padStart(2,'0')+'.json';
@@ -16,6 +17,7 @@ async function read(p){const f=await open(p,constants.O_RDONLY|constants.O_NOFOL
 // Separate local chunk authority with mandatory retained minimum; not a hardware counter.
 export function openChunkAnchor(config){return openWithJournal(config,createJournal);}
 export function openCachedChunkAnchor(config){return openWithJournal(config,createCachedJournal);}
+export function openCheckpointChunkAnchor(config){return openWithJournal(config,createCheckpointJournal);}
 async function openWithJournal({journal,anchor,minimumHead,initialize=false,phase=async()=>{}},factory){
  let floor=head(minimumHead);if(initialize===true&&floor.seq!==0)throw Error('initialization requires genesis minimum');
  if(!journal||!anchor||typeof journal.dir!=='string'||typeof anchor.dir!=='string'||!STREAM.test(journal.stream)||!STREAM.test(anchor.stream)||journal.stream===anchor.stream||typeof journal.moduleHash!=='string'||!SHA.test(journal.moduleHash)||!anchor.key||!journal.key||anchor.key===journal.key)throw Error('distinct anchor configuration required');
@@ -62,5 +64,5 @@ async function openWithJournal({journal,anchor,minimumHead,initialize=false,phas
   return advance(expected,h=>j.append(copy,hash,h));
  }
  async function adopt(expected,successor){const next=head(successor);return advance(expected,async h=>{const r=await j.recover(h,{allowPending:true});if(!r.pending||!same(next,r.head))throw Error('pending successor mismatch');return r;});}
- return Object.freeze({recover,append,adopt,minimumHead:()=>({...floor}),...(factory===createCachedJournal?{metrics:()=>j.metrics()}: {})});
+ return Object.freeze({recover,append,adopt,minimumHead:()=>({...floor}),...((factory===createCachedJournal||factory===createCheckpointJournal)?{metrics:()=>j.metrics()}: {})});
 }
