@@ -1,0 +1,68 @@
+TAP version 13
+# {"prefixes":17,"chunks":128,"voxels":65536,"checkpointBytes":262740}
+# Subtest: all sixteen prefixes and externally persisted binary checkpoint match full replay
+ok 1 - all sixteen prefixes and externally persisted binary checkpoint match full replay
+  ---
+  duration_ms: 2269.784006
+  type: 'test'
+  ...
+# Subtest: canonical metadata, chunk counters and committed state digest are checked
+ok 2 - canonical metadata, chunk counters and committed state digest are checked
+  ---
+  duration_ms: 116.977734
+  type: 'test'
+  ...
+# Subtest: trusted head, history authentication, frame binding and capacity remain mandatory
+ok 3 - trusted head, history authentication, frame binding and capacity remain mandatory
+  ---
+  duration_ms: 141.450127
+  type: 'test'
+  ...
+# {"observations":65536,"occupied":1,"checkpointBytes":2136}
+# Subtest: saturated uint32 counter and caller buffer isolation
+ok 4 - saturated uint32 counter and caller buffer isolation
+  ---
+  duration_ms: 801.102658
+  type: 'test'
+  ...
+# {"frames":16,"chunks":128,"occupied":65536,"observations":65536,"chunkPayloadBytes":262144,"diskBytes":362373}
+# Subtest: 128 chunks and 65536 occupied voxels persist and recover at full frame capacity
+ok 5 - 128 chunks and 65536 occupied voxels persist and recover at full frame capacity
+  ---
+  duration_ms: 769.442344
+  type: 'test'
+  ...
+# Subtest: capacity refusal preserves previous authenticated state and files
+ok 6 - capacity refusal preserves previous authenticated state and files
+  ---
+  duration_ms: 96.986066
+  type: 'test'
+  ...
+# {"series":4,"frames":32,"voxelComparisons":1773}
+# Subtest: signed coordinates and seeded binary-exact FP64 oracle across successive states
+ok 7 - signed coordinates and seeded binary-exact FP64 oracle across successive states
+  ---
+  duration_ms: 63.028769
+  type: 'test'
+  ...
+# Subtest: pending publication explicit recovery, historical tamper and stale refusal
+ok 8 - pending publication explicit recovery, historical tamper and stale refusal
+  ---
+  duration_ms: 197.923413
+  type: 'test'
+  ...
+# Subtest: widened counter, caller isolation and competing writers
+ok 9 - widened counter, caller isolation and competing writers
+  ---
+  duration_ms: 68.774487
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4796.522

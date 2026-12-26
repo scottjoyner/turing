@@ -1,4 +1,5 @@
 import {digest,parse} from '../depth-ingest/format.mjs';
+import {encodeCheckpoint} from './checkpoint.mjs';
 const SHA=/^[a-f0-9]{64}$/,DOMAIN='turing/large-chunk-world/v1';
 const hash=v=>digest(new TextEncoder().encode(JSON.stringify(v)));
 export const LIMITS=Object.freeze({frames:16,chunks:128,cellsPerChunk:512,bytesPerChunk:2048,projectorBytes:262144,frameBytes:16480});
@@ -29,5 +30,6 @@ export async function createWorld(moduleBytes,moduleHash,{maxChunks=128}={}){
  }
  function countAt(x,y,z){const p=[x,y,z];if(!valid(p))throw Error('coordinate');return chunks.get(chunkId(p))?.[slot(p)]??0;}
  function voxels(){const rows=[];for(const id of [...chunks.keys()].sort((a,b)=>a-b)){const [x,y,z]=origin(id),a=chunks.get(id);for(let k=0;k<512;k++)if(a[k])rows.push([x+(k&7),y+((k>>3)&7),z+(k>>6),a[k]]);}return rows;}
- return Object.freeze({append,snapshot,countAt,voxels});
+ function checkpoint(){const ids=[...chunks.keys()].sort((a,b)=>a-b),raw=new Uint8Array(ids.length*2052),v=new DataView(raw.buffer);for(const [i,id] of ids.entries()){v.setUint32(i*2052,id,true);const a=chunks.get(id);for(let k=0;k<512;k++)v.setUint32(i*2052+4+4*k,a[k],true);}return encodeCheckpoint(snapshot(),raw);}
+ return Object.freeze({append,snapshot,countAt,voxels,checkpoint});
 }
