@@ -1,0 +1,81 @@
+v22.23.4
+Ubuntu clang version 17.0.6 (23ubuntu7)
+TAP version 13
+# {
+#   "status": "PASS",
+#   "receipt": {
+#     "schema": "turing/r17/reference",
+#     "tensor": [
+#       19,
+#       22,
+#       43,
+#       50
+#     ],
+#     "checkpointHash": "73bf4cf85c972d2e3de7a596a0c1762957eb3ae539e44e32397525a583f0b088",
+#     "generated": [
+#       9,
+#       12,
+#       12,
+#       9,
+#       15,
+#       2,
+#       12,
+#       10,
+#       11,
+#       9,
+#       10,
+#       6,
+#       6,
+#       7,
+#       6,
+#       12
+#     ],
+#     "logitsSha256": "d1a6a7739421d102f78865fa125a5effa8d062904b9973a7a87a37c08c4e1f43",
+#     "geometry": {
+#       "faces": 6,
+#       "triangles": 12,
+#       "pixelWrites": 370
+#     },
+#     "frameSha256": "f0d7185f6f123fba661d3fe5af64319a2abaceeb14ad62c0a9405e4d9f065e5d",
+#     "matrixHead": {
+#       "seq": 1,
+#       "tag": "3b645343fd7fdab7882d83ae84ca21129018bb0c23a6adb7a5d916629c8153bd"
+#     }
+#   },
+#   "oracleComparisons": 256,
+#   "receiptTamper": "rejected"
+# }
+# Subtest: web/transformer-int8/e2e.test.mjs
+ok 1 - web/transformer-int8/e2e.test.mjs
+  ---
+  duration_ms: 125.07017
+  type: 'test'
+  ...
+# {"comparisons":6144,"greedy":384,"maxAbsError":0.00001935030359145884,"fp32ReferenceMaxDeviation":0.15306122308952896,"fp32GreedyAgreement":371,"positions":384,"qualityGate":"FAIL"}
+# Subtest: block INT8 transformer vs independent full-prefix reference
+ok 2 - block INT8 transformer vs independent full-prefix reference
+  ---
+  duration_ms: 249.837983
+  type: 'test'
+  ...
+# Subtest: strict checkpoint validation and staging preserves active model
+ok 3 - strict checkpoint validation and staging preserves active model
+  ---
+  duration_ms: 3.380534
+  type: 'test'
+  ...
+# Subtest: position, zero blocks and extreme admitted scales
+ok 4 - position, zero blocks and extreme admitted scales
+  ---
+  duration_ms: 2.829632
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296.579914

@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: exact fenced vector crosses tile seam and remains immutable after append
+ok 1 - exact fenced vector crosses tile seam and remains immutable after append
+  ---
+  duration_ms: 455.458525
+  type: 'test'
+  ...
+# Subtest: generation handoff requires new manifest; old exact snapshot is historical only
+ok 2 - generation handoff requires new manifest; old exact snapshot is historical only
+  ---
+  duration_ms: 646.779273
+  type: 'test'
+  ...
+# Subtest: tampered catalog, duplicate tiles, wrong cell and storage aliases fail closed
+ok 3 - tampered catalog, duplicate tiles, wrong cell and storage aliases fail closed
+  ---
+  duration_ms: 423.866047
+  type: 'test'
+  ...
+# {"frames":32,"chunks":256,"occupied":131072,"observations":131072,"queryCounters":8}
+# Subtest: two full independent tiles exceed single-world frame and voxel bounds
+ok 4 - two full independent tiles exceed single-world frame and voxel bounds
+  ---
+  duration_ms: 2901.303446
+  type: 'test'
+  ...
+# {"handoffs":1,"retiredWriters":2,"sourceUnchanged":true,"successorProjectedSamples":4}
+# Subtest: real writable store handoff preserves source and retires old writers
+ok 5 - real writable store handoff preserves source and retires old writers
+  ---
+  duration_ms: 348.703155
+  type: 'test'
+  ...
+# Subtest: destination must contain exact admitted history; pending generation requires explicit reopen
+ok 6 - destination must contain exact admitted history; pending generation requires explicit reopen
+  ---
+  duration_ms: 230.361129
+  type: 'test'
+  ...
+# Subtest: stale observed generation refuses restored old history
+ok 7 - stale observed generation refuses restored old history
+  ---
+  duration_ms: 164.20439
+  type: 'test'
+  ...
+# Subtest: journal successor adoption is explicit after interrupted frame publication
+ok 8 - journal successor adoption is explicit after interrupted frame publication
+  ---
+  duration_ms: 197.307976
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5487.449273
