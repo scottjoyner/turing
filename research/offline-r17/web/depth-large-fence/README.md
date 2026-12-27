@@ -1,0 +1,7 @@
+# R50B — authenticated larger-world generation handoff
+
+Build the existing projector and run `node --test --test-concurrency=1 web/depth-large-fence/test.mjs` from research/offline-r17 on Linux with Node 22 and util-linux flock.
+
+`openFencedStore({journal,checkpointDir,control,minimumHead,minimumGeneration,initialize})` wraps the R49B writable adapter. Initialize explicitly at a verified journal head, then retain both exact tokens independently. `append(frame,digest,head)` updates the local head only after successful checkpoint publication. If a frame has been published but acknowledgement fails, use `inspectPending()` and explicit `adopt(oldHead,successor)` after verifying and retaining the successor. `materialize()`, `recover()` and `view()` operate at the handle's retained head.
+
+Stage a separate private destination pair with an exact copy of admitted frame records while quiescent. `handoff({journalDir,checkpointDir},head)` independently replays both journals, compares checkpoints, syncs destination data and publishes an authenticated generation receipt. Reopen the destination with the exact new generation and head. The old handle cannot write after handoff. A published but unacknowledged generation is not automatically adopted; retain the verified observed generation and explicitly reopen the intended destination. Keep the control directory and lock inode permanent. No deletion, implicit migration or bypass of direct legacy writers. See ../../evidence/R50B-QUALIFICATION.md.
