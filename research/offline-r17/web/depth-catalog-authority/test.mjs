@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtemp,mkdir,rm,readdir,readFile,writeFile,copyFile,unlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openCatalogAuthority} from './authority.mjs';
+import {publishCatalog,openCatalog} from '../depth-world-catalog/catalog.mjs';
+import {args,frame} from '../depth-chunk-journal/fixture.mjs';
+import {createJournal} from '../depth-chunk-cache/journal.mjs';
+import {digest} from '../depth-ingest/format.mjs';
+import {genesis} from '../poc009/chain.mjs';
+const key=n=>crypto.subtle.importKey('raw',new Uint8Array(32).fill(n),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+async function dirs(fn){const root=await mkdtemp(join(tmpdir(),'r51a-'));try{const dir=join(root,'catalog'),control={dir:join(root,'control'),key:await key(91),stream:'r51-control'};await mkdir(dir,{mode:0o700});await mkdir(control.dir,{mode:0o700});await fn(root,{dir,key:await key(90),stream:'r51-catalog',cell:1,partitions:[],locators:[]},control);}finally{await rm(root,{recursive:true,force:true});}}
+async function add(root,c,id,tile,frames){const dir=join(root,id),k=await key(92+c.partitions.length);await mkdir(dir,{mode:0o700});const config={...args(dir),key:k,stream:'r51-tile-'+id},j=await createJournal(config);let h=genesis();for(const b of frames)h=(await j.append(b,await digest(b),h)).head;c.partitions.push({id,tile,stream:config.stream,moduleHash:config.moduleHash,maxChunks:64,head:h});c.locators.push({id,dir,key:k});}
+const at=(i,x)=>frame(i,x,{width:1,cx:0,depth:[1]});
+const grid=i=>frame(i,0,{width:64,height:64,fx:1,fy:1,cx:31.5,cy:31.5,depth:new Array(4096).fill(1)});
+const dense=i=>frame(i,0,{width:64,height:64,fx:4096,fy:4096,cx:0,cy:0,depth:new Array(4096).fill(1)});
+async function stage(root,c,label){const dir=join(root,label+'-catalog');await mkdir(dir,{mode:0o700});await copyFile(join(c.dir,'catalog.json'),join(dir,'catalog.json'));const locators=[];for(const l of c.locators){const target=join(root,label+'-'+l.id);await mkdir(target,{mode:0o700});for(const n of await readdir(l.dir))await copyFile(join(l.dir,n),join(target,n));locators.push({...l,dir:target});}return {...c,dir,locators};}
+async function hashes(c){const out=[];for(const dir of [c.dir,...c.locators.map(l=>l.dir)])for(const n of (await readdir(dir)).sort())out.push([dir,n,await digest(await readFile(join(dir,n)))]);return out;}
+const start=(catalog,control,phase)=>openCatalogAuthority({catalog,control,minimumGeneration:genesis(),initialize:true,phase});
+const reopen=(catalog,control,minimumGeneration)=>openCatalogAuthority({catalog,control,minimumGeneration});
+test('four large partitions relocate coherently through three generations',()=>dirs(async(root,c,control)=>{
+ await add(root,c,'a',[-1,0,0],[grid(1)]);await add(root,c,'b',[0,0,0],[grid(1)]);await add(root,c,'d',[1,0,0],Array.from({length:16},(_,i)=>dense(i+1)));await add(root,c,'e',[2,0,0],Array.from({length:16},(_,i)=>dense(i+1)));
+ c.expectedHead=await publishCatalog(c);const baseline=await (await openCatalog(c)).summarize(),before=await hashes(c),a=await start(c,control),g=a.generation();assert.deepEqual([baseline.frames,baseline.observations,baseline.occupiedChunks,baseline.occupiedVoxels],[34,139264,130,8194]);assert.deepEqual(await a.summarize(),baseline);
+ const d=await stage(root,c,'first'),one=await a.handoff(d),b=await reopen(d,control,one.generation),db=await hashes(d);assert.deepEqual(one.summary,baseline);assert.deepEqual(await b.summarize(),baseline);assert.deepEqual(a.generation(),g);await assert.rejects(a.query({min:[255,-1,0],max:[513,1,2]}),/stale generation/);
+ const e=await stage(root,d,'second'),two=await b.handoff(e),z=await reopen(e,control,two.generation);assert.equal(two.generation.seq,3);assert.deepEqual(await z.summarize(),baseline);assert.deepEqual((await z.query({min:[255,-1,0],max:[513,1,2]})).voxels,[[256,0,1,65536],[512,0,1,65536]]);await assert.rejects(a.summarize(),/stale generation/);await assert.rejects(b.summarize(),/stale generation/);assert.deepEqual(a.minimumGeneration(),two.generation);assert.deepEqual(await hashes(c),before);assert.deepEqual(await hashes(d),db);console.log(JSON.stringify({generations:3,partitions:4,frames:34,observations:139264,chunks:130,voxels:8194,retiredCatalogs:2}));
+}));
+test('seam query and refused destination corruption before publication',()=>dirs(async(root,c,control)=>{
+ await add(root,c,'a',[0,0,0],[at(1,127)]);await add(root,c,'b',[1,0,0],[at(1,-128)]);c.expectedHead=await publishCatalog(c);const a=await start(c,control),g=a.generation(),d=await stage(root,c,'next');const p=join(d.locators[1].dir,(await readdir(d.locators[1].dir)).find(x=>x.startsWith('obj-'))),raw=await readFile(p);await writeFile(p,Buffer.concat([raw,Buffer.from(' ')]));await assert.rejects(a.handoff(d),/object digest/);assert.deepEqual(a.minimumGeneration(),g);await writeFile(p,raw);await assert.rejects(a.handoff({...d,locators:[d.locators[0],{...d.locators[1],dir:d.locators[0].dir}]}),/distinct directories/);const out=await a.handoff(d),b=await reopen(d,control,out.generation);assert.deepEqual(await b.query({min:[127,0,1],max:[129,1,2]}),{head:c.expectedHead,verifiedPartitions:2,voxels:[[127,0,1,1],[128,0,1,1]]});
+}));
+test('interrupted generation publication and external minimum reject rollback',()=>dirs(async(root,c,control)=>{
+ await add(root,c,'a',[0,0,0],[at(1,0)]);c.expectedHead=await publishCatalog(c);let stageName='';const a=await start(c,control,async p=>{if(p===stageName)throw Error('injected');}),g=a.generation(),d=await stage(root,c,'next');stageName='before-link';await assert.rejects(a.handoff(d),/injected/);assert.deepEqual(a.minimumGeneration(),g);assert.equal((await a.summarize()).frames,1);stageName='after-link';await assert.rejects(a.handoff(d),/injected/);await assert.rejects(a.summarize(),/stale generation/);const next=a.minimumGeneration();assert.equal(next.seq,2);await assert.rejects(reopen(d,control,g),/stale generation/);const p=join(control.dir,'generation-02.json'),raw=await readFile(p);await unlink(p);await assert.rejects(a.summarize(),/generation below trusted minimum/);await assert.rejects(reopen(d,control,next),/generation below trusted minimum/);await writeFile(p,raw);assert.equal((await (await reopen(d,control,next)).summarize()).frames,1);
+}));
+test('cooperative lock excludes competing handoff and exact destination binding required',()=>dirs(async(root,c,control)=>{
+ await add(root,c,'a',[0,0,0],[at(1,0)]);c.expectedHead=await publishCatalog(c);let entered,release,pause=false;const atLink=new Promise(r=>entered=r),wait=new Promise(r=>release=r),a=await start(c,control,async p=>{if(pause&&p==='before-link'){entered();await wait;}}),g=a.generation(),b=await reopen(c,control,g),d=await stage(root,c,'next');await assert.rejects(a.handoff({...d,expectedHead:{seq:1,tag:'f'.repeat(64)}}),/destination bindings/);pause=true;const pending=a.handoff(d);await atLink;try{await assert.rejects(b.summarize(),/authority busy/);await assert.rejects(a.query({min:[0,0,0],max:[1,1,1]}),/authority busy/);}finally{release();}const next=await pending;await assert.rejects(b.summarize(),/stale generation/);assert.equal((await (await reopen(d,control,next.generation)).summarize()).frames,1);
+}));

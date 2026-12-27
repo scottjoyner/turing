@@ -1,3 +1,7 @@
+## Latest verified handoff — R51A (2026-12-26)
+
+Fleet Commander operational on x1-370. R51A additive authenticated immutable partition-catalog relocation: four tiles, 34 frames, 139264 observations, 130 chunks, 8194 occupied voxels; three generations and two relocations; 4/4 new and 16/16 targeted PASS. Existing catalog formats unchanged. NAS /nas/backups/turing-r51a-catalog-relocation-20261226 (9/9 SHA-256 checks). See evidence/R51A-QUALIFICATION.md. Next: R51B authenticated catalog successor with verified partition-head advances and catalog-specific process-crash tests. No mutable cross-partition transaction yet. Prior full suite 188/189 and strict INT8 FAIL remain unchanged; production HOLD. No hosted CI. Earlier handoff entries below are historical.
+
 ## Latest verified handoff — R50C (2026-12-26)
 
 Fleet Commander operational on x1-370. R50B authenticated larger-world fence is unchanged. R50C five generations/four handoffs, full 128 chunks and 65,536 occupied voxels, three actual generation-publication SIGKILL boundaries, 31/31 targeted PASS. Full discovered 44-file suite 188/189 (missing learned-wide/manifest.json; not full PASS). Strict INT8 gate remains FAIL, production HOLD. NAS: /nas/backups/turing-r50c-capacity-crash-20261226 (13/13 SHA-256 checks). See evidence/R50C-QUALIFICATION.md. Next: R51 coherent authenticated partition-catalog generation handoff; separately recover original wider-model artifacts and resolve strict accuracy. Older Next entries below are historical. No hosted CI.

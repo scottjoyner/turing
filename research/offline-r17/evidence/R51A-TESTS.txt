@@ -1,0 +1,113 @@
+TAP version 13
+# {"generations":3,"partitions":4,"frames":34,"observations":139264,"chunks":130,"voxels":8194,"retiredCatalogs":2}
+# Subtest: four large partitions relocate coherently through three generations
+ok 1 - four large partitions relocate coherently through three generations
+  ---
+  duration_ms: 5691.742768
+  type: 'test'
+  ...
+# Subtest: seam query and refused destination corruption before publication
+ok 2 - seam query and refused destination corruption before publication
+  ---
+  duration_ms: 339.83131
+  type: 'test'
+  ...
+# Subtest: interrupted generation publication and external minimum reject rollback
+ok 3 - interrupted generation publication and external minimum reject rollback
+  ---
+  duration_ms: 360.832048
+  type: 'test'
+  ...
+# Subtest: cooperative lock excludes competing handoff and exact destination binding required
+ok 4 - cooperative lock excludes competing handoff and exact destination binding required
+  ---
+  duration_ms: 276.660548
+  type: 'test'
+  ...
+# {"generations":5,"handoffs":4,"frames":16,"chunks":128,"voxels":65536,"projectedSamples":65536,"retiredStores":4,"checkpointBytes":262740}
+# Subtest: full 128-chunk world survives four successive handoffs with retired stores unchanged
+ok 5 - full 128-chunk world survives four successive handoffs with retired stores unchanged
+  ---
+  duration_ms: 3016.49739
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation before-link
+ok 6 - actual SIGKILL at generation before-link
+  ---
+  duration_ms: 467.177047
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-link
+ok 7 - actual SIGKILL at generation after-link
+  ---
+  duration_ms: 358.822309
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-sync
+ok 8 - actual SIGKILL at generation after-sync
+  ---
+  duration_ms: 389.139964
+  type: 'test'
+  ...
+# {"handoffs":1,"retiredWriters":2,"sourceUnchanged":true,"successorProjectedSamples":4}
+# Subtest: real writable store handoff preserves source and retires old writers
+ok 9 - real writable store handoff preserves source and retires old writers
+  ---
+  duration_ms: 306.65267
+  type: 'test'
+  ...
+# Subtest: destination must contain exact admitted history; pending generation requires explicit reopen
+ok 10 - destination must contain exact admitted history; pending generation requires explicit reopen
+  ---
+  duration_ms: 204.298516
+  type: 'test'
+  ...
+# Subtest: stale observed generation refuses restored old history
+ok 11 - stale observed generation refuses restored old history
+  ---
+  duration_ms: 172.509646
+  type: 'test'
+  ...
+# Subtest: journal successor adoption is explicit after interrupted frame publication
+ok 12 - journal successor adoption is explicit after interrupted frame publication
+  ---
+  duration_ms: 212.838619
+  type: 'test'
+  ...
+# {"partitions":4,"frames":34,"observations":139264,"chunks":130,"voxels":8194}
+# Subtest: four persistent tiles exceed original frame, chunk and observation limits
+ok 13 - four persistent tiles exceed original frame, chunk and observation limits
+  ---
+  duration_ms: 3261.584508
+  type: 'test'
+  ...
+# Subtest: global half-open seam query selects adjacent signed tiles exactly once
+ok 14 - global half-open seam query selects adjacent signed tiles exactly once
+  ---
+  duration_ms: 96.733386
+  type: 'test'
+  ...
+# Subtest: reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+ok 15 - reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+  ---
+  duration_ms: 73.351448
+  type: 'test'
+  ...
+# Subtest: receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+ok 16 - receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+  ---
+  duration_ms: 125.068754
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8846.59657
