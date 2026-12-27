@@ -1,0 +1,43 @@
+v22.23.4
+Ubuntu clang version 17.0.6 (23ubuntu7)
+TAP version 13
+# {"comparisons":6144,"greedy":384,"maxAbsError":0.00001935030359145884,"fp32ReferenceMaxDeviation":0.15306122308952896,"fp32GreedyAgreement":371,"positions":384,"qualityGate":"FAIL"}
+# Subtest: block INT8 transformer vs independent full-prefix reference
+not ok 1 - block INT8 transformer vs independent full-prefix reference
+  ---
+  duration_ms: 187.380243
+  type: 'test'
+  location: '/home/scott/turing-r55-20261226.SGzrP3/turing/research/offline-r17/web/transformer-int8/test.mjs:4:1'
+  failureType: 'testCodeFailure'
+  error: 'FP32 deviation exceeds exploratory 0.12 gate'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/scott/turing-r55-20261226.SGzrP3/turing/research/offline-r17/web/transformer-int8/test.mjs:16:57)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: strict checkpoint validation and staging preserves active model
+ok 2 - strict checkpoint validation and staging preserves active model
+  ---
+  duration_ms: 2.985893
+  type: 'test'
+  ...
+# Subtest: position, zero blocks and extreme admitted scales
+ok 3 - position, zero blocks and extreme admitted scales
+  ---
+  duration_ms: 1.769639
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237.115345
