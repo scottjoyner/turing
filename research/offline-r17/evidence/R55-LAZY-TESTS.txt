@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: selective query authenticates both partitions but only warms intersecting cache
+ok 1 - selective query authenticates both partitions but only warms intersecting cache
+  ---
+  duration_ms: 274.540962
+  type: 'test'
+  ...
+# Subtest: nonintersecting cold partition still refuses tampered checkpoint and no aggregate escapes
+ok 2 - nonintersecting cold partition still refuses tampered checkpoint and no aggregate escapes
+  ---
+  duration_ms: 236.462436
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 554.21082

@@ -82,13 +82,17 @@ export async function openFencedStore({journal,checkpointDir,control,minimumHead
  async function pin(e,t,fn){return guard(async()=>{
    expected(e);if(!same(t,token))throw Error('stale requested generation');
    const cp=await store.checkpoint(e);
-   const hit=!!cache&&same(cache.head,e)&&same(cache.generation,t)&&cache.stateHash===cp.state.stateHash;
-   if(!hit){
-    cache=null;const engine=await openHybrid(journal,cp.bytes,e),s=engine.summary();
-    if(!same(s.head,e)||s.state.stateHash!==cp.state.stateHash)throw Error('cache binding');
-    cache={head:{...e},generation:{...t},stateHash:s.state.stateHash,engine};
-   }
-   return fn({state:cp.state,reduce:q=>({...cache.engine.reduce(q),generation:{...t},cacheHit:hit})});
+   // Authentication is mandatory even for a nonintersecting partition.
+   // Cache construction is deferred until its counters are actually requested.
+   return fn({state:cp.state,reduce:async q=>{
+    const hit=!!cache&&same(cache.head,e)&&same(cache.generation,t)&&cache.stateHash===cp.state.stateHash;
+    if(!hit){
+     cache=null;const engine=await openHybrid(journal,cp.bytes,e),s=engine.summary();
+     if(!same(s.head,e)||s.state.stateHash!==cp.state.stateHash)throw Error('cache binding');
+     cache={head:{...e},generation:{...t},stateHash:s.state.stateHash,engine};
+    }
+    return {...cache.engine.reduce(q),generation:{...t},cacheHit:hit};
+   }});
   });
  }
  const handle=Object.freeze({generation:()=>({...token}),minimumGeneration:()=>({...observed}),minimumHead:()=>({...floor}),append,adopt,handoff,reduceRegion,inspectPending:()=>guard(()=>audit.recover(floor,{allowPending:true})),recover:()=>guard(()=>store.recover(floor)),materialize:()=>guard(()=>store.materialize(floor)),view:()=>guard(()=>store.view(floor))});
@@ -137,7 +141,7 @@ export async function reducePartitions({key,stream,vector,expectedHead,bindings,
    const offset=p.tile.map(x=>x*256),a=lo.map((x,k)=>Math.max(-128,x-offset[k])),b=hi.map((x,k)=>Math.min(128,x-offset[k]));
    let local=null;
    if(a.every((x,k)=>x<b[k])){
-    intersectingPartitions++;local=view.reduce({min:a,max:b,maxReads:Math.max(1,Math.min(65536,maxReads-reads))});
+    intersectingPartitions++;local=await view.reduce({min:a,max:b,maxReads:Math.max(1,Math.min(65536,maxReads-reads))});
     const n=local.metrics.prefixReads+local.metrics.rawCounterReads;
     if(reads+n>maxReads)throw Error('global read budget');
     reads+=n;occupied+=local.occupied;observations+=local.observations;
