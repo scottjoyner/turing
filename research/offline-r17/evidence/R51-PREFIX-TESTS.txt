@@ -1,0 +1,35 @@
+TAP version 13
+# {"frames":16,"holdouts":256,"holdoutPrefixReads":10000,"holdoutOccupiedRows":94094,"head":{"seq":16,"tag":"e9105f93e43d816508754165b5d75fbed56054693f81dae0c9ef83c0ad9f65f0"},"stateHash":"088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24","occupied":65536,"observations":65536,"metrics":{"chunkHeaders":128,"intersectingChunks":128,"prefixReads":2048,"rawCounterReads":0,"cacheBytes":746496}}
+# Subtest: full capacity and 256 seeded regional aggregates match independent replay
+ok 1 - full capacity and 256 seeded regional aggregates match independent replay
+  ---
+  duration_ms: 806.866499
+  type: 'test'
+  ...
+# Subtest: maximum single voxel count and exact half-open boundaries
+ok 2 - maximum single voxel count and exact half-open boundaries
+  ---
+  duration_ms: 404.716295
+  type: 'test'
+  ...
+# Subtest: budget refusal and empty state
+ok 3 - budget refusal and empty state
+  ---
+  duration_ms: 48.768549
+  type: 'test'
+  ...
+# Subtest: authenticated immutable snapshot and modified checkpoint refusal
+ok 4 - authenticated immutable snapshot and modified checkpoint refusal
+  ---
+  duration_ms: 58.844757
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1365.007891
