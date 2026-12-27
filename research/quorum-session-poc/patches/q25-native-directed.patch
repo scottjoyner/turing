@@ -1,0 +1,514 @@
+From a2a8261abe6b7afa55a2787256be35df8096e023 Mon Sep 17 00:00:00 2001
+From: Turing Qualification <qualification@localhost>
+Date: Sat, 26 Dec 2026 19:06:39 -0500
+Subject: [PATCH] Bridge pinned native graph to directed TQP1 computation [skip
+ ci]
+
+---
+ crates/turing-core/src/authenticated_graph.rs | 211 ++++++++++++++++++
+ crates/turing-core/src/authority.rs           |  23 ++
+ crates/turing-core/src/graph_sim.rs           |  51 +++++
+ crates/turing-core/src/lib.rs                 |   1 +
+ crates/turing-core/src/portable.rs            |  68 ++++++
+ crates/turing-core/src/wasm.rs                |  28 +++
+ docs/PORTABLE-DIRECTED-Q25.md                 |  11 +
+ qualification/portable-directed-e2e.mjs       |  14 ++
+ 8 files changed, 407 insertions(+)
+ create mode 100644 crates/turing-core/src/portable.rs
+ create mode 100644 docs/PORTABLE-DIRECTED-Q25.md
+ create mode 100644 qualification/portable-directed-e2e.mjs
+
+diff --git a/crates/turing-core/src/authenticated_graph.rs b/crates/turing-core/src/authenticated_graph.rs
+index f3a7d7c..88b14a4 100644
+--- a/crates/turing-core/src/authenticated_graph.rs
++++ b/crates/turing-core/src/authenticated_graph.rs
+@@ -161,6 +161,39 @@ impl SignedGraph {
+         })
+     }
+ 
++    /// A distinct directed operation, not the incident-edge snapshot query.
++    pub fn portable_at_head(
++        &self,
++        expected: &str,
++        roots: &[String],
++        hops: u8,
++    ) -> Result<PortableHeadResult, String> {
++        self.require_head(expected)?;
++        let (nodes, frame) = self.sim.portable_projection(roots, hops)?;
++        let mut output = [255; crate::portable::NODE_CAP];
++        let n = crate::portable::compute(&frame, &mut output)
++            .map_err(|e| format!("portable frame rejected: {e}"))?;
++        let mut canonical_roots = roots.to_vec();
++        canonical_roots.sort();
++        let reachable = nodes
++            .iter()
++            .zip(&output[..n])
++            .filter(|(_, d)| **d != 255)
++            .map(|(id, d)| PortableDistance {
++                node_id: id.clone(),
++                hops: *d,
++            })
++            .collect();
++        Ok(PortableHeadResult {
++            schema: "turing.signed-directed-reachability.v1",
++            head_sha256: expected.into(),
++            roots: canonical_roots,
++            max_hops: hops,
++            frame_sha256: format!("{:x}", Sha256::digest(&frame)),
++            reachable,
++        })
++    }
++
+     /// All recovered events pass the same signature checks as live appends.
+     /// Unsigned ownership transitions are deliberately unsupported.
+     pub fn recover(policy: PinnedEventPolicy, journal: &str) -> Result<Self, String> {
+@@ -199,6 +232,21 @@ pub struct HeadQueryResult {
+     pub result: SimQueryResult,
+ }
+ 
++#[derive(Debug, Serialize, PartialEq, Eq)]
++pub struct PortableDistance {
++    pub node_id: String,
++    pub hops: u8,
++}
++#[derive(Debug, Serialize, PartialEq, Eq)]
++pub struct PortableHeadResult {
++    pub schema: &'static str,
++    pub head_sha256: String,
++    pub roots: Vec<String>,
++    pub max_hops: u8,
++    pub frame_sha256: String,
++    pub reachable: Vec<PortableDistance>,
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -282,6 +330,169 @@ mod tests {
+         let truncated = SignedGraph::recover(p, &empty).unwrap();
+         assert!(truncated.query_at_head(&head, &[], &budgets, 0).is_err());
+     }
++    fn directed_fixture() -> (PinnedEventPolicy, SignedGraph) {
++        let (p, _, key) = fixture();
++        let v: serde_json::Value =
++            serde_json::from_str(include_str!("../../../fixtures/graph-sim-golden-v1.json"))
++                .unwrap();
++        let mut graph = SignedGraph::new(p.clone()).unwrap();
++        for r in v["journal"].as_array().unwrap().iter().skip(1) {
++            let mut event: PartitionEvent = serde_json::from_value(r["event"].clone()).unwrap();
++            event.envelope.signer.suite_id = SIGNED_SUITE.into();
++            event.envelope.signer.key_id = p.key_id.clone();
++            event.envelope.signer.signature_base64url =
++                URL_SAFE_NO_PAD.encode(key.sign(&signing_bytes(&event).unwrap()).to_bytes());
++            graph.append(event).unwrap();
++        }
++        (p, graph)
++    }
++    #[test]
++    fn portable_directed_cross_partition_and_reverse() {
++        let (_, graph) = directed_fixture();
++        let head = graph.head_sha256().unwrap();
++        let a = format!("{:032x}", 1);
++        let b = format!("{:032x}", 2);
++        let forward = graph.portable_at_head(&head, &[a.clone()], 1).unwrap();
++        println!(
++            "Q25_NATIVE_RESULT={}",
++            serde_json::to_string(&forward).unwrap()
++        );
++        assert_eq!(
++            forward.reachable,
++            vec![
++                PortableDistance {
++                    node_id: a.clone(),
++                    hops: 0
++                },
++                PortableDistance {
++                    node_id: b.clone(),
++                    hops: 1
++                },
++            ]
++        );
++        let reverse = graph.portable_at_head(&head, &[b.clone()], 1).unwrap();
++        assert_eq!(
++            reverse.reachable,
++            vec![PortableDistance {
++                node_id: b.clone(),
++                hops: 0
++            }]
++        );
++        assert_eq!(
++            graph
++                .portable_at_head(&head, &[a.clone()], 0)
++                .unwrap()
++                .reachable
++                .len(),
++            1
++        );
++        let both = graph
++            .portable_at_head(&head, &[b.clone(), a.clone()], 1)
++            .unwrap();
++        assert_eq!(
++            both,
++            graph
++                .portable_at_head(&head, &[a.clone(), b.clone()], 1)
++                .unwrap()
++        );
++        assert_ne!(forward.frame_sha256, reverse.frame_sha256);
++        let budgets = GraphQueryBudgetsV1 {
++            max_hops: 1,
++            max_nodes: 100,
++            max_edges: 100,
++            max_response_bytes: 65536,
++            deadline_ms: 1000,
++        };
++        assert_eq!(
++            graph
++                .query_at_head(&head, &[b], &budgets, 0)
++                .unwrap()
++                .result
++                .nodes
++                .len(),
++            2
++        );
++    }
++    #[test]
++    fn portable_head_and_bounds_refusal() {
++        let (p, graph) = directed_fixture();
++        let head = graph.head_sha256().unwrap();
++        let a = format!("{:032x}", 1);
++        let empty = SignedGraph::new(p.clone()).unwrap();
++        assert!(empty.portable_at_head(&head, &[a.clone()], 1).is_err());
++        assert!(graph
++            .portable_at_head(&"0".repeat(64), &[a.clone()], 1)
++            .is_err());
++        assert!(graph
++            .portable_at_head(&head, &[a.clone(), a.clone()], 1)
++            .is_err());
++        assert!(graph.portable_at_head(&head, &[a.clone()], 9).is_err());
++        assert!(graph.portable_at_head(&head, &[], 1).is_err());
++        assert!(graph
++            .portable_at_head(&head, &[format!("{:032x}", 9)], 1)
++            .is_err());
++        let restored = SignedGraph::recover(p, &graph.journal().unwrap()).unwrap();
++        assert_eq!(
++            restored.portable_at_head(&head, &[a.clone()], 1).unwrap(),
++            graph.portable_at_head(&head, &[a], 1).unwrap()
++        );
++    }
++    #[test]
++    fn portable_authority_receipt_floor_and_revocation() {
++        use crate::authority::{self, AuthorityReceipt, AuthorityRoot};
++        let (p, graph) = directed_fixture();
++        let key = SigningKey::from_bytes(&[9; 32]);
++        let root = AuthorityRoot {
++            authority_id: "test-authority".into(),
++            public_key_base64url: URL_SAFE_NO_PAD.encode(key.verifying_key().as_bytes()),
++            network_id: p.network_id.clone(),
++            tenant_id: p.tenant_id.clone(),
++            namespace_id: p.namespace_id.clone(),
++            registry_id: p.contract_ref.registry_id.clone(),
++            contract_id: p.contract_ref.contract_id.clone(),
++        };
++        let mut receipt = AuthorityReceipt {
++            schema: "turing.graph-authority-receipt.v1".into(),
++            authority_id: root.authority_id.clone(),
++            generation: 1,
++            previous_sha256: "0".repeat(64),
++            issued_at_ms: 10,
++            expires_at_ms: 100,
++            status: "active".into(),
++            policy: p,
++            head_sha256: graph.head_sha256().unwrap(),
++            signature_base64url: String::new(),
++        };
++        let seal = |r: &mut AuthorityReceipt| {
++            r.signature_base64url =
++                URL_SAFE_NO_PAD.encode(key.sign(&authority::signing_bytes(r).unwrap()).to_bytes());
++        };
++        seal(&mut receipt);
++        let floor = authority::verify(&root, &receipt, 20).unwrap();
++        let journal = graph.journal().unwrap();
++        let roots = vec![format!("{:032x}", 1)];
++        assert_eq!(
++            authority::portable_query(&root, &floor, &receipt, &journal, &roots, 1, 20)
++                .unwrap()
++                .reachable
++                .len(),
++            2
++        );
++        assert!(
++            authority::portable_query(&root, &floor, &receipt, &journal, &roots, 1, 100).is_err()
++        );
++        let mut wrong = floor.clone();
++        wrong.generation += 1;
++        assert!(
++            authority::portable_query(&root, &wrong, &receipt, &journal, &roots, 1, 20).is_err()
++        );
++        receipt.status = "revoked".into();
++        seal(&mut receipt);
++        let revoked = authority::verify(&root, &receipt, 20).unwrap();
++        assert!(
++            authority::portable_query(&root, &revoked, &receipt, &journal, &roots, 1, 20).is_err()
++        );
++    }
+     #[test]
+     fn wrong_key_and_scope_refused() {
+         let (mut p, e, _) = fixture();
+diff --git a/crates/turing-core/src/authority.rs b/crates/turing-core/src/authority.rs
+index 1bd0ddd..15b328c 100644
+--- a/crates/turing-core/src/authority.rs
++++ b/crates/turing-core/src/authority.rs
+@@ -169,6 +169,29 @@ pub fn query(
+     )
+ }
+ 
++/// Directed computation under the existing independently supplied authority floor.
++pub fn portable_query(
++    root: &AuthorityRoot,
++    floor: &AuthorityFloor,
++    receipt: &AuthorityReceipt,
++    journal: &str,
++    roots: &[String],
++    hops: u8,
++    now: u64,
++) -> Result<crate::authenticated_graph::PortableHeadResult, String> {
++    if verify(root, receipt, now)? != *floor {
++        return Err("authority floor mismatch".into());
++    }
++    if receipt.status != "active" {
++        return Err("authority revoked".into());
++    }
++    SignedGraph::recover(receipt.policy.clone(), journal)?.portable_at_head(
++        &receipt.head_sha256,
++        roots,
++        hops,
++    )
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/crates/turing-core/src/graph_sim.rs b/crates/turing-core/src/graph_sim.rs
+index 1ca868c..8346c3c 100644
+--- a/crates/turing-core/src/graph_sim.rs
++++ b/crates/turing-core/src/graph_sim.rs
+@@ -619,6 +619,57 @@ impl GraphSimulator {
+     /// Missing partitions, unknown nodes, truncation and stale/divergent
+     /// snapshot metadata are always explicit; partial results never masquerade
+     /// as complete.
++    /// Directed simple-graph projection of the complete current simulator state.
++    /// Caller must independently authenticate the exact graph head.
++    pub(crate) fn portable_projection(
++        &self,
++        roots: &[String],
++        hops: u8,
++    ) -> Result<(Vec<String>, Vec<u8>), String> {
++        use crate::portable::{INPUT_CAP, NODE_CAP};
++        let mut nodes = BTreeSet::new();
++        let mut edges = BTreeSet::new();
++        for store in self.stores.values() {
++            for node in store.nodes.keys() {
++                if !nodes.insert(node.clone()) || nodes.len() > NODE_CAP {
++                    return Err("portable node capacity or duplicate identity".into());
++                }
++            }
++            for edge in store.edges.values() {
++                // Parallel edge identities collapse only for directed reachability.
++                edges.insert((edge.from_node.clone(), edge.to_node.clone()));
++                if edges.len() > 256 {
++                    return Err("portable edge capacity exceeded".into());
++                }
++            }
++        }
++        if nodes.is_empty() || roots.is_empty() || roots.len() > 16 || hops > 8 {
++            return Err("portable graph or query bounds".into());
++        }
++        let nodes: Vec<String> = nodes.into_iter().collect();
++        let index = |id: &str| {
++            nodes
++                .binary_search_by(|n| n.as_str().cmp(id))
++                .map(|i| i as u8)
++                .map_err(|_| "unknown portable node".to_string())
++        };
++        let mut root_ids = BTreeSet::new();
++        for root in roots {
++            if !root_ids.insert(index(root)?) {
++                return Err("duplicate portable root".into());
++            }
++        }
++        let mut frame = Vec::with_capacity(INPUT_CAP);
++        frame.extend_from_slice(b"TQP1");
++        frame.extend_from_slice(&[nodes.len() as u8, root_ids.len() as u8, hops, 0]);
++        frame.extend_from_slice(&(edges.len() as u16).to_le_bytes());
++        for (a, b) in edges {
++            frame.extend_from_slice(&[index(&a)?, index(&b)?]);
++        }
++        frame.extend(root_ids);
++        Ok((nodes, frame))
++    }
++
+     pub fn read_snapshot(
+         &self,
+         snapshot: &GraphSnapshotVectorV1,
+diff --git a/crates/turing-core/src/lib.rs b/crates/turing-core/src/lib.rs
+index 2bd3e54..51f80cb 100644
+--- a/crates/turing-core/src/lib.rs
++++ b/crates/turing-core/src/lib.rs
+@@ -9,6 +9,7 @@ pub mod bias_overlay;
+ pub mod contract_registry;
+ pub mod graph;
+ pub mod graph_sim;
++pub mod portable;
+ #[cfg(target_arch = "wasm32")]
+ pub mod wasm;
+ pub mod witness;
+diff --git a/crates/turing-core/src/portable.rs b/crates/turing-core/src/portable.rs
+new file mode 100644
+index 0000000..27ddf38
+--- /dev/null
++++ b/crates/turing-core/src/portable.rs
+@@ -0,0 +1,68 @@
++//! Q25 safe TQP1 core extracted from the qualified Q24 Rust kernel.
++pub const INPUT_CAP: usize = 538;
++pub const NODE_CAP: usize = 128;
++
++pub fn compute(frame: &[u8], out: &mut [u8; NODE_CAP]) -> Result<usize, i32> {
++    out.fill(255);
++    if frame.len() < 10 || frame.len() > INPUT_CAP || &frame[..4] != b"TQP1" || frame[7] != 0 {
++        return Err(-1);
++    }
++    let (n, roots, hops) = (frame[4] as usize, frame[5] as usize, frame[6]);
++    let edges = u16::from_le_bytes([frame[8], frame[9]]) as usize;
++    if n == 0
++        || n > NODE_CAP
++        || roots == 0
++        || roots > 16
++        || roots > n
++        || hops > 8
++        || edges > 256
++        || frame.len() != 10 + 2 * edges + roots
++    {
++        return Err(-2);
++    }
++    let mut prev = None;
++    for e in frame[10..10 + 2 * edges].chunks_exact(2) {
++        let (a, b) = (e[0] as usize, e[1] as usize);
++        let key = a * NODE_CAP + b;
++        if a >= n || b >= n || prev.is_some_and(|p| key <= p) {
++            return Err(-3);
++        }
++        prev = Some(key);
++    }
++    let mut queue = [0usize; NODE_CAP];
++    let mut tail = 0;
++    let mut last = None;
++    for &r in &frame[10 + 2 * edges..] {
++        let r = r as usize;
++        if r >= n || last.is_some_and(|p| r <= p) {
++            return Err(-4);
++        }
++        queue[tail] = r;
++        tail += 1;
++        last = Some(r);
++    }
++    for &r in &queue[..tail] {
++        out[r] = 0;
++    }
++    let mut head = 0;
++    while head < tail {
++        let a = queue[head];
++        head += 1;
++        let d = out[a];
++        if d == hops {
++            continue;
++        }
++        for e in frame[10..10 + 2 * edges].chunks_exact(2) {
++            if e[0] as usize != a {
++                continue;
++            }
++            let b = e[1] as usize;
++            if out[b] == 255 {
++                out[b] = d + 1;
++                queue[tail] = b;
++                tail += 1;
++            }
++        }
++    }
++    Ok(n)
++}
+diff --git a/crates/turing-core/src/wasm.rs b/crates/turing-core/src/wasm.rs
+index 2083a7d..cab3b05 100644
+--- a/crates/turing-core/src/wasm.rs
++++ b/crates/turing-core/src/wasm.rs
+@@ -218,3 +218,31 @@ pub fn witnessed_authority_query(request: &str, journal: &str) -> Result<String,
+     .map_err(|e| JsValue::from_str(&e))?;
+     serde_json::to_string(&result).map_err(|e| JsValue::from_str(&e.to_string()))
+ }
++
++/// Separate directed operation, authenticated by the existing authority receipt.
++#[wasm_bindgen]
++pub fn authority_portable_query(request: &str, journal: &str) -> Result<String, JsValue> {
++    use crate::authority::{AuthorityFloor, AuthorityReceipt, AuthorityRoot};
++    #[derive(serde::Deserialize)]
++    #[serde(deny_unknown_fields)]
++    struct Request {
++        root: AuthorityRoot,
++        floor: AuthorityFloor,
++        receipt: AuthorityReceipt,
++        now_ms: u64,
++        roots: Vec<String>,
++        max_hops: u8,
++    }
++    if request.len() > 32768 {
++        return Err(JsValue::from_str("portable query exceeds input limit"));
++    }
++    let r: Request = serde_json::from_value(
++        crate::parse_strict_json(request).map_err(|e| JsValue::from_str(&e))?,
++    )
++    .map_err(|e| JsValue::from_str(&e.to_string()))?;
++    let result = crate::authority::portable_query(
++        &r.root, &r.floor, &r.receipt, journal, &r.roots, r.max_hops, r.now_ms,
++    )
++    .map_err(|e| JsValue::from_str(&e))?;
++    serde_json::to_string(&result).map_err(|e| JsValue::from_str(&e.to_string()))
++}
+diff --git a/docs/PORTABLE-DIRECTED-Q25.md b/docs/PORTABLE-DIRECTED-Q25.md
+new file mode 100644
+index 0000000..43901e9
+--- /dev/null
++++ b/docs/PORTABLE-DIRECTED-Q25.md
+@@ -0,0 +1,11 @@
++# Q25 — Native directed portable computation bridge
++
++Base fleet commit 415af33305225a1302e6276482d2e5dc6ab19cef. Q24 reference 823369538203fb9b0eb853496955b7731f7cde36. Isolated x1-370 checkout; original fleet branch unchanged.
++
++The fleet's existing snapshot query follows incident edges, whereas TQP1 follows directed edges. The new authority_portable_query operation is separate and does not alter existing snapshot or witness APIs. The safe TQP1 computation body is extracted from Q24 into the existing forbid(unsafe_code) crate. The complete current simulator graph is projected into canonical sorted node and directed endpoint indices; parallel edge identities collapse for reachability, not for provenance. Bounds: 128 nodes, 256 unique directed endpoint pairs, 16 distinct known roots, eight hops. Reject overflow rather than truncate. Signed journal recovery verifies all events and exact host-pinned head before projection. Authority receipt verification requires the existing independently supplied root, current floor and clock, and active status. The result includes canonical roots, hop budget, signed head, frame digest and reachable labels. A frame alone is not a source identity. The graph head retains the full native journal commitment.
++
++No equivalence is asserted between Q14's reference journal wire format and the native signed event journal, or between incident-edge and directed queries. This is a read-only operation, not a durable execution receipt, a witness/quorum authorization route, an independent freshness proof, a SensorGraph write or an automatically reusable result. Trusted host provisioning, native authority-store routing and multi-host witness independence are separate gates.
++
++Qualification: native cargo test --offline --workspace -j2: 37/37 PASS (34 prior +3 new). wasm32 release build and wasm-bindgen Node runtime PASS. Independently signed two-partition fixture: exact native/WASM result equality, independently calculated TQP1 frame digest 4021303630035c94d586952ea0f233fe84cabb3ae598879eccd1a2101c2e08d5, four positive runtime checks and eight refusal checks. Native tests also cover preserved incident-edge behavior, stale signed head, duplicate/unknown roots, restored journal and revoked/expired authority. No actual distributed execution, production activation, package installation, service changes or hosted CI.
++
++Reproduce from repo root with the installed Rust toolchain: cargo test --offline --workspace -j2; cargo test --offline portable_directed_cross_partition_and_reverse -- --nocapture; cargo build --offline --target wasm32-unknown-unknown --release -j2; wasm-bindgen --target nodejs --out-dir <output> <compiled turing_core.wasm>; extract the Q25_NATIVE_RESULT JSON line into a file, then node qualification/portable-directed-e2e.mjs <absolute path to generated turing_core.js> <native result JSON file>. Production HOLD.
+diff --git a/qualification/portable-directed-e2e.mjs b/qualification/portable-directed-e2e.mjs
+new file mode 100644
+index 0000000..a20ee0a
+--- /dev/null
++++ b/qualification/portable-directed-e2e.mjs
+@@ -0,0 +1,14 @@
++import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {createPrivateKey,createPublicKey,sign,createHash} from 'node:crypto';import {canonicalEventJson} from '../web/graph-sim-hash.js';
++const wasm=createRequire(import.meta.url)(process.argv[2]);const {journal:j}=JSON.parse(fs.readFileSync('fixtures/graph-sim-golden-v1.json'));const h=j[0];const key=n=>createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,n)]),format:'der',type:'pkcs8'});const pub=k=>createPublicKey(k).export({format:'jwk'}).x;const eventKey=key(7),authorityKey=key(9);const policy={network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,contract_ref:structuredClone(h.contract_ref),key_id:j[1].event.envelope.signer.key_id,public_key_base64url:pub(eventKey)};const root={authority_id:'authority-test',public_key_base64url:pub(authorityKey),network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,registry_id:h.contract_ref.registry_id,contract_id:h.contract_ref.contract_id};for(const r of j.slice(1)){const e=r.event;e.envelope.signer.key_id=policy.key_id;e.envelope.signer.suite_id='ed25519-event-v1';e.envelope.signer.signature_base64url='';e.envelope.signer.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-signed-event.v1\0'),Buffer.from(canonicalEventJson(e))]),eventKey).toString('base64url');}const wire=a=>a.map(x=>JSON.stringify(x)).join('\n')+'\n';const head=createHash('sha256').update('turing.signed-graph-head.v1\0').update(wire(j)).digest('hex');const seal=(r,k=authorityKey)=>{r.signature_base64url='';r.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-authority-receipt.v1\0'),Buffer.from(JSON.stringify(r))]),k).toString('base64url');return r;};const hash=r=>createHash('sha256').update('turing.graph-authority-commitment.v1\0').update(JSON.stringify(r)).digest('hex');const receipt=seal({schema:'turing.graph-authority-receipt.v1',authority_id:root.authority_id,generation:1,previous_sha256:'0'.repeat(64),issued_at_ms:10,expires_at_ms:100,status:'active',policy,head_sha256:head,signature_base64url:''});const transition=(r,anchor,now_ms=20,rt=root)=>JSON.parse(wasm.authority_transition(JSON.stringify({root:rt,receipt:r,now_ms,...anchor})));const pin=hash(receipt);const floor=transition(receipt,{genesis_sha256:pin});assert.equal(floor.receipt_sha256,pin);console.log('independent authority signature and genesis commitment PASS');const roots=['00000000000000000000000000000001'],b='00000000000000000000000000000002';
++const run=(changes={},records=j)=>JSON.parse(wasm.authority_portable_query(JSON.stringify({root,floor,receipt,now_ms:20,roots,max_hops:1,...changes}),wire(records)));
++const result=run();
++assert.deepEqual(result,JSON.parse(fs.readFileSync(process.argv[3],'utf8')));
++assert.equal(result.frame_sha256,createHash('sha256').update(Buffer.from('54515031020101000100000100','hex')).digest('hex'));
++assert.deepEqual(result.reachable,[{node_id:roots[0],hops:0},{node_id:b,hops:1}]);
++assert.deepEqual(run({roots:[b]}).reachable,[{node_id:b,hops:0}]);
++assert.equal(run({max_hops:0}).reachable.length,1);
++assert.deepEqual(run({roots:[b,roots[0]]}),run({roots:[roots[0],b]}));
++for(const changes of [{now_ms:100},{floor:{...floor,generation:2}},{roots:[]},{roots:[b,b]},{max_hops:9},{roots:['9'.repeat(32)]}])assert.throws(()=>run(changes));
++assert.throws(()=>run({},j.slice(0,2)));
++const bad=structuredClone(j);bad[1].event.envelope.signer.signature_base64url='A'.repeat(86);assert.throws(()=>run({},bad));
++console.log(JSON.stringify({native_wasm_exact_match:true,frame_sha256:result.frame_sha256,positive_cases:4,rejections:8,result}));
+-- 
+2.53.0
+
