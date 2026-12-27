@@ -1,0 +1,266 @@
+From 3633f4324a730277995733a5db2e006054e2f7e2 Mon Sep 17 00:00:00 2001
+From: Turing Qualification <qualification@localhost>
+Date: Sat, 26 Dec 2026 20:13:28 -0500
+Subject: [PATCH] Bind witnessed native directed computation to exact query and
+ floor [skip ci]
+
+---
+ crates/turing-core/src/authority_store.rs | 30 ++++++++++
+ crates/turing-core/src/wasm.rs            | 30 ++++++++++
+ crates/turing-core/src/witness.rs         | 71 +++++++++++++++++++++++
+ docs/WITNESSED-DIRECTED-Q27.md            |  9 +++
+ qualification/witnessed-portable-e2e.mjs  | 54 +++++++++++++++++
+ 5 files changed, 194 insertions(+)
+ create mode 100644 docs/WITNESSED-DIRECTED-Q27.md
+ create mode 100644 qualification/witnessed-portable-e2e.mjs
+
+diff --git a/crates/turing-core/src/authority_store.rs b/crates/turing-core/src/authority_store.rs
+index bac4675..e10bbe4 100644
+--- a/crates/turing-core/src/authority_store.rs
++++ b/crates/turing-core/src/authority_store.rs
+@@ -145,6 +145,20 @@ impl AuthorityStore {
+             &self.root, &s.floor, &s.receipt, journal, roots, budgets, now,
+         )
+     }
++    pub fn witnessed_portable_query(
++        &self,
++        w: &crate::witness::PortableWitnessRequest,
++        journal: &str,
++        roots: &[String],
++        hops: u8,
++        now: u64,
++    ) -> Result<crate::witness::WitnessedPortableQuery, String> {
++        let _lock = self.lock()?;
++        let s = self.read()?;
++        crate::witness::portable_query(
++            &self.root, &s.floor, &s.receipt, w, journal, roots, hops, now,
++        )
++    }
+     pub fn witnessed_query(
+         &self,
+         w: &crate::witness::WitnessRequest,
+@@ -186,6 +200,13 @@ pub fn execute(dir: &Path, request: &str) -> Result<serde_json::Value, String> {
+             now_ms: u64,
+         },
+         Current,
++        WitnessedPortableQuery {
++            witness: crate::witness::PortableWitnessRequest,
++            journal: String,
++            roots: Vec<String>,
++            max_hops: u8,
++            now_ms: u64,
++        },
+         WitnessedQuery {
+             witness: crate::witness::WitnessRequest,
+             journal: String,
+@@ -217,6 +238,15 @@ pub fn execute(dir: &Path, request: &str) -> Result<serde_json::Value, String> {
+             now_ms,
+         } => serde_json::to_value(store.advance(&expected, receipt, now_ms)?),
+         Operation::Current => serde_json::to_value(store.current()?),
++        Operation::WitnessedPortableQuery {
++            witness,
++            journal,
++            roots,
++            max_hops,
++            now_ms,
++        } => serde_json::to_value(
++            store.witnessed_portable_query(&witness, &journal, &roots, max_hops, now_ms)?,
++        ),
+         Operation::WitnessedQuery {
+             witness,
+             journal,
+diff --git a/crates/turing-core/src/wasm.rs b/crates/turing-core/src/wasm.rs
+index cab3b05..1a5062c 100644
+--- a/crates/turing-core/src/wasm.rs
++++ b/crates/turing-core/src/wasm.rs
+@@ -246,3 +246,33 @@ pub fn authority_portable_query(request: &str, journal: &str) -> Result<String,
+     .map_err(|e| JsValue::from_str(&e))?;
+     serde_json::to_string(&result).map_err(|e| JsValue::from_str(&e.to_string()))
+ }
++
++/// Host supplies independent root, floor, witness pin, nonce and clock.
++#[wasm_bindgen]
++pub fn witnessed_authority_portable_query(request: &str, journal: &str) -> Result<String, JsValue> {
++    use crate::authority::{AuthorityFloor, AuthorityReceipt, AuthorityRoot};
++    use crate::witness::PortableWitnessRequest;
++    #[derive(serde::Deserialize)]
++    #[serde(deny_unknown_fields)]
++    struct Request {
++        root: AuthorityRoot,
++        floor: AuthorityFloor,
++        receipt: AuthorityReceipt,
++        witness: PortableWitnessRequest,
++        now_ms: u64,
++        roots: Vec<String>,
++        max_hops: u8,
++    }
++    if request.len() > 49152 {
++        return Err(JsValue::from_str("witnessed portable query exceeds limit"));
++    }
++    let r: Request = serde_json::from_value(
++        crate::parse_strict_json(request).map_err(|e| JsValue::from_str(&e))?,
++    )
++    .map_err(|e| JsValue::from_str(&e.to_string()))?;
++    let result = crate::witness::portable_query(
++        &r.root, &r.floor, &r.receipt, &r.witness, journal, &r.roots, r.max_hops, r.now_ms,
++    )
++    .map_err(|e| JsValue::from_str(&e))?;
++    serde_json::to_string(&result).map_err(|e| JsValue::from_str(&e.to_string()))
++}
+diff --git a/crates/turing-core/src/witness.rs b/crates/turing-core/src/witness.rs
+index a2158c0..396ce05 100644
+--- a/crates/turing-core/src/witness.rs
++++ b/crates/turing-core/src/witness.rs
+@@ -114,3 +114,74 @@ pub fn query(
+         query,
+     })
+ }
++
++/// Host-provisioned pin and nonce. This read-only route has no nonce store.
++#[derive(Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct PortableWitnessRequest {
++    pub pin: WitnessPin,
++    pub anchor: WitnessAnchor,
++    pub nonce: String,
++}
++#[derive(Serialize)]
++pub struct WitnessedPortableQuery {
++    pub witness_id: String,
++    pub floor: AuthorityFloor,
++    pub challenge: String,
++    pub query: crate::authenticated_graph::PortableHeadResult,
++}
++/// Domain-separated binding to canonical directed query and exact authority state.
++pub fn portable_challenge(
++    root: &AuthorityRoot,
++    floor: &AuthorityFloor,
++    head: &str,
++    roots: &[String],
++    hops: u8,
++    nonce: &str,
++) -> Result<String, String> {
++    if !crate::valid_sha256(head)
++        || !crate::valid_sha256(nonce)
++        || roots.is_empty()
++        || roots.len() > 16
++        || hops > 8
++        || roots.iter().any(|r| !crate::graph::valid_hex_128(r))
++    {
++        return Err("invalid portable witness query binding".into());
++    }
++    let mut canonical = roots.to_vec();
++    canonical.sort();
++    if canonical.windows(2).any(|r| r[0] == r[1]) {
++        return Err("duplicate portable witness root".into());
++    }
++    let mut h = Sha256::new();
++    h.update(b"turing.portable-witness-challenge.v1\0");
++    h.update(
++        serde_json::to_vec(&(root_sha256(root)?, floor, head, canonical, hops, nonce))
++            .map_err(|e| e.to_string())?,
++    );
++    Ok(format!("{:x}", h.finalize()))
++}
++#[allow(clippy::too_many_arguments)]
++pub fn portable_query(
++    root: &AuthorityRoot,
++    floor: &AuthorityFloor,
++    receipt: &AuthorityReceipt,
++    w: &PortableWitnessRequest,
++    journal: &str,
++    roots: &[String],
++    hops: u8,
++    now: u64,
++) -> Result<WitnessedPortableQuery, String> {
++    if w.pin.public_key_base64url == receipt.policy.public_key_base64url {
++        return Err("witness key must differ from graph signer".into());
++    }
++    let challenge = portable_challenge(root, floor, &receipt.head_sha256, roots, hops, &w.nonce)?;
++    verify(root, floor, &w.pin, &w.anchor, &challenge, now)?;
++    let query = authority::portable_query(root, floor, receipt, journal, roots, hops, now)?;
++    Ok(WitnessedPortableQuery {
++        witness_id: w.pin.witness_id.clone(),
++        floor: floor.clone(),
++        challenge,
++        query,
++    })
++}
+diff --git a/docs/WITNESSED-DIRECTED-Q27.md b/docs/WITNESSED-DIRECTED-Q27.md
+new file mode 100644
+index 0000000..7c2cc2b
+--- /dev/null
++++ b/docs/WITNESSED-DIRECTED-Q27.md
+@@ -0,0 +1,9 @@
++# Q27 — Request-bound witnessed directed computation
++
++The native authority store now supports witnessed_portable_query under its existing local floor lock. The matching WASM export witnessed_authority_portable_query uses the same Rust implementation with a host-pinned authority floor. Both validate the witness anchor against the exact authority root and floor, active signed authority receipt, signed graph journal head and directed TQP1 query. Existing incident-edge, unwitnessed and reference operations remain unchanged.
++
++Challenge binding is SHA-256 over UTF-8 domain turing.portable-witness-challenge.v1 followed by a NUL byte and typed canonical JSON tuple [root_sha256, floor, head_sha256, sorted_roots, max_hops, nonce]. Nonce and head are canonical 64-hex values, roots are distinct canonical 32-hex identifiers, at most 16, hop limit at most 8. The witness key must differ from both the authority root and graph signer. A valid anchor for one query cannot be substituted for a changed root set, hop bound, nonce or floor. Root order is normalized. The native store reads its existing verified floor and receipt under the same lock as computation; the WASM route requires independently provisioned current state. No automatic floor advancement occurs on a query.
++
++The host must independently provision witness identity/key, current floor, nonce and trusted time; this is not an untrusted network interface. A repeated identical query with the same nonce and unexpired anchor succeeds, as explicitly tested. No durable nonce consumption, quorum, distributed agreement, physical witness independence, backend attestation, external rollback protection or live SensorGraph integration is established. The result is read-only, not a durable execution receipt. Production HOLD.
++
++Reproduction: cargo test --offline --locked --workspace -j2; cargo build --offline --locked --release --bin authority-host; cargo build --offline --locked --release --target wasm32-unknown-unknown; generate Node bindings with compatible wasm-bindgen; node qualification/witnessed-portable-e2e.mjs <absolute generated JS path> <absolute authority-host binary path>. The independent JavaScript fixture uses public synthetic test seeds; it initializes a disposable store, compares native/WASM results, checks query substitution and key separation, advances the floor and tests revocation. Four positive query cases and twelve refusals per runtime; the positive replay control documents the limitation. No hosted CI or production service changes.
+diff --git a/qualification/witnessed-portable-e2e.mjs b/qualification/witnessed-portable-e2e.mjs
+new file mode 100644
+index 0000000..cde6cc5
+--- /dev/null
++++ b/qualification/witnessed-portable-e2e.mjs
+@@ -0,0 +1,54 @@
++import {spawnSync} from 'node:child_process';
++import {mkdtempSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {createPrivateKey,createPublicKey,sign,createHash} from 'node:crypto';import {canonicalEventJson} from '../web/graph-sim-hash.js';
++const wasm=createRequire(import.meta.url)(process.argv[2]);const {journal:j}=JSON.parse(fs.readFileSync('fixtures/graph-sim-golden-v1.json'));const h=j[0];const key=n=>createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,n)]),format:'der',type:'pkcs8'});const pub=k=>createPublicKey(k).export({format:'jwk'}).x;const eventKey=key(7),authorityKey=key(9);const policy={network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,contract_ref:structuredClone(h.contract_ref),key_id:j[1].event.envelope.signer.key_id,public_key_base64url:pub(eventKey)};const root={authority_id:'authority-test',public_key_base64url:pub(authorityKey),network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,registry_id:h.contract_ref.registry_id,contract_id:h.contract_ref.contract_id};for(const r of j.slice(1)){const e=r.event;e.envelope.signer.key_id=policy.key_id;e.envelope.signer.suite_id='ed25519-event-v1';e.envelope.signer.signature_base64url='';e.envelope.signer.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-signed-event.v1\0'),Buffer.from(canonicalEventJson(e))]),eventKey).toString('base64url');}const wire=a=>a.map(x=>JSON.stringify(x)).join('\n')+'\n';const head=createHash('sha256').update('turing.signed-graph-head.v1\0').update(wire(j)).digest('hex');const seal=(r,k=authorityKey)=>{r.signature_base64url='';r.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-authority-receipt.v1\0'),Buffer.from(JSON.stringify(r))]),k).toString('base64url');return r;};const hash=r=>createHash('sha256').update('turing.graph-authority-commitment.v1\0').update(JSON.stringify(r)).digest('hex');const receipt=seal({schema:'turing.graph-authority-receipt.v1',authority_id:root.authority_id,generation:1,previous_sha256:'0'.repeat(64),issued_at_ms:10,expires_at_ms:100,status:'active',policy,head_sha256:head,signature_base64url:''});const transition=(r,anchor,now_ms=20,rt=root)=>JSON.parse(wasm.authority_transition(JSON.stringify({root:rt,receipt:r,now_ms,...anchor})));const pin=hash(receipt);const floor=transition(receipt,{genesis_sha256:pin});assert.equal(floor.receipt_sha256,pin);console.log('independent authority signature and genesis commitment PASS');const roots=['00000000000000000000000000000001'],b='00000000000000000000000000000002';
++
++const witnessKey=key(8),witnessPin={witness_id:'witness-test',public_key_base64url:pub(witnessKey)};
++const digest=(domain,data)=>createHash('sha256').update(domain+'\0').update(JSON.stringify(data)).digest('hex');
++const nonce='b'.repeat(64);
++const challenge=(f,rt,rs,h,n)=>digest('turing.portable-witness-challenge.v1',[digest('turing.authority-root.v1',root),f,rt.head_sha256,[...rs].sort(),h,n]);
++function proof(f=floor,rt=receipt,rs=roots,h=1,n=nonce,k=witnessKey,p=witnessPin){
++  const anchor={schema:'turing.authority-witness.v1',witness_id:p.witness_id,root_sha256:digest('turing.authority-root.v1',root),floor:f,challenge:challenge(f,rt,rs,h,n),issued_at_ms:10,expires_at_ms:80,signature_base64url:''};
++  anchor.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.authority-witness.v1\0'),Buffer.from(JSON.stringify(anchor))]),k).toString('base64url');
++  return {pin:p,anchor,nonce:n};
++}
++const w=proof(),dir=mkdtempSync(join(tmpdir(),'turing-q27-'));
++const native=(op,expect=true)=>{
++  const r=spawnSync(process.argv[3],[dir],{input:JSON.stringify({root,op}),encoding:'utf8',timeout:10000});
++  if(!expect){assert.equal(r.status,1,r.stderr);return;}
++  assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout);
++};
++const query=(changes={},records=j)=>({op:'witnessed_portable_query',witness:w,journal:wire(records),roots,max_hops:1,now_ms:20,...changes});
++const wasmQuery=(changes={},records=j,f=floor,r=receipt)=>JSON.parse(wasm.witnessed_authority_portable_query(JSON.stringify({root,floor:f,receipt:r,witness:w,roots,max_hops:1,now_ms:20,...changes}),wire(records)));
++try{
++  assert.deepEqual(native({op:'initialize',receipt,genesis_sha256:pin,now_ms:20}),floor);
++  const result=native(query());
++  assert.deepEqual(result,wasmQuery());
++  assert.equal(result.challenge,w.anchor.challenge);
++  assert.deepEqual(result.query.reachable,[{node_id:roots[0],hops:0},{node_id:b,hops:1}]);
++  assert.deepEqual(native(query()),result); // explicit replay limitation: read-only, same nonce and lease
++  assert.deepEqual(native(query({roots:[b,roots[0]],witness:proof(floor,receipt,[roots[0],b])})),wasmQuery({roots:[roots[0],b],witness:proof(floor,receipt,[b,roots[0]])}));
++  const badSig=structuredClone(w);badSig.anchor.signature_base64url='A'.repeat(86);
++  const invalid=[
++    {roots:[b]},{max_hops:0},{witness:{...w,nonce:'c'.repeat(64)}},
++    {now_ms:80},{witness:badSig},{roots:[roots[0],roots[0]]},
++    {witness:proof(floor,receipt,roots,1,nonce,eventKey,{witness_id:'event-key',public_key_base64url:pub(eventKey)})},
++    {witness:proof(floor,receipt,roots,1,nonce,authorityKey,{witness_id:'authority-key',public_key_base64url:pub(authorityKey)})},
++    {witness:{...w,pin:{...w.pin,witness_id:'other'}}}
++  ];
++  for(const changes of invalid){native(query(changes),false);assert.throws(()=>wasmQuery(changes));}
++  native(query({},j.slice(0,2)),false);assert.throws(()=>wasmQuery({},j.slice(0,2)));
++  const next=seal({...structuredClone(receipt),generation:2,previous_sha256:pin,expires_at_ms:200});
++  const f2=transition(next,{prior:floor});
++  assert.deepEqual(native({op:'advance',expected:floor,receipt:next,now_ms:20}),f2);
++  native(query(),false);assert.throws(()=>wasmQuery({},j,f2,next));
++  const w2=proof(f2,next);
++  const newer=native(query({witness:w2}));assert.deepEqual(newer,wasmQuery({witness:w2},j,f2,next));
++  assert.deepEqual(native({op:'current'}),f2);
++  const revoked=seal({...structuredClone(next),generation:3,previous_sha256:hash(next),status:'revoked'});
++  const f3=transition(revoked,{prior:f2});assert.deepEqual(native({op:'advance',expected:f2,receipt:revoked,now_ms:20}),f3);
++  const w3=proof(f3,revoked);native(query({witness:w3}),false);assert.throws(()=>wasmQuery({witness:w3},j,f3,revoked));
++  console.log(JSON.stringify({native_wasm_exact_match:true,positive_query_cases:4,rejections_per_runtime:12,read_only_replay_limitation_confirmed:true,result}));
++}finally{fs.rmSync(dir,{recursive:true,force:true});}
+-- 
+2.53.0
+
