@@ -6,6 +6,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {genesis,seal,verifyChain} from '../poc009/chain.mjs';
 import {createJournal} from '../depth-large-resume/journal.mjs';
 import {createStore} from '../depth-large-store/store.mjs';
+import {openHybrid} from '../depth-large-hybrid/hybrid.mjs';
 const LIMIT=32, SHA=/^[0-9a-f]{64}$/, ID=/^[A-Za-z0-9_-]{1,64}$/;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -19,7 +20,7 @@ async function sync(dir){const f=await open(dir,C.O_RDONLY|C.O_DIRECTORY|C.O_NOF
 async function read(path,max){const f=await open(path,C.O_RDONLY|C.O_NOFOLLOW|C.O_NONBLOCK);try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>max)throw Error('record budget');const b=Buffer.alloc(max+1);let n=0;while(n<b.length){const r=await f.read(b,n,b.length-n,null);if(!r.bytesRead)break;n+=r.bytesRead;}if(n!==s.size||n>max)throw Error('record budget');return b.subarray(0,n).toString('utf8');}finally{await f.close();}}
 // Private local directories, cooperative callers, independent external tokens.
 export async function openFencedStore({journal,checkpointDir,control,minimumHead,minimumGeneration,initialize=false,phase=async()=>{}}){
- let floor=head(minimumHead,16),observed=head(minimumGeneration),token,busy=false;
+ let floor=head(minimumHead,16),observed=head(minimumGeneration),token,busy=false,cache=null;
  if(!journal||!control||typeof control.stream!=='string'||!ID.test(control.stream)||control.stream===journal.stream||!control.key||control.key===journal.key||typeof initialize!=='boolean')throw Error('distinct control configuration');
  if(!(journal.moduleBytes instanceof Uint8Array)||!(journal.moduleBytes.buffer instanceof ArrayBuffer)||journal.moduleBytes.length<8||journal.moduleBytes.length>65536)throw Error('module bytes');
  journal={...journal,moduleBytes:new Uint8Array(journal.moduleBytes)};control={...control};
@@ -56,8 +57,8 @@ export async function openFencedStore({journal,checkpointDir,control,minimumHead
  },initialize);
  async function guard(fn){return locked(async()=>{const a=await load();if(!same(token,a.token)||a.pair!==pair)throw Error('stale generation');await pairCheck();return fn();});}
  function expected(h){const e=head(h,16);if(!same(e,floor))throw Error('stale journal head');return e;}
- async function append(input,digest,h){const e=head(h,16);if(!(input instanceof Uint8Array)||!(input.buffer instanceof ArrayBuffer)||input.length<100||input.length>16480)throw Error('frame bytes');const b=new Uint8Array(input);return guard(async()=>{expected(e);const out=await store.append(b,digest,e);floor=head(out.head,16);return out;});}
- async function adopt(h,successor){const e=head(h,16),s=head(successor,16);return guard(async()=>{expected(e);const r=await audit.recover(e,{allowPending:true});if(!r.pending||!same(r.head,s))throw Error('pending successor mismatch');const out=await store.materialize(s);floor=s;return out;});}
+ async function append(input,digest,h){const e=head(h,16);if(!(input instanceof Uint8Array)||!(input.buffer instanceof ArrayBuffer)||input.length<100||input.length>16480)throw Error('frame bytes');const b=new Uint8Array(input);return guard(async()=>{expected(e);const out=await store.append(b,digest,e);floor=head(out.head,16);cache=null;return out;});}
+ async function adopt(h,successor){const e=head(h,16),s=head(successor,16);return guard(async()=>{expected(e);const r=await audit.recover(e,{allowPending:true});if(!r.pending||!same(r.head,s))throw Error('pending successor mismatch');const out=await store.materialize(s);floor=s;cache=null;return out;});}
  async function handoff({journalDir,checkpointDir},h){const e=head(h,16);return guard(async()=>{expected(e);const targetJ=await identity(journalDir),targetC=await identity(checkpointDir);separate([ci,ji,di,targetJ,targetC]);
   const source=await audit.exportCheckpoint(e),targetJournal={...journal,dir:targetJ[0]},targetAudit=await createJournal(targetJournal),next=await targetAudit.exportCheckpoint(e);
   if(!equal(source.state,next.state)||!Buffer.from(source.bytes).equals(Buffer.from(next.bytes)))throw Error('handoff state mismatch');
@@ -66,7 +67,26 @@ export async function openFencedStore({journal,checkpointDir,control,minimumHead
   await sync(targetJ[0]);
   const destination=await createStore({journal:targetJournal,dir:targetC[0]});await destination.materialize(e);
   if(!equal(await identity(targetJ[0]),targetJ)||!equal(await identity(targetC[0]),targetC))throw Error('destination identity');
-  const generation=await publish(hash([targetJ,targetC]),e);return {generation,head:e};
+  const generation=await publish(hash([targetJ,targetC]),e);cache=null;return {generation,head:e};
  });}
- return Object.freeze({generation:()=>({...token}),minimumGeneration:()=>({...observed}),minimumHead:()=>({...floor}),append,adopt,handoff,inspectPending:()=>guard(()=>audit.recover(floor,{allowPending:true})),recover:()=>guard(()=>store.recover(floor)),materialize:()=>guard(()=>store.materialize(floor)),view:()=>guard(()=>store.view(floor))});
+ // Authenticate the exact live checkpoint under the cooperative fence for every
+ // query. Cached numerical tables are only reused for the same verified token/head/state.
+ async function reduceRegion(region,h,g){
+  const e=head(h,16),t=head(g),{min,max,maxReads=65536}=region??{};
+  const bound=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-128&&v[i]<=128);
+  if(!bound(min)||!bound(max)||min.some((x,i)=>x>=max[i])||!Number.isInteger(maxReads)||maxReads<1||maxReads>65536)throw Error('region bounds');
+  const q={min:[...min],max:[...max],maxReads};
+  return guard(async()=>{
+   expected(e);if(!same(t,token))throw Error('stale requested generation');
+   const cp=await store.checkpoint(e);
+   const hit=!!cache&&same(cache.head,e)&&same(cache.generation,t)&&cache.stateHash===cp.state.stateHash;
+   if(!hit){
+    cache=null;const engine=await openHybrid(journal,cp.bytes,e),s=engine.summary();
+    if(!same(s.head,e)||s.state.stateHash!==cp.state.stateHash)throw Error('cache binding');
+    cache={head:{...e},generation:{...t},stateHash:s.state.stateHash,engine};
+   }
+   return {...cache.engine.reduce(q),generation:{...t},cacheHit:hit};
+  });
+ }
+ return Object.freeze({generation:()=>({...token}),minimumGeneration:()=>({...observed}),minimumHead:()=>({...floor}),append,adopt,handoff,reduceRegion,inspectPending:()=>guard(()=>audit.recover(floor,{allowPending:true})),recover:()=>guard(()=>store.recover(floor)),materialize:()=>guard(()=>store.materialize(floor)),view:()=>guard(()=>store.view(floor))});
 }
