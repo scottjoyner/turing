@@ -1,0 +1,207 @@
+TAP version 13
+# Subtest: exact fenced vector crosses tile seam and remains immutable after append
+ok 1 - exact fenced vector crosses tile seam and remains immutable after append
+  ---
+  duration_ms: 570.325156
+  type: 'test'
+  ...
+# Subtest: generation handoff requires new manifest; old exact snapshot is historical only
+ok 2 - generation handoff requires new manifest; old exact snapshot is historical only
+  ---
+  duration_ms: 713.327199
+  type: 'test'
+  ...
+# Subtest: tampered catalog, duplicate tiles, wrong cell and storage aliases fail closed
+ok 3 - tampered catalog, duplicate tiles, wrong cell and storage aliases fail closed
+  ---
+  duration_ms: 365.341603
+  type: 'test'
+  ...
+# {"frames":32,"chunks":256,"occupied":131072,"observations":131072,"queryCounters":8}
+# Subtest: two full independent tiles exceed single-world frame and voxel bounds
+ok 4 - two full independent tiles exceed single-world frame and voxel bounds
+  ---
+  duration_ms: 2602.146686
+  type: 'test'
+  ...
+# Subtest: R54 immutable catalog reduction crosses signed tile seam with a global read budget
+ok 5 - R54 immutable catalog reduction crosses signed tile seam with a global read budget
+  ---
+  duration_ms: 667.344142
+  type: 'test'
+  ...
+# {"tiles":2,"frames":32,"occupied":131072,"prefixReads":4096,"rawReads":0,"cacheBytes":2018472,"holdouts":128,"holdoutReads":3456}
+# Subtest: R54 full two-tile aggregate matches independent fixture without materialized voxel rows
+ok 6 - R54 full two-tile aggregate matches independent fixture without materialized voxel rows
+  ---
+  duration_ms: 3077.111887
+  type: 'test'
+  ...
+# {"frames":16,"voxels":65536,"holdouts":64,"cacheHits":64,"holdoutReads":3307,"fullReads":2048}
+# Subtest: full capacity, 64 seeded queries, exact cache binding and immutable results
+ok 7 - full capacity, 64 seeded queries, exact cache binding and immutable results
+  ---
+  duration_ms: 3155.087724
+  type: 'test'
+  ...
+# Subtest: same-generation appends invalidate cache and stale peer cannot read
+ok 8 - same-generation appends invalidate cache and stale peer cannot read
+  ---
+  duration_ms: 353.437696
+  type: 'test'
+  ...
+# Subtest: handoff retires cached source, destination must rebuild
+ok 9 - handoff retires cached source, destination must rebuild
+  ---
+  duration_ms: 267.237239
+  type: 'test'
+  ...
+# Subtest: cache hit still authenticates disk, and failed publication requires explicit adoption
+ok 10 - cache hit still authenticates disk, and failed publication requires explicit adoption
+  ---
+  duration_ms: 346.573504
+  type: 'test'
+  ...
+# {"generations":5,"handoffs":4,"frames":16,"chunks":128,"voxels":65536,"projectedSamples":65536,"retiredStores":4,"checkpointBytes":262740}
+# Subtest: full 128-chunk world survives four successive handoffs with retired stores unchanged
+ok 11 - full 128-chunk world survives four successive handoffs with retired stores unchanged
+  ---
+  duration_ms: 2790.538431
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation before-link
+ok 12 - actual SIGKILL at generation before-link
+  ---
+  duration_ms: 556.580568
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-link
+ok 13 - actual SIGKILL at generation after-link
+  ---
+  duration_ms: 426.812811
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-sync
+ok 14 - actual SIGKILL at generation after-sync
+  ---
+  duration_ms: 472.879233
+  type: 'test'
+  ...
+# {"handoffs":1,"retiredWriters":2,"sourceUnchanged":true,"successorProjectedSamples":4}
+# Subtest: real writable store handoff preserves source and retires old writers
+ok 15 - real writable store handoff preserves source and retires old writers
+  ---
+  duration_ms: 440.634883
+  type: 'test'
+  ...
+# Subtest: destination must contain exact admitted history; pending generation requires explicit reopen
+ok 16 - destination must contain exact admitted history; pending generation requires explicit reopen
+  ---
+  duration_ms: 322.877662
+  type: 'test'
+  ...
+# Subtest: stale observed generation refuses restored old history
+ok 17 - stale observed generation refuses restored old history
+  ---
+  duration_ms: 229.241113
+  type: 'test'
+  ...
+# Subtest: journal successor adoption is explicit after interrupted frame publication
+ok 18 - journal successor adoption is explicit after interrupted frame publication
+  ---
+  duration_ms: 240.130936
+  type: 'test'
+  ...
+# {"frames":16,"holdouts":256,"holdoutHybridReads":8695,"holdoutPurePrefixReads":9168,"holdoutScanChunks":83,"holdoutPrefixChunks":490,"holdoutOccupiedRows":71777,"head":{"seq":16,"tag":"836012c913c64bdf0601cd3451a33cc7e0803b186d50b983e1c7a89473b78717"},"stateHash":"088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24","occupied":65536,"observations":65536,"metrics":{"chunkHeaders":128,"intersectingChunks":128,"prefixReads":2048,"rawCounterReads":0,"scanChunks":0,"prefixChunks":128,"cacheBytes":1009236}}
+# Subtest: full capacity and 256 seeded regional aggregates match independent replay
+ok 19 - full capacity and 256 seeded regional aggregates match independent replay
+  ---
+  duration_ms: 1079.771136
+  type: 'test'
+  ...
+# Subtest: maximum single voxel count and exact half-open boundaries
+ok 20 - maximum single voxel count and exact half-open boundaries
+  ---
+  duration_ms: 524.168822
+  type: 'test'
+  ...
+# Subtest: budget refusal and empty state
+ok 21 - budget refusal and empty state
+  ---
+  duration_ms: 53.606039
+  type: 'test'
+  ...
+# Subtest: authenticated immutable snapshot and modified checkpoint refusal
+ok 22 - authenticated immutable snapshot and modified checkpoint refusal
+  ---
+  duration_ms: 79.559556
+  type: 'test'
+  ...
+# {"frames":16,"holdouts":256,"holdoutPrefixReads":10000,"holdoutOccupiedRows":94094,"head":{"seq":16,"tag":"e9105f93e43d816508754165b5d75fbed56054693f81dae0c9ef83c0ad9f65f0"},"stateHash":"088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24","occupied":65536,"observations":65536,"metrics":{"chunkHeaders":128,"intersectingChunks":128,"prefixReads":2048,"rawCounterReads":0,"cacheBytes":746496}}
+# Subtest: full capacity and 256 seeded regional aggregates match independent replay
+ok 23 - full capacity and 256 seeded regional aggregates match independent replay
+  ---
+  duration_ms: 927.923796
+  type: 'test'
+  ...
+# Subtest: maximum single voxel count and exact half-open boundaries
+ok 24 - maximum single voxel count and exact half-open boundaries
+  ---
+  duration_ms: 491.139292
+  type: 'test'
+  ...
+# Subtest: budget refusal and empty state
+ok 25 - budget refusal and empty state
+  ---
+  duration_ms: 56.625642
+  type: 'test'
+  ...
+# Subtest: authenticated immutable snapshot and modified checkpoint refusal
+ok 26 - authenticated immutable snapshot and modified checkpoint refusal
+  ---
+  duration_ms: 91.575623
+  type: 'test'
+  ...
+# {"checkpoints":17,"visits":65536,"occupied":65536,"finalBytes":262740}
+# Subtest: durable checkpoint files match all seventeen original replay prefixes
+ok 27 - durable checkpoint files match all seventeen original replay prefixes
+  ---
+  duration_ms: 2229.583127
+  type: 'test'
+  ...
+# Subtest: checkpoint publication failure leaves a journal successor for explicit recovery
+ok 28 - checkpoint publication failure leaves a journal successor for explicit recovery
+  ---
+  duration_ms: 139.861259
+  type: 'test'
+  ...
+# Subtest: linked checkpoint is idempotently recovered after interrupted acknowledgment
+ok 29 - linked checkpoint is idempotently recovered after interrupted acknowledgment
+  ---
+  duration_ms: 158.669624
+  type: 'test'
+  ...
+# Subtest: corrupt or missing checkpoint never silently authorizes writes
+ok 30 - corrupt or missing checkpoint never silently authorizes writes
+  ---
+  duration_ms: 82.269235
+  type: 'test'
+  ...
+# Subtest: separate directory, symlink refusal and competing immutable publication
+ok 31 - separate directory, symlink refusal and competing immutable publication
+  ---
+  duration_ms: 105.323807
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13037.94132

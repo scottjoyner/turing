@@ -16,10 +16,11 @@ export async function createStore({journal,dir,phase=async()=>{}}){
  async function exclusive(fn){if(busy)throw Error('store busy');busy=true;try{return await fn();}finally{busy=false;}}
  async function materialize(expected){const h=head(expected);return exclusive(async()=>{const c=await j.exportCheckpoint(h),r=await store.publish(c.bytes,h);return {head:r.head,state:r.state,pending:false};});}
  async function recover(expected){const h=head(expected);return exclusive(async()=>{const c=await store.load(h),r=await store.publish(c.bytes,h);return {head:r.head,state:r.state,pending:false};});}
+ async function checkpoint(expected){const h=head(expected);return exclusive(()=>store.load(h));}
  async function view(expected){const h=head(expected);return exclusive(async()=>j.openCheckpointView((await store.load(h)).bytes,h));}
  async function append(input,digest,expected){const h=head(expected);if(!(input instanceof Uint8Array)||!(input.buffer instanceof ArrayBuffer)||input.length<100||input.length>16480)throw Error('frame bytes');const b=new Uint8Array(input);return exclusive(async()=>{const cp=await store.load(h),r=await j.appendCheckpoint(b,digest,h,cp.bytes);
   // Journal may be committed even if the derived checkpoint cannot be published.
   // No implicit adoption or fallback; caller must recover using original replay.
   await store.publish(r.bytes,r.head);return {head:r.head,state:r.state,pending:false,projectedSamples:r.projectedSamples};});}
- return Object.freeze({materialize,recover,view,append});
+ return Object.freeze({materialize,recover,checkpoint,view,append});
 }
