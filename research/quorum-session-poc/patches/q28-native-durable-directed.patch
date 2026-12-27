@@ -1,0 +1,458 @@
+From cf91aa0cfc9c4dd1e83ad15a41caa7a4c9f0ef3d Mon Sep 17 00:00:00 2001
+From: Turing Qualification <qualification@localhost>
+Date: Sat, 26 Dec 2026 20:51:57 -0500
+Subject: [PATCH] Persist single-use native directed query admission [skip ci]
+
+---
+ crates/turing-core/src/authority_store.rs | 255 +++++++++++++++++++++-
+ docs/DURABLE-DIRECTED-Q28.md              |   9 +
+ qualification/durable-portable-e2e.mjs    |  88 ++++++++
+ 3 files changed, 351 insertions(+), 1 deletion(-)
+ create mode 100644 docs/DURABLE-DIRECTED-Q28.md
+ create mode 100644 qualification/durable-portable-e2e.mjs
+
+diff --git a/crates/turing-core/src/authority_store.rs b/crates/turing-core/src/authority_store.rs
+index e10bbe4..cbf6c85 100644
+--- a/crates/turing-core/src/authority_store.rs
++++ b/crates/turing-core/src/authority_store.rs
+@@ -10,13 +10,41 @@ use std::{
+     path::{Path, PathBuf},
+ };
+ 
+-const MAX_STATE: u64 = 16384;
++const MAX_STATE: u64 = 131072;
++const ADMISSION_CAP: usize = 64;
++const LEASE_MS: u64 = 30000;
++
++#[derive(Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct Admission {
++    nonce: String,
++    challenge: String,
++    pin: crate::witness::WitnessPin,
++    issued: u64,
++    expires: u64,
++    consumed: bool,
++}
++#[derive(Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct AdmissionState {
++    last_ms: u64,
++    entries: Vec<Admission>,
++}
++#[derive(Serialize)]
++pub struct PortableAdmission {
++    pub challenge: String,
++    pub floor: AuthorityFloor,
++    pub issued_at_ms: u64,
++    pub expires_at_ms: u64,
++}
+ #[derive(Serialize, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ struct State {
+     root: AuthorityRoot,
+     floor: AuthorityFloor,
+     receipt: AuthorityReceipt,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    admission: Option<AdmissionState>,
+ }
+ pub struct AuthorityStore {
+     dir: PathBuf,
+@@ -60,6 +88,24 @@ impl AuthorityStore {
+         {
+             return Err("stored authority state mismatch".into());
+         }
++        if let Some(a) = &s.admission {
++            let mut nonces = std::collections::BTreeSet::new();
++            let mut challenges = std::collections::BTreeSet::new();
++            if a.entries.len() > ADMISSION_CAP
++                || a.last_ms < s.receipt.issued_at_ms
++                || a.entries.iter().any(|e| {
++                    !crate::valid_sha256(&e.nonce)
++                        || !crate::valid_sha256(&e.challenge)
++                        || e.issued > a.last_ms
++                        || e.issued.checked_add(LEASE_MS) != Some(e.expires)
++                        || !nonces.insert(&e.nonce)
++                        || !challenges.insert(&e.challenge)
++                        || validate_admission_pin(&s.root, &s.receipt, &e.pin).is_err()
++                })
++            {
++                return Err("invalid durable admission state".into());
++            }
++        }
+         Ok(s)
+     }
+     fn write(&self, s: &State) -> Result<(), String> {
+@@ -94,6 +140,23 @@ impl AuthorityStore {
+         receipt: AuthorityReceipt,
+         genesis: &str,
+         now: u64,
++    ) -> Result<AuthorityFloor, String> {
++        self.initialize_mode(receipt, genesis, now, false)
++    }
++    pub fn initialize_durable(
++        &self,
++        receipt: AuthorityReceipt,
++        genesis: &str,
++        now: u64,
++    ) -> Result<AuthorityFloor, String> {
++        self.initialize_mode(receipt, genesis, now, true)
++    }
++    fn initialize_mode(
++        &self,
++        receipt: AuthorityReceipt,
++        genesis: &str,
++        now: u64,
++        durable: bool,
+     ) -> Result<AuthorityFloor, String> {
+         let _lock = self.lock()?;
+         match fs::symlink_metadata(self.dir.join("floor.json")) {
+@@ -106,6 +169,10 @@ impl AuthorityStore {
+             root: self.root.clone(),
+             floor: floor.clone(),
+             receipt,
++            admission: durable.then_some(AdmissionState {
++                last_ms: now,
++                entries: Vec::new(),
++            }),
+         })?;
+         Ok(floor)
+     }
+@@ -120,11 +187,18 @@ impl AuthorityStore {
+         if &old.floor != expected {
+             return Err("authority compare-and-swap conflict".into());
+         }
++        if old.admission.as_ref().is_some_and(|a| now < a.last_ms) {
++            return Err("durable admission clock regression".into());
++        }
+         let floor = authority::advance(&self.root, &old.floor, &receipt, now)?;
+         self.write(&State {
+             root: self.root.clone(),
+             floor: floor.clone(),
+             receipt,
++            admission: old.admission.map(|_| AdmissionState {
++                last_ms: now,
++                entries: Vec::new(),
++            }),
+         })?;
+         Ok(floor)
+     }
+@@ -145,6 +219,123 @@ impl AuthorityStore {
+             &self.root, &s.floor, &s.receipt, journal, roots, budgets, now,
+         )
+     }
++    /// Trusted host supplies the nonce and witness pin; no eviction or reuse within a floor.
++    pub fn issue_portable(
++        &self,
++        pin: crate::witness::WitnessPin,
++        nonce: String,
++        roots: &[String],
++        hops: u8,
++        now: u64,
++    ) -> Result<PortableAdmission, String> {
++        let _lock = self.lock()?;
++        let mut s = self.read()?;
++        if authority::verify(&self.root, &s.receipt, now)? != s.floor
++            || s.receipt.status != "active"
++        {
++            return Err("inactive authority".into());
++        }
++        validate_admission_pin(&self.root, &s.receipt, &pin)?;
++        let challenge = crate::witness::portable_challenge(
++            &self.root,
++            &s.floor,
++            &s.receipt.head_sha256,
++            roots,
++            hops,
++            &nonce,
++        )?;
++        let expires = now
++            .checked_add(LEASE_MS)
++            .ok_or("admission lease overflow")?;
++        let a = s
++            .admission
++            .as_mut()
++            .ok_or("durable admission not initialized")?;
++        if now < a.last_ms {
++            return Err("durable admission clock regression".into());
++        }
++        if a.entries
++            .iter()
++            .any(|e| e.nonce == nonce || e.challenge == challenge)
++        {
++            return Err("admission nonce already issued".into());
++        }
++        if a.entries.len() >= ADMISSION_CAP {
++            return Err("durable admission capacity".into());
++        }
++        a.last_ms = now;
++        a.entries.push(Admission {
++            nonce,
++            challenge: challenge.clone(),
++            pin,
++            issued: now,
++            expires,
++            consumed: false,
++        });
++        self.write(&s)?;
++        Ok(PortableAdmission {
++            challenge,
++            floor: s.floor,
++            issued_at_ms: now,
++            expires_at_ms: expires,
++        })
++    }
++    /// Persist consumption before witness verification or journal execution.
++    pub fn consume_portable(
++        &self,
++        nonce: &str,
++        anchor: crate::witness::WitnessAnchor,
++        journal: &str,
++        roots: &[String],
++        hops: u8,
++        now: u64,
++    ) -> Result<crate::witness::WitnessedPortableQuery, String> {
++        let _lock = self.lock()?;
++        let mut s = self.read()?;
++        let challenge = crate::witness::portable_challenge(
++            &self.root,
++            &s.floor,
++            &s.receipt.head_sha256,
++            roots,
++            hops,
++            nonce,
++        )?;
++        let a = s
++            .admission
++            .as_mut()
++            .ok_or("durable admission not initialized")?;
++        if now < a.last_ms {
++            return Err("durable admission clock regression".into());
++        }
++        let e = a
++            .entries
++            .iter_mut()
++            .find(|e| e.nonce == nonce && e.challenge == challenge)
++            .ok_or("unknown admission or query mismatch")?;
++        if e.consumed {
++            return Err("admission already consumed".into());
++        }
++        if now >= e.expires {
++            a.last_ms = now;
++            self.write(&s)?;
++            return Err("admission expired".into());
++        }
++        let (issued, expires, pin) = (e.issued, e.expires, e.pin.clone());
++        e.consumed = true;
++        a.last_ms = now;
++        self.write(&s)?;
++        if anchor.issued_at_ms < issued || anchor.expires_at_ms > expires {
++            return Err("witness outside admission lease".into());
++        }
++        let w = crate::witness::PortableWitnessRequest {
++            pin,
++            anchor,
++            nonce: nonce.into(),
++        };
++        crate::witness::portable_query(
++            &self.root, &s.floor, &s.receipt, &w, journal, roots, hops, now,
++        )
++    }
+     pub fn witnessed_portable_query(
+         &self,
+         w: &crate::witness::PortableWitnessRequest,
+@@ -174,6 +365,26 @@ impl AuthorityStore {
+         )
+     }
+ }
++fn validate_admission_pin(
++    root: &AuthorityRoot,
++    receipt: &AuthorityReceipt,
++    pin: &crate::witness::WitnessPin,
++) -> Result<(), String> {
++    if !crate::graph::valid_scope_id(&pin.witness_id)
++        || pin.public_key_base64url == root.public_key_base64url
++        || pin.public_key_base64url == receipt.policy.public_key_base64url
++    {
++        return Err("invalid independent admission witness pin".into());
++    }
++    let key = ed25519_dalek::VerifyingKey::from_bytes(&crate::authenticated_graph::decode::<32>(
++        &pin.public_key_base64url,
++    )?)
++    .map_err(|_| "invalid admission witness key")?;
++    if key.is_weak() {
++        return Err("weak admission witness key".into());
++    }
++    Ok(())
++}
+ fn err(e: impl std::fmt::Display) -> String {
+     e.to_string()
+ }
+@@ -194,6 +405,26 @@ pub fn execute(dir: &Path, request: &str) -> Result<serde_json::Value, String> {
+             genesis_sha256: String,
+             now_ms: u64,
+         },
++        InitializeDurable {
++            receipt: AuthorityReceipt,
++            genesis_sha256: String,
++            now_ms: u64,
++        },
++        IssuePortable {
++            pin: crate::witness::WitnessPin,
++            nonce: String,
++            roots: Vec<String>,
++            max_hops: u8,
++            now_ms: u64,
++        },
++        ConsumePortable {
++            nonce: String,
++            anchor: crate::witness::WitnessAnchor,
++            journal: String,
++            roots: Vec<String>,
++            max_hops: u8,
++            now_ms: u64,
++        },
+         Advance {
+             expected: AuthorityFloor,
+             receipt: AuthorityReceipt,
+@@ -232,6 +463,28 @@ pub fn execute(dir: &Path, request: &str) -> Result<serde_json::Value, String> {
+             genesis_sha256,
+             now_ms,
+         } => serde_json::to_value(store.initialize(receipt, &genesis_sha256, now_ms)?),
++        Operation::InitializeDurable {
++            receipt,
++            genesis_sha256,
++            now_ms,
++        } => serde_json::to_value(store.initialize_durable(receipt, &genesis_sha256, now_ms)?),
++        Operation::IssuePortable {
++            pin,
++            nonce,
++            roots,
++            max_hops,
++            now_ms,
++        } => serde_json::to_value(store.issue_portable(pin, nonce, &roots, max_hops, now_ms)?),
++        Operation::ConsumePortable {
++            nonce,
++            anchor,
++            journal,
++            roots,
++            max_hops,
++            now_ms,
++        } => serde_json::to_value(
++            store.consume_portable(&nonce, anchor, &journal, &roots, max_hops, now_ms)?,
++        ),
+         Operation::Advance {
+             expected,
+             receipt,
+diff --git a/docs/DURABLE-DIRECTED-Q28.md b/docs/DURABLE-DIRECTED-Q28.md
+new file mode 100644
+index 0000000..f86002b
+--- /dev/null
++++ b/docs/DURABLE-DIRECTED-Q28.md
+@@ -0,0 +1,9 @@
++# Q28 — Durable native single-use directed admission
++
++The trusted native host now has separate initialize_durable, issue_portable and consume_portable operations. A newly initialized durable authority store retains a bounded admission ledger in the same atomically replaced floor.json as its verified authority receipt, under the existing advisory local file lock. Legacy stores are not silently migrated; existing read-only witnessed queries are unchanged and do not claim single-use admission. Host routing must distinguish these operations.
++
++Issuance verifies the active current receipt, validates and retains the independent witness pin, and binds the host-supplied 64-hex nonce to the exact Q27 query commitment. A floor permits 64 total issued entries, with no eviction or nonce reuse even after expiration or consumption. Each challenge has a 30-second lease. A successful floor advance atomically discards the old-floor ledger; old proofs fail under the new commitment. Successful issuance, consumption, recognized expiry and floor advancement persist a monotonic clock high-water mark. The host must provide trusted time, fresh nonce and trusted witness identity; malformed/unknown requests do not advance the clock.
++
++Matching unexpired challenges are marked consumed and atomically persisted (file sync, rename, directory sync) before witness and journal verification. The proof must use the retained witness pin and fit the issuance lease. Invalid proofs or journals after admission consume the challenge. Unknown or substituted query input cannot claim the admission. The operation gives at-most-once admission under the trusted local filesystem and lock assumptions, not exactly-once execution or delivery. A crash after consumption may lose the result; there is no persisted result receipt. Disk rollback, deletion, arbitrary host calls, external mutation and physical crash durability are not qualified. No distributed locking or quorum.
++
++Qualification: cargo test --offline --locked --workspace; cargo build --offline --locked --release --bin authority-host; node qualification/durable-portable-e2e.mjs <Q27 wasm-bindgen JS path> <Q28 authority-host binary>. Synthetic fixture checks fresh store admission, refusal of legacy issue, unknown and duplicate nonce, changed roots, separate-process restart replay refusal, invalid signature and journal consumption, pre-issuance signature refusal, two-process race with exactly one winner, clock regression and expiry, independent key pin, 64-entry capacity and linked floor transition invalidation. Existing Q27 witnessed-portable fixture and web tests remain unchanged. WASM is stateless and the prior Q27 artifact is used only to establish the independent authority fixture; durable admission is native-only. Production HOLD.
+diff --git a/qualification/durable-portable-e2e.mjs b/qualification/durable-portable-e2e.mjs
+new file mode 100644
+index 0000000..d12a0a9
+--- /dev/null
++++ b/qualification/durable-portable-e2e.mjs
+@@ -0,0 +1,88 @@
++import {spawn,spawnSync} from 'node:child_process';
++import {mkdtempSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {createPrivateKey,createPublicKey,sign,createHash} from 'node:crypto';import {canonicalEventJson} from '../web/graph-sim-hash.js';
++const wasm=createRequire(import.meta.url)(process.argv[2]);const {journal:j}=JSON.parse(fs.readFileSync('fixtures/graph-sim-golden-v1.json'));const h=j[0];const key=n=>createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,n)]),format:'der',type:'pkcs8'});const pub=k=>createPublicKey(k).export({format:'jwk'}).x;const eventKey=key(7),authorityKey=key(9);const policy={network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,contract_ref:structuredClone(h.contract_ref),key_id:j[1].event.envelope.signer.key_id,public_key_base64url:pub(eventKey)};const root={authority_id:'authority-test',public_key_base64url:pub(authorityKey),network_id:h.network_id,tenant_id:h.tenant_id,namespace_id:h.namespace_id,registry_id:h.contract_ref.registry_id,contract_id:h.contract_ref.contract_id};for(const r of j.slice(1)){const e=r.event;e.envelope.signer.key_id=policy.key_id;e.envelope.signer.suite_id='ed25519-event-v1';e.envelope.signer.signature_base64url='';e.envelope.signer.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-signed-event.v1\0'),Buffer.from(canonicalEventJson(e))]),eventKey).toString('base64url');}const wire=a=>a.map(x=>JSON.stringify(x)).join('\n')+'\n';const head=createHash('sha256').update('turing.signed-graph-head.v1\0').update(wire(j)).digest('hex');const seal=(r,k=authorityKey)=>{r.signature_base64url='';r.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.graph-authority-receipt.v1\0'),Buffer.from(JSON.stringify(r))]),k).toString('base64url');return r;};const hash=r=>createHash('sha256').update('turing.graph-authority-commitment.v1\0').update(JSON.stringify(r)).digest('hex');const receipt=seal({schema:'turing.graph-authority-receipt.v1',authority_id:root.authority_id,generation:1,previous_sha256:'0'.repeat(64),issued_at_ms:10,expires_at_ms:100,status:'active',policy,head_sha256:head,signature_base64url:''});const transition=(r,anchor,now_ms=20,rt=root)=>JSON.parse(wasm.authority_transition(JSON.stringify({root:rt,receipt:r,now_ms,...anchor})));const pin=hash(receipt);const floor=transition(receipt,{genesis_sha256:pin});assert.equal(floor.receipt_sha256,pin);console.log('independent authority signature and genesis commitment PASS');const roots=['00000000000000000000000000000001'],b='00000000000000000000000000000002';
++
++const witnessKey=key(8),witnessPin={witness_id:'witness-test',public_key_base64url:pub(witnessKey)};
++const digest=(domain,data)=>createHash('sha256').update(domain+'\0').update(JSON.stringify(data)).digest('hex');
++const nonce='b'.repeat(64);
++const challenge=(f,rt,rs,h,n)=>digest('turing.portable-witness-challenge.v1',[digest('turing.authority-root.v1',root),f,rt.head_sha256,[...rs].sort(),h,n]);
++function proof(f=floor,rt=receipt,rs=roots,h=1,n=nonce,k=witnessKey,p=witnessPin){
++  const anchor={schema:'turing.authority-witness.v1',witness_id:p.witness_id,root_sha256:digest('turing.authority-root.v1',root),floor:f,challenge:challenge(f,rt,rs,h,n),issued_at_ms:10,expires_at_ms:80,signature_base64url:''};
++  anchor.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.authority-witness.v1\0'),Buffer.from(JSON.stringify(anchor))]),k).toString('base64url');
++  return {pin:p,anchor,nonce:n};
++}
++
++const dir=mkdtempSync(join(tmpdir(),'turing-q28-'));
++const native=(op,expect=true,d=dir)=>{
++  const r=spawnSync(process.argv[3],[d],{input:JSON.stringify({root,op}),encoding:'utf8',timeout:10000});
++  if(!expect){assert.equal(r.status,1,r.stderr);return r.stderr;}
++  assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout);
++};
++const n=i=>i.toString(16).padStart(64,'0');
++const issue=(i,changes={})=>({op:'issue_portable',pin:witnessPin,nonce:n(i),roots,max_hops:1,now_ms:20,...changes});
++const consume=(i,changes={})=>({op:'consume_portable',nonce:n(i),anchor:proof(floor,receipt,roots,1,n(i)).anchor,journal:wire(j),roots,max_hops:1,now_ms:20,...changes});
++function signed(i,f=floor,r=receipt,issued=20,expires=80){
++  const a=proof(f,r,roots,1,n(i)).anchor;
++  a.issued_at_ms=issued;a.expires_at_ms=expires;a.signature_base64url='';
++  a.signature_base64url=sign(null,Buffer.concat([Buffer.from('turing.authority-witness.v1\0'),Buffer.from(JSON.stringify(a))]),witnessKey).toString('base64url');
++  return a;
++}
++function runAsync(op){
++  return new Promise((resolve,reject)=>{
++    const p=spawn(process.argv[3],[dir],{stdio:['pipe','pipe','pipe']});
++    let out='',err='';p.stdout.on('data',b=>out+=b);p.stderr.on('data',b=>err+=b);
++    p.on('error',reject);p.on('close',status=>resolve({status,out,err}));
++    p.stdin.end(JSON.stringify({root,op}));
++  });
++}
++const denied=(op,pattern)=>assert.match(native(op,false),pattern);
++try{
++  const legacy=mkdtempSync(join(tmpdir(),'turing-q28-legacy-'));
++  try{
++    native({op:'initialize',receipt,genesis_sha256:pin,now_ms:20},true,legacy);
++    assert.match(native(issue(1),false,legacy),/not initialized/);
++  }finally{fs.rmSync(legacy,{recursive:true,force:true});}
++  assert.deepEqual(native({op:'initialize_durable',receipt,genesis_sha256:pin,now_ms:20}),floor);
++  denied(consume(1,{anchor:signed(1)}),/unknown admission/);
++  const a=native(issue(1));assert.equal(a.challenge,challenge(floor,receipt,roots,1,n(1)));
++  assert.equal(a.expires_at_ms,30020);
++  denied(issue(1),/already issued/);
++  denied(consume(1,{roots:[b],anchor:signed(1)}),/query mismatch/);
++  const result=native(consume(1,{anchor:signed(1)}));
++  assert.deepEqual(result.query.reachable,[{node_id:roots[0],hops:0},{node_id:b,hops:1}]);
++  denied(consume(1,{anchor:signed(1)}),/already consumed/);
++  native(issue(2));const wrong=signed(2);wrong.signature_base64url='A'.repeat(86);
++  denied(consume(2,{anchor:wrong}),/signature/);
++  denied(consume(2,{anchor:signed(2)}),/already consumed/);
++  native(issue(3));denied(consume(3,{anchor:signed(3,floor,receipt,19)}),/outside admission lease/);
++  denied(consume(3,{anchor:signed(3)}),/already consumed/);
++  native(issue(4));denied(consume(4,{anchor:signed(4),journal:wire(j.slice(0,2))}),/head mismatch/);
++  denied(consume(4,{anchor:signed(4)}),/already consumed/);
++  native(issue(5));const race=await Promise.all([runAsync(consume(5,{anchor:signed(5)})),runAsync(consume(5,{anchor:signed(5)}))]);
++  assert.deepEqual(race.map(x=>x.status).sort(),[0,1]);
++  assert.match(race.find(x=>x.status===1).err,/already consumed/);
++  assert.deepEqual(JSON.parse(race.find(x=>x.status===0).out).query,result.query);
++  denied(issue(6,{now_ms:19}),/clock regression/);
++  denied(issue(6,{pin:{witness_id:'bad',public_key_base64url:pub(eventKey)}}),/independent admission witness pin/);
++  native(issue(6));denied(consume(6,{anchor:signed(6),now_ms:30020}),/expired/);
++  denied(consume(6,{anchor:signed(6),now_ms:20}),/clock regression/);
++  // Separate long-lived authority fixture for capacity and advancement, without resetting live state.
++  const capdir=mkdtempSync(join(tmpdir(),'turing-q28-cap-'));
++  try{
++    native({op:'initialize_durable',receipt,genesis_sha256:pin,now_ms:20},true,capdir);
++    for(let i=1;i<=64;i++)native(issue(i),true,capdir);
++    assert.match(native(issue(65),false,capdir),/capacity/);
++    const next=seal({...structuredClone(receipt),generation:2,previous_sha256:pin,expires_at_ms:200});
++    const f2=transition(next,{prior:floor});
++    assert.deepEqual(native({op:'advance',expected:floor,receipt:next,now_ms:21},true,capdir),f2);
++    assert.match(native(consume(1,{anchor:signed(1)}),false,capdir),/clock regression/);
++    assert.match(native(consume(1,{anchor:signed(1),now_ms:21}),false,capdir),/unknown admission/);
++    const a2=native(issue(1,{now_ms:21}),true,capdir);
++    assert.notEqual(a2.challenge,a.challenge);
++    assert.deepEqual(native(consume(1,{anchor:signed(1,f2,next,21),now_ms:21}),true,capdir).floor,f2);
++  }finally{fs.rmSync(capdir,{recursive:true,force:true});}
++  console.log(JSON.stringify({durable_admission:true,concurrent_winners:1,capacity:64,consumption_before_proof:true,clock_regression_refused:true,floor_transition_invalidates:true,result}));
++}finally{fs.rmSync(dir,{recursive:true,force:true});}
+-- 
+2.53.0
+
