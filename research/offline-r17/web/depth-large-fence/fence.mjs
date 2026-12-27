@@ -7,6 +7,7 @@ import {genesis,seal,verifyChain} from '../poc009/chain.mjs';
 import {createJournal} from '../depth-large-resume/journal.mjs';
 import {createStore} from '../depth-large-store/store.mjs';
 import {openHybrid} from '../depth-large-hybrid/hybrid.mjs';
+const capabilities=new WeakMap();
 const LIMIT=32, SHA=/^[0-9a-f]{64}$/, ID=/^[A-Za-z0-9_-]{1,64}$/;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -76,7 +77,9 @@ export async function openFencedStore({journal,checkpointDir,control,minimumHead
   const bound=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-128&&v[i]<=128);
   if(!bound(min)||!bound(max)||min.some((x,i)=>x>=max[i])||!Number.isInteger(maxReads)||maxReads<1||maxReads>65536)throw Error('region bounds');
   const q={min:[...min],max:[...max],maxReads};
-  return guard(async()=>{
+  return pin(e,t,({reduce})=>reduce(q));
+ }
+ async function pin(e,t,fn){return guard(async()=>{
    expected(e);if(!same(t,token))throw Error('stale requested generation');
    const cp=await store.checkpoint(e);
    const hit=!!cache&&same(cache.head,e)&&same(cache.generation,t)&&cache.stateHash===cp.state.stateHash;
@@ -85,8 +88,63 @@ export async function openFencedStore({journal,checkpointDir,control,minimumHead
     if(!same(s.head,e)||s.state.stateHash!==cp.state.stateHash)throw Error('cache binding');
     cache={head:{...e},generation:{...t},stateHash:s.state.stateHash,engine};
    }
-   return {...cache.engine.reduce(q),generation:{...t},cacheHit:hit};
+   return fn({state:cp.state,reduce:q=>({...cache.engine.reduce(q),generation:{...t},cacheHit:hit})});
   });
  }
- return Object.freeze({generation:()=>({...token}),minimumGeneration:()=>({...observed}),minimumHead:()=>({...floor}),append,adopt,handoff,reduceRegion,inspectPending:()=>guard(()=>audit.recover(floor,{allowPending:true})),recover:()=>guard(()=>store.recover(floor)),materialize:()=>guard(()=>store.materialize(floor)),view:()=>guard(()=>store.view(floor))});
+ const handle=Object.freeze({generation:()=>({...token}),minimumGeneration:()=>({...observed}),minimumHead:()=>({...floor}),append,adopt,handoff,reduceRegion,inspectPending:()=>guard(()=>audit.recover(floor,{allowPending:true})),recover:()=>guard(()=>store.recover(floor)),materialize:()=>guard(()=>store.materialize(floor)),view:()=>guard(()=>store.view(floor))});
+ capabilities.set(handle,{pin,stream:journal.stream,moduleHash:journal.moduleHash,controlStream:control.stream,controlKey:control.key,journalKey:journal.key});return handle;
+}
+
+const CATALOG='turing/fenced-partition-vector/v1';
+function manifest(input){
+ const {cell,partitions}=input??{};
+ if(!Number.isFinite(cell)||cell<.125||cell>4||Math.fround(cell)!==cell||!Array.isArray(partitions)||partitions.length<1||partitions.length>8)throw Error('partition manifest');
+ const parts=Array.from(partitions,p=>{
+  if(!p||typeof p.id!=='string'||!ID.test(p.id)||typeof p.stream!=='string'||!ID.test(p.stream)||typeof p.moduleHash!=='string'||!SHA.test(p.moduleHash)||!Array.isArray(p.tile)||p.tile.length!==3||![0,1,2].every(i=>Number.isInteger(p.tile[i])&&p.tile[i]>=-8&&p.tile[i]<=8))throw Error('partition descriptor');
+  const generation=head(p.generation);if(!generation.seq)throw Error('partition generation');
+  return {id:p.id,stream:p.stream,moduleHash:p.moduleHash,tile:[...p.tile],head:head(p.head,16),generation};
+ }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ for(const fn of [p=>p.id,p=>p.stream,p=>p.tile.join(',')])if(new Set(parts.map(fn)).size!==parts.length)throw Error('partition duplicate');
+ return {domain:CATALOG,cell,partitions:parts};
+}
+const catalogPayload=m=>new TextEncoder().encode(JSON.stringify([CATALOG,hash(m)]));
+export async function sealPartitionVector({key,stream,cell,partitions}){
+ const m=manifest({cell,partitions}),record=await seal(key,stream,genesis(),catalogPayload(m));return {manifest:m,record,head:head(record,1)};
+}
+// Hold every cooperative partition lock until the complete aggregate is formed.
+// The caller retains the exact signed catalog receipt independently.
+export async function reducePartitions({key,stream,vector,expectedHead,bindings,region}){
+ const m=manifest(vector?.manifest),h=head(expectedHead,1),r=structuredClone(vector?.record),{min,max,maxReads=524288}=region??{};
+ if(h.seq!==1||!r||!equal(vector.manifest,m)||!Array.isArray(bindings)||bindings.length!==m.partitions.length)throw Error('partition vector');
+ const bound=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
+ if(!bound(min)||!bound(max)||min.some((x,i)=>x>=max[i])||!Number.isInteger(maxReads)||maxReads<1||maxReads>524288)throw Error('global region bounds');
+ const lo=[...min],hi=[...max],seen=new Set(),streams=new Set([stream]),keys=new Set([key]);
+ const parts=m.partitions.map(p=>{
+  const matches=bindings.filter(b=>b?.id===p.id),handle=matches[0]?.handle,c=capabilities.get(handle);
+  if(matches.length!==1||!c||seen.has(handle)||p.stream!==c.stream||p.moduleHash!==c.moduleHash||streams.has(c.stream)||streams.has(c.controlStream)||keys.has(c.controlKey)||keys.has(c.journalKey))throw Error('partition binding');
+  seen.add(handle);streams.add(c.stream);streams.add(c.controlStream);keys.add(c.controlKey);keys.add(c.journalKey);return {p,c};
+ });
+ await verifyChain(key,stream,[r],h,1);
+ if(r.payload!==Buffer.from(catalogPayload(m)).toString('hex'))throw Error('partition manifest binding');
+ const pins=[];
+ async function lockAll(i){
+  if(i<parts.length){const {p,c}=parts[i];return c.pin(p.head,p.generation,async view=>{
+   if(p.head.seq&&view.state.cell!==m.cell)throw Error('partition cell mismatch');
+   pins.push({p,view});try{return await lockAll(i+1);}finally{pins.pop();}
+  });}
+  let occupied=0,observations=0,reads=0,intersectingPartitions=0;const receipts=[];
+  for(const {p,view} of pins){
+   const offset=p.tile.map(x=>x*256),a=lo.map((x,k)=>Math.max(-128,x-offset[k])),b=hi.map((x,k)=>Math.min(128,x-offset[k]));
+   let local=null;
+   if(a.every((x,k)=>x<b[k])){
+    intersectingPartitions++;local=view.reduce({min:a,max:b,maxReads:Math.max(1,Math.min(65536,maxReads-reads))});
+    const n=local.metrics.prefixReads+local.metrics.rawCounterReads;
+    if(reads+n>maxReads)throw Error('global read budget');
+    reads+=n;occupied+=local.occupied;observations+=local.observations;
+   }
+   receipts.push({id:p.id,head:{...p.head},generation:{...p.generation},stateHash:view.state.stateHash,occupied:local?.occupied??0,observations:local?.observations??0});
+  }
+  return {catalogHead:{...h},cell:m.cell,occupied,observations,reads,verifiedPartitions:pins.length,intersectingPartitions,receipts};
+ }
+ return lockAll(0);
 }
