@@ -1,3 +1,7 @@
+## Latest verified handoff — R55 (2026-12-26)
+
+Integrated R54 persisted catalogs and coherent all-partition reduction on canonical R51A base. Added reduceCurrent() retaining original catalog receipt and derived vector receipt, exact partition reauthentication under cooperative locks, stale nonintersecting partition refusal. Fleet targeted 42/42 PASS, reference 4/4 PASS, strict INT8 2/3 FAIL. Existing disk formats unchanged. See evidence/R55-INTEGRATION-QUALIFICATION.md. Next: durable successor catalog CAS chain and recovery, independent wider-model artifact transfer and full branch regression. Production HOLD. Earlier handoffs are historical.
+
 ## Latest verified handoff — R51A (2026-12-26)
 
 Fleet Commander operational on x1-370. R51A additive authenticated immutable partition-catalog relocation: four tiles, 34 frames, 139264 observations, 130 chunks, 8194 occupied voxels; three generations and two relocations; 4/4 new and 16/16 targeted PASS. Existing catalog formats unchanged. NAS /nas/backups/turing-r51a-catalog-relocation-20261226 (9/9 SHA-256 checks). See evidence/R51A-QUALIFICATION.md. Next: R51B authenticated catalog successor with verified partition-head advances and catalog-specific process-crash tests. No mutable cross-partition transaction yet. Prior full suite 188/189 and strict INT8 FAIL remain unchanged; production HOLD. No hosted CI. Earlier handoff entries below are historical.
