@@ -1,0 +1,91 @@
+TAP version 13
+# {"queries":128,"comparisons":12588,"selected":{"point":64,"clip":64},"weightedUnits":{"auto":23819,"point":168340,"clip":28972},"queryMs":{"auto":2.6043669999996837,"point":2.2638349999990623,"clip":2.205017999999882},"occupied":65536}
+# Subtest: seeded holdout compares both strategies and auto against independent full replay
+ok 1 - seeded holdout compares both strategies and auto against independent full replay
+  ---
+  duration_ms: 1266.487698
+  type: 'test'
+  ...
+# Subtest: empty, boundary and bounded refusal preserve exact outputs
+ok 2 - empty, boundary and bounded refusal preserve exact outputs
+  ---
+  duration_ms: 99.992208
+  type: 'test'
+  ...
+# Subtest: immutable view retains pinned state and caller results are detached
+ok 3 - immutable view retains pinned state and caller results are detached
+  ---
+  duration_ms: 142.686544
+  type: 'test'
+  ...
+# Subtest: calibration finds exact best bounded threshold and ties prefer clip
+ok 4 - calibration finds exact best bounded threshold and ties prefer clip
+  ---
+  duration_ms: 0.576337
+  type: 'test'
+  ...
+# Subtest: calibration and query bounds fail closed
+ok 5 - calibration and query bounds fail closed
+  ---
+  duration_ms: 0.347585
+  type: 'test'
+  ...
+# Subtest: two comparable receipts retain safe fixed default and never promote automatically
+ok 6 - two comparable receipts retain safe fixed default and never promote automatically
+  ---
+  duration_ms: 1.961759
+  type: 'test'
+  ...
+# Subtest: receipt arithmetic, workload identity and runtime identity fail closed
+ok 7 - receipt arithmetic, workload identity and runtime identity fail closed
+  ---
+  duration_ms: 1.619704
+  type: 'test'
+  ...
+# {"queries":192,"rows":3490,"probes":595,"scanProbes":24576,"indexBytes":33024,"seamProbes":8}
+# Subtest: full capacity index matches independent replay and binary scan across seeded regions
+ok 8 - full capacity index matches independent replay and binary scan across seeded regions
+  ---
+  duration_ms: 751.833641
+  type: 'test'
+  ...
+# Subtest: empty state, signed endpoints, limit, immutable inputs and stale or corrupt checkpoint refusal
+ok 9 - empty state, signed endpoints, limit, immutable inputs and stale or corrupt checkpoint refusal
+  ---
+  duration_ms: 58.603124
+  type: 'test'
+  ...
+# {"chunks":128,"voxels":65536,"holdoutQueries":64,"voxelComparisons":2043,"countersVisited":2043,"seamVisits":8,"fullCounterSlots":65536}
+# Subtest: full-capacity checkpoint region queries match independent replay and bounded work
+ok 10 - full-capacity checkpoint region queries match independent replay and bounded work
+  ---
+  duration_ms: 583.352457
+  type: 'test'
+  ...
+# Subtest: empty, missing, signed boundary and exact output limit
+ok 11 - empty, missing, signed boundary and exact output limit
+  ---
+  duration_ms: 28.377239
+  type: 'test'
+  ...
+# Subtest: authenticated open refuses stale head and modified checkpoint or journal
+ok 12 - authenticated open refuses stale head and modified checkpoint or journal
+  ---
+  duration_ms: 77.076858
+  type: 'test'
+  ...
+# Subtest: private checkpoint bytes, detached results and explicit immutable snapshot semantics
+ok 13 - private checkpoint bytes, detached results and explicit immutable snapshot semantics
+  ---
+  duration_ms: 71.220736
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3284.311506

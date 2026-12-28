@@ -1,0 +1,20 @@
+# R52C — bounded direct chunk index competition
+
+Base c5a30f9738750fb85527f9fbeea59fe1186b3fa5. Fleet Commander on x1-370, isolated research workspace. Existing R48B journal f0d42639a8d13aff2420bb33a1a4a5e4a2505c94, checkpoint 3dc629157a61d808a9438765beff0cf59dcca45d, binary query fd8384e07e7b5a7289af871671c7ca27212d578c, R52B policy 26a2abe043a0798fe3686a1e490c5b4e8719d4a4 checked. Fleet projector SHA-256 fd9c6e1df9d25c48b3896ff2e92667629110da6a0865a3656778ccb3fd16ef32 unchanged; no rebuild.
+
+Additive openIndexedView authenticates the exact binary checkpoint through the existing journal, takes a private copy, then constructs a 32768-byte direct chunk-ID index and a bounded Uint16 resident ID vector. Index 32896 bytes for 64 chunks, 33024 for 128 chunks, excluding private checkpoint and other allocations. Auto enumerates intersecting chunk IDs if the region's chunk volume is smaller than the resident count; otherwise scans resident IDs. Explicit indexed path capped at 128 probes, global output cap 4096 rows, signed half-open bounds, canonical z/y/x sorting. Both paths share scalar clipping and direct binary counter access. No production/default query path change.
+
+Initial two tests passed (995.561529 ms), 192 seeded full-capacity regions, 3490 oracle voxel rows, 595 vs 24576 resident scan probes, exact counter parity, eight-cell seam and empty region, capacity and malformed bounds, private copied input and detached output, stale reopen and corrupt checkpoint refusal, journal hashes unchanged. Combined targeted five-file suite: node --test --test-concurrency=1 web/depth-indexed-query/test.mjs web/depth-large/query.test.mjs web/depth-adaptive-query/test.mjs web/depth-fleet-benchmark/policy.test.mjs web/depth-fleet-benchmark/receipt.test.mjs; 13/13 PASS, 3284.311506 ms. No full cumulative regression.
+
+Two fresh Node processes executed benchmark.mjs, each with 4/16 frame deterministic planar fixtures and 96 seeded region queries per workload, independent full replay oracle, three paths (auto, optimized scan, original binary clip), seven randomized warmed timing rounds of 1536 queries per path per workload, seven randomized warm-cache opens per path. Results below are medians in milliseconds per 1536-query batch; opens are median milliseconds per authenticated view open.
+
+| Run | Frames | Auto | Optimized scan | Original clip | Index vs scan improvement | Indexed open | Clip open |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4 | 1.733 | 3.132 | 12.169 | 44.67% | 3.135 | 2.891 |
+| 2 | 4 | 2.332 | 3.160 | 15.106 | 26.19% | 2.550 | 2.071 |
+| 1 | 16 | 16.681 | 17.751 | 35.848 | 6.03% | 6.091 | 5.935 |
+| 2 | 16 | 17.149 | 18.103 | 35.558 | 5.27% | 6.534 | 6.137 |
+
+Per process 4-frame oracle 2848 rows, 547 vs 6144 probes, 5777 counter visits; 16-frame 32443 rows, 819 vs 12288 probes, 32443 counter visits. The optimized scan itself substantially outperformed the original binary clip, so index-specific gain must be compared with that stronger baseline. Index did not clear the prior 10% improvement threshold at 16 frames in either process. Retain existing default; experimental optimized scan and index warrant independent-host repeat and open-cost amortization study. Timings are warmed host wall-clock observations, no CPU isolation, no cold-cache or power measurements, no generalized performance or RSS claim. Benchmarks use synthetic planar worlds and repeated queries, not real sensor traces.
+
+Resource guard admitted: before available RAM 66539 MiB, free swap 1 MiB; after available RAM 66166 MiB, free swap 1 MiB. Swap nearly exhausted, avoid additional heavy jobs; no resource configuration changes. Source Git blobs query 9e3f5bcde2da159645e54e77e08095c6eb7f6a61, test aa668ed25b3c30a691e38f19618bbce3005ac853, benchmark 0af5c36eae6d62ef612c048ee34e8a00e7cf4012. No distributed lock or production rollout. Strict INT8 FAIL and missing wider weights remain unresolved. Production HOLD. Next: independent-host comparison and bounded cross-partition geometry stitching; integrate evidence with existing fleet qualification workflow without automatic promotion.

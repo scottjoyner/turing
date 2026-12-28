@@ -1,3 +1,7 @@
+## Latest verified handoff — R52C (2026-12-28)
+
+R52C direct binary chunk index: 13/13 targeted tests, 192 seeded regions/3490 exact voxel rows, 595 vs 24576 chunk probes. Two fresh x1-370 benchmark processes; index vs optimized scan improvement 26–45% at 4 frames, 5–6% at 16 frames, below 10% gate at full capacity. Existing default retained. NAS /nas/backups/turing-r52c-indexed-query-20261228 (11/11 checks). Swap free only 1 MiB; available RAM 66166 MiB; avoid heavy additional work. Next: independent-host comparison and bounded cross-partition geometry stitching. Production HOLD; no hosted CI. Earlier entries historical.
+
 ## Latest verified handoff — R52B (2026-12-28)
 
 Fleet Commander operational on x1-370. R52B implements a resource-gated local fleet spatial benchmark work unit and validated comparison receipts. Four independent benchmark processes, 4/4 unit controls, 29/29 NAS artifacts verified; 4/16-frame workloads and exact independent replay parity. Measured calibrated improvements 1.01–8.65% across workloads; none meets 10% promotion gate; cutoff unstable 64/27, retain clip, checkpoint open latency not promoted. No production changes or hosted CI dispatch. NAS /nas/backups/turing-r52b-fleet-strategy-competition-20261228. See evidence/R52B-QUALIFICATION.md. Next: chunk-indexed strategy, independent compatible host repeat, graph-native receipt integration; full regression/strict INT8 unresolved, production HOLD. Older entries below historical.
