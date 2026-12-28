@@ -1,0 +1,102 @@
+TAP version 13
+# {"seamFacesSuppressed":2,"exposedFaces":10,"cropFaces":5}
+# Subtest: adjacent occupied voxels suppress both seam faces without adding crop caps
+ok 1 - adjacent occupied voxels suppress both seam faces without adding crop caps
+  ---
+  duration_ms: 315.391686
+  type: 'test'
+  ...
+# {"regions":48,"analyticVoxels":16384,"faces":528,"neighborChecks":3120,"suppressed":2592}
+# Subtest: dense two-tile planes match independent analytic surface across 48 seeded regions
+ok 2 - dense two-tile planes match independent analytic surface across 48 seeded regions
+  ---
+  duration_ms: 1459.95593
+  type: 'test'
+  ...
+# Subtest: bounded outputs, copied bounds and halo-dependent verification fail closed
+ok 3 - bounded outputs, copied bounds and halo-dependent verification fail closed
+  ---
+  duration_ms: 420.478058
+  type: 'test'
+  ...
+# {"queries":192,"rows":3490,"probes":595,"scanProbes":24576,"indexBytes":33024,"seamProbes":8}
+# Subtest: full capacity index matches independent replay and binary scan across seeded regions
+ok 4 - full capacity index matches independent replay and binary scan across seeded regions
+  ---
+  duration_ms: 899.592185
+  type: 'test'
+  ...
+# Subtest: empty state, signed endpoints, limit, immutable inputs and stale or corrupt checkpoint refusal
+ok 5 - empty state, signed endpoints, limit, immutable inputs and stale or corrupt checkpoint refusal
+  ---
+  duration_ms: 62.465991
+  type: 'test'
+  ...
+# {"generations":3,"headVector":[16,16],"frames":32,"voxels":131072,"chunks":256,"checkpointBytes":525480,"selectiveCounters":8,"retiredSnapshots":2}
+# Subtest: two full larger-world partitions advance unevenly through three coherent generations
+ok 6 - two full larger-world partitions advance unevenly through three coherent generations
+  ---
+  duration_ms: 3761.145966
+  type: 'test'
+  ...
+# Subtest: shorter history, signed fork, corrupt checkpoint and storage alias refuse without publication
+ok 7 - shorter history, signed fork, corrupt checkpoint and storage alias refuse without publication
+  ---
+  duration_ms: 1627.664935
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at before-link
+ok 8 - actual larger-world catalog SIGKILL at before-link
+  ---
+  duration_ms: 1092.15891
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at after-link
+ok 9 - actual larger-world catalog SIGKILL at after-link
+  ---
+  duration_ms: 913.190994
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at after-sync
+ok 10 - actual larger-world catalog SIGKILL at after-sync
+  ---
+  duration_ms: 847.384815
+  type: 'test'
+  ...
+# {"partitions":2,"frames":32,"observations":131072,"chunks":256,"voxels":131072,"checkpointPayloadBytes":525480,"selectiveCounters":8,"projectedSamples":0}
+# Subtest: two full 128-chunk partitions restore exact global head vector and selective regions
+ok 11 - two full 128-chunk partitions restore exact global head vector and selective regions
+  ---
+  duration_ms: 2718.72439
+  type: 'test'
+  ...
+# Subtest: half-open seam, global limit and signed coordinates
+ok 12 - half-open seam, global limit and signed coordinates
+  ---
+  duration_ms: 271.006857
+  type: 'test'
+  ...
+# Subtest: wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+ok 13 - wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+  ---
+  duration_ms: 352.680063
+  type: 'test'
+  ...
+# Subtest: cell, storage alias, capacity and replaced directory checks
+ok 14 - cell, storage alias, capacity and replaced directory checks
+  ---
+  duration_ms: 257.426961
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15216.472195

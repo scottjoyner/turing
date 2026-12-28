@@ -1,3 +1,7 @@
+## Latest verified handoff — R53A (2026-12-28)
+
+Fleet Commander operational on x1-370. R53A adds bounded authenticated cross-partition exposed-face extraction with a one-voxel halo. Three new tests, 48 seeded regions/528 exact face rows against independent analytic oracle, 2592 suppressed internal directions, 14/14 targeted PASS. NAS /nas/backups/turing-r53a-catalog-surface-20261228 (9/9 SHA-256 checks). Swap free 36 MiB, available RAM 63734 MiB; avoid heavy parallel work. R52C default unchanged; independent-host index benchmark still pending. No full suite rerun, strict INT8 gate unchanged, production HOLD. Next: R53B tiled core ownership and bounded deterministic mesh extraction with independent union parity; then footage ingestion. No hosted CI. Earlier entries historical.
+
 ## Latest verified handoff — R52C (2026-12-28)
 
 R52C direct binary chunk index: 13/13 targeted tests, 192 seeded regions/3490 exact voxel rows, 595 vs 24576 chunk probes. Two fresh x1-370 benchmark processes; index vs optimized scan improvement 26–45% at 4 frames, 5–6% at 16 frames, below 10% gate at full capacity. Existing default retained. NAS /nas/backups/turing-r52c-indexed-query-20261228 (11/11 checks). Swap free only 1 MiB; available RAM 66166 MiB; avoid heavy additional work. Next: independent-host comparison and bounded cross-partition geometry stitching. Production HOLD; no hosted CI. Earlier entries historical.
