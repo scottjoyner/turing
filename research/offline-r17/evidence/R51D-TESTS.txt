@@ -1,0 +1,268 @@
+TAP version 13
+# {"generations":3,"partitions":4,"frames":34,"observations":139264,"chunks":130,"voxels":8194,"retiredCatalogs":2}
+# Subtest: four large partitions relocate coherently through three generations
+ok 1 - four large partitions relocate coherently through three generations
+  ---
+  duration_ms: 5754.593109
+  type: 'test'
+  ...
+# Subtest: seam query and refused destination corruption before publication
+ok 2 - seam query and refused destination corruption before publication
+  ---
+  duration_ms: 267.002102
+  type: 'test'
+  ...
+# Subtest: interrupted generation publication and external minimum reject rollback
+ok 3 - interrupted generation publication and external minimum reject rollback
+  ---
+  duration_ms: 308.50662
+  type: 'test'
+  ...
+# Subtest: cooperative lock excludes competing handoff and exact destination binding required
+ok 4 - cooperative lock excludes competing handoff and exact destination binding required
+  ---
+  duration_ms: 297.689057
+  type: 'test'
+  ...
+# {"generations":3,"partitionHeads":[2,4],"frames":6,"sourceSnapshotsUnchanged":2}
+# Subtest: uneven authenticated head advances and relocation preserve every prior snapshot
+ok 5 - uneven authenticated head advances and relocation preserve every prior snapshot
+  ---
+  duration_ms: 905.861112
+  type: 'test'
+  ...
+# Subtest: authenticated shorter, same-height fork, longer fork and corrupt successor refuse before publication
+ok 6 - authenticated shorter, same-height fork, longer fork and corrupt successor refuse before publication
+  ---
+  duration_ms: 1500.576163
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceUnchanged":true}
+# Subtest: actual catalog successor SIGKILL at before-link
+ok 7 - actual catalog successor SIGKILL at before-link
+  ---
+  duration_ms: 735.617507
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceUnchanged":true}
+# Subtest: actual catalog successor SIGKILL at after-link
+ok 8 - actual catalog successor SIGKILL at after-link
+  ---
+  duration_ms: 473.922428
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"activeGeneration":2,"frames":5,"sourceUnchanged":true}
+# Subtest: actual catalog successor SIGKILL at after-sync
+ok 9 - actual catalog successor SIGKILL at after-sync
+  ---
+  duration_ms: 488.371494
+  type: 'test'
+  ...
+# {"generations":3,"headVector":[16,16],"frames":32,"voxels":131072,"chunks":256,"checkpointBytes":525480,"selectiveCounters":8,"retiredSnapshots":2}
+# Subtest: two full larger-world partitions advance unevenly through three coherent generations
+ok 10 - two full larger-world partitions advance unevenly through three coherent generations
+  ---
+  duration_ms: 3637.694963
+  type: 'test'
+  ...
+# Subtest: shorter history, signed fork, corrupt checkpoint and storage alias refuse without publication
+ok 11 - shorter history, signed fork, corrupt checkpoint and storage alias refuse without publication
+  ---
+  duration_ms: 2023.893794
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at before-link
+ok 12 - actual larger-world catalog SIGKILL at before-link
+  ---
+  duration_ms: 1427.139045
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at after-link
+ok 13 - actual larger-world catalog SIGKILL at after-link
+  ---
+  duration_ms: 1183.891394
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"activeGeneration":2,"frames":5,"sourceAndDestinationUnchanged":true}
+# Subtest: actual larger-world catalog SIGKILL at after-sync
+ok 14 - actual larger-world catalog SIGKILL at after-sync
+  ---
+  duration_ms: 1135.550625
+  type: 'test'
+  ...
+# {"partitions":2,"frames":32,"observations":131072,"chunks":256,"voxels":131072,"checkpointPayloadBytes":525480,"selectiveCounters":8,"projectedSamples":0}
+# Subtest: two full 128-chunk partitions restore exact global head vector and selective regions
+ok 15 - two full 128-chunk partitions restore exact global head vector and selective regions
+  ---
+  duration_ms: 2845.528743
+  type: 'test'
+  ...
+# Subtest: half-open seam, global limit and signed coordinates
+ok 16 - half-open seam, global limit and signed coordinates
+  ---
+  duration_ms: 365.693289
+  type: 'test'
+  ...
+# Subtest: wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+ok 17 - wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+  ---
+  duration_ms: 402.21591
+  type: 'test'
+  ...
+# Subtest: cell, storage alias, capacity and replaced directory checks
+ok 18 - cell, storage alias, capacity and replaced directory checks
+  ---
+  duration_ms: 285.982204
+  type: 'test'
+  ...
+# {"generations":5,"handoffs":4,"frames":16,"chunks":128,"voxels":65536,"projectedSamples":65536,"retiredStores":4,"checkpointBytes":262740}
+# Subtest: full 128-chunk world survives four successive handoffs with retired stores unchanged
+ok 19 - full 128-chunk world survives four successive handoffs with retired stores unchanged
+  ---
+  duration_ms: 2959.285061
+  type: 'test'
+  ...
+# {"stage":"before-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation before-link
+ok 20 - actual SIGKILL at generation before-link
+  ---
+  duration_ms: 567.422615
+  type: 'test'
+  ...
+# {"stage":"after-link","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-link
+ok 21 - actual SIGKILL at generation after-link
+  ---
+  duration_ms: 467.165534
+  type: 'test'
+  ...
+# {"stage":"after-sync","sigkill":true,"sourceUnchanged":true,"oldGeneration":1,"newGeneration":2,"successor":2}
+# Subtest: actual SIGKILL at generation after-sync
+ok 22 - actual SIGKILL at generation after-sync
+  ---
+  duration_ms: 439.927771
+  type: 'test'
+  ...
+# {"handoffs":1,"retiredWriters":2,"sourceUnchanged":true,"successorProjectedSamples":4}
+# Subtest: real writable store handoff preserves source and retires old writers
+ok 23 - real writable store handoff preserves source and retires old writers
+  ---
+  duration_ms: 454.042395
+  type: 'test'
+  ...
+# Subtest: destination must contain exact admitted history; pending generation requires explicit reopen
+ok 24 - destination must contain exact admitted history; pending generation requires explicit reopen
+  ---
+  duration_ms: 307.582539
+  type: 'test'
+  ...
+# Subtest: stale observed generation refuses restored old history
+ok 25 - stale observed generation refuses restored old history
+  ---
+  duration_ms: 213.452437
+  type: 'test'
+  ...
+# Subtest: journal successor adoption is explicit after interrupted frame publication
+ok 26 - journal successor adoption is explicit after interrupted frame publication
+  ---
+  duration_ms: 300.223873
+  type: 'test'
+  ...
+# {"frames":16,"identicalRecords":16,"chunks":128,"occupied":65536,"checkpointBytes":262740,"projectedSamples":65536,"fullReplayAppendVisits":557056,"selectiveCounters":8}
+# Subtest: sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+ok 27 - sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+  ---
+  duration_ms: 1505.287385
+  type: 'test'
+  ...
+# Subtest: signed selective queries match independent analytical fixture, isolated immutable view
+ok 28 - signed selective queries match independent analytical fixture, isolated immutable view
+  ---
+  duration_ms: 89.650097
+  type: 'test'
+  ...
+# Subtest: wrong checkpoint or journal history refuses before publication
+ok 29 - wrong checkpoint or journal history refuses before publication
+  ---
+  duration_ms: 53.474289
+  type: 'test'
+  ...
+# Subtest: capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+ok 30 - capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+  ---
+  duration_ms: 152.089
+  type: 'test'
+  ...
+# Subtest: competing restored writers admit exactly one successor and copy input buffers
+ok 31 - competing restored writers admit exactly one successor and copy input buffers
+  ---
+  duration_ms: 76.519507
+  type: 'test'
+  ...
+# {"checkpoints":17,"visits":65536,"occupied":65536,"finalBytes":262740}
+# Subtest: durable checkpoint files match all seventeen original replay prefixes
+ok 32 - durable checkpoint files match all seventeen original replay prefixes
+  ---
+  duration_ms: 2523.301057
+  type: 'test'
+  ...
+# Subtest: checkpoint publication failure leaves a journal successor for explicit recovery
+ok 33 - checkpoint publication failure leaves a journal successor for explicit recovery
+  ---
+  duration_ms: 192.24118
+  type: 'test'
+  ...
+# Subtest: linked checkpoint is idempotently recovered after interrupted acknowledgment
+ok 34 - linked checkpoint is idempotently recovered after interrupted acknowledgment
+  ---
+  duration_ms: 202.300531
+  type: 'test'
+  ...
+# Subtest: corrupt or missing checkpoint never silently authorizes writes
+ok 35 - corrupt or missing checkpoint never silently authorizes writes
+  ---
+  duration_ms: 137.577868
+  type: 'test'
+  ...
+# Subtest: separate directory, symlink refusal and competing immutable publication
+ok 36 - separate directory, symlink refusal and competing immutable publication
+  ---
+  duration_ms: 128.954536
+  type: 'test'
+  ...
+# {"partitions":4,"frames":34,"observations":139264,"chunks":130,"voxels":8194}
+# Subtest: four persistent tiles exceed original frame, chunk and observation limits
+ok 37 - four persistent tiles exceed original frame, chunk and observation limits
+  ---
+  duration_ms: 4102.754336
+  type: 'test'
+  ...
+# Subtest: global half-open seam query selects adjacent signed tiles exactly once
+ok 38 - global half-open seam query selects adjacent signed tiles exactly once
+  ---
+  duration_ms: 139.087237
+  type: 'test'
+  ...
+# Subtest: reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+ok 39 - reject inconsistent physical cell, duplicate partition, key and directory aliases before publication
+  ---
+  duration_ms: 113.798483
+  type: 'test'
+  ...
+# Subtest: receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+ok 40 - receipt pin, manifest tamper, partition tamper and stale exact heads fail closed
+  ---
+  duration_ms: 189.494427
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21442.734707
