@@ -1,0 +1,153 @@
+{
+  "schema": "turing/fleet-spatial-comparison/v1",
+  "scope": "synthetic-local-CPU-WASM",
+  "status": "PASS",
+  "productionAdmission": "HOLD",
+  "runtime": {
+    "host": "x1-370",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.23.4",
+    "moduleHash": "fd9c6e1df9d25c48b3896ff2e92667629110da6a0865a3656778ccb3fd16ef32"
+  },
+  "workloads": [
+    {
+      "frames": 4,
+      "head": {
+        "seq": 4,
+        "tag": "153847212fa2e22a5941cfa06d16e2249951653431e6476189e0633212f7787b"
+      },
+      "stateHash": "3e2affca8dc9fd26bf5fe514a4be6e13010687a438f0b4e4b8fd047534bd4408",
+      "chunks": 64,
+      "voxels": 16384,
+      "runs": [
+        {
+          "frames": 4,
+          "head": {
+            "seq": 4,
+            "tag": "153847212fa2e22a5941cfa06d16e2249951653431e6476189e0633212f7787b"
+          },
+          "stateHash": "3e2affca8dc9fd26bf5fe514a4be6e13010687a438f0b4e4b8fd047534bd4408",
+          "chunks": 64,
+          "voxels": 16384,
+          "cut": 64,
+          "queryMedianNs": {
+            "point": 17883112,
+            "clip": 3334698,
+            "adaptive": 2996933,
+            "r52a": 3088585,
+            "rawClip": 3199385
+          },
+          "openMedianNs": {
+            "checkpoint": 15283798,
+            "replay": 9381835
+          },
+          "adaptiveVsBestFixed": 0.06327841131967549,
+          "checkpointReplayRatio": 1.6290840757698255,
+          "decision": "retain-clip",
+          "oracleComparisons": 5099
+        },
+        {
+          "frames": 4,
+          "head": {
+            "seq": 4,
+            "tag": "153847212fa2e22a5941cfa06d16e2249951653431e6476189e0633212f7787b"
+          },
+          "stateHash": "3e2affca8dc9fd26bf5fe514a4be6e13010687a438f0b4e4b8fd047534bd4408",
+          "chunks": 64,
+          "voxels": 16384,
+          "cut": 27,
+          "queryMedianNs": {
+            "point": 18619710,
+            "clip": 3988049,
+            "adaptive": 3643260,
+            "r52a": 4410424,
+            "rawClip": 4731468
+          },
+          "openMedianNs": {
+            "checkpoint": 17147497,
+            "replay": 13130624
+          },
+          "adaptiveVsBestFixed": 0.08645555759219603,
+          "checkpointReplayRatio": 1.3059163829533158,
+          "decision": "retain-clip",
+          "oracleComparisons": 5099
+        }
+      ],
+      "decision": "retain-clip",
+      "checkpointDecision": "no-latency-promotion"
+    },
+    {
+      "frames": 16,
+      "head": {
+        "seq": 16,
+        "tag": "d4e5e8d4f65d9aa761bf76ae0d3bf201bda572e3546c51dfaf601084df7186b3"
+      },
+      "stateHash": "088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24",
+      "chunks": 128,
+      "voxels": 65536,
+      "runs": [
+        {
+          "frames": 16,
+          "head": {
+            "seq": 16,
+            "tag": "d4e5e8d4f65d9aa761bf76ae0d3bf201bda572e3546c51dfaf601084df7186b3"
+          },
+          "stateHash": "088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24",
+          "chunks": 128,
+          "voxels": 65536,
+          "cut": 64,
+          "queryMedianNs": {
+            "point": 49263999,
+            "clip": 17325372,
+            "adaptive": 16862230,
+            "r52a": 18311518,
+            "rawClip": 17033913
+          },
+          "openMedianNs": {
+            "checkpoint": 30207167,
+            "replay": 35189097
+          },
+          "adaptiveVsBestFixed": 0.010078893792635935,
+          "checkpointReplayRatio": 0.8584240453797379,
+          "decision": "retain-clip",
+          "oracleComparisons": 50361
+        },
+        {
+          "frames": 16,
+          "head": {
+            "seq": 16,
+            "tag": "d4e5e8d4f65d9aa761bf76ae0d3bf201bda572e3546c51dfaf601084df7186b3"
+          },
+          "stateHash": "088475ef6ea011b5d7d2f44ed811c07c6ade8a15e9c0bccfd1657602c2a55c24",
+          "chunks": 128,
+          "voxels": 65536,
+          "cut": 27,
+          "queryMedianNs": {
+            "point": 48389102,
+            "clip": 17100299,
+            "adaptive": 16170888,
+            "r52a": 16711206,
+            "rawClip": 17590712
+          },
+          "openMedianNs": {
+            "checkpoint": 27457600,
+            "replay": 30026526
+          },
+          "adaptiveVsBestFixed": 0.05435057012745803,
+          "checkpointReplayRatio": 0.9144447812577452,
+          "decision": "retain-clip",
+          "oracleComparisons": 50361
+        }
+      ],
+      "decision": "retain-clip",
+      "checkpointDecision": "no-latency-promotion"
+    }
+  ],
+  "defaultQueryStrategy": "clip",
+  "promotion": false,
+  "sourceReceiptSha256": [
+    "76b8c8fdac283a672c57af18b13f58cdacc222534b52c10bede8be675e603bbb",
+    "dcaf5e000672dae99380bc945666bbc9a90b0e36f17837688622f164f08ace52"
+  ]
+}
