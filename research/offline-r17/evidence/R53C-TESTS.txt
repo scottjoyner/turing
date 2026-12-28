@@ -1,0 +1,100 @@
+TAP version 13
+# {"unitFaces":8448,"rectangles":4,"triangles":8,"vertices":8,"baselineBytes":321816,"compressedBytes":192,"partitionVerifications":80}
+# Subtest: actual authenticated two-partition mesh compresses to four exact rectangles
+ok 1 - actual authenticated two-partition mesh compresses to four exact rectangles
+  ---
+  duration_ms: 4024.509923
+  type: 'test'
+  ...
+# {"seededWorlds":48,"unitFaces":24322,"rectangles":16095,"noMergeWorlds":0}
+# Subtest: real two-voxel seam produces six rectangles and no internal or crop faces
+ok 2 - real two-voxel seam produces six rectangles and no internal or crop faces
+  ---
+  duration_ms: 529.653773
+  type: 'test'
+  ...
+# Subtest: seeded holes, sparse islands and opposing orientations preserve exact raster coverage
+ok 3 - seeded holes, sparse islands and opposing orientations preserve exact raster coverage
+  ---
+  duration_ms: 192.838928
+  type: 'test'
+  ...
+# Subtest: bounds, duplicates, empty, maximal endpoint and sparse payload expansion are explicit
+ok 4 - bounds, duplicates, empty, maximal endpoint and sparse payload expansion are explicit
+  ---
+  duration_ms: 0.671725
+  type: 'test'
+  ...
+# {"seamFacesSuppressed":2,"exposedFaces":10,"cropFaces":5}
+# Subtest: adjacent occupied voxels suppress both seam faces without adding crop caps
+ok 5 - adjacent occupied voxels suppress both seam faces without adding crop caps
+  ---
+  duration_ms: 286.853002
+  type: 'test'
+  ...
+# {"regions":48,"analyticVoxels":16384,"faces":528,"neighborChecks":3120,"suppressed":2592}
+# Subtest: dense two-tile planes match independent analytic surface across 48 seeded regions
+ok 6 - dense two-tile planes match independent analytic surface across 48 seeded regions
+  ---
+  duration_ms: 1305.280402
+  type: 'test'
+  ...
+# Subtest: bounded outputs, copied bounds and halo-dependent verification fail closed
+ok 7 - bounded outputs, copied bounds and halo-dependent verification fail closed
+  ---
+  duration_ms: 299.783098
+  type: 'test'
+  ...
+# {"tiles":64,"coreVoxels":8192,"faces":8448,"triangles":16896,"vertices":8580,"payloadBytes":321816,"partitionVerifications":80,"haloRows":12480}
+# Subtest: two-tile cropped dense volume beyond single-query capacity matches analytic union and outward mesh
+ok 8 - two-tile cropped dense volume beyond single-query capacity matches analytic union and outward mesh
+  ---
+  duration_ms: 3127.231991
+  type: 'test'
+  ...
+# Subtest: signed grid ownership, seam removal, split union and deterministic indexed winding
+ok 9 - signed grid ownership, seam removal, split union and deterministic indexed winding
+  ---
+  duration_ms: 616.443638
+  type: 'test'
+  ...
+# Subtest: tile, face and vertex limits refuse; copied inputs, detached outputs and exact-head corruption
+ok 10 - tile, face and vertex limits refuse; copied inputs, detached outputs and exact-head corruption
+  ---
+  duration_ms: 376.248976
+  type: 'test'
+  ...
+# {"partitions":2,"frames":32,"observations":131072,"chunks":256,"voxels":131072,"checkpointPayloadBytes":525480,"selectiveCounters":8,"projectedSamples":0}
+# Subtest: two full 128-chunk partitions restore exact global head vector and selective regions
+ok 11 - two full 128-chunk partitions restore exact global head vector and selective regions
+  ---
+  duration_ms: 3005.921871
+  type: 'test'
+  ...
+# Subtest: half-open seam, global limit and signed coordinates
+ok 12 - half-open seam, global limit and signed coordinates
+  ---
+  duration_ms: 208.903379
+  type: 'test'
+  ...
+# Subtest: wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+ok 13 - wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+  ---
+  duration_ms: 254.661773
+  type: 'test'
+  ...
+# Subtest: cell, storage alias, capacity and replaced directory checks
+ok 14 - cell, storage alias, capacity and replaced directory checks
+  ---
+  duration_ms: 197.590129
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14628.456106
