@@ -36,3 +36,17 @@ test('single world replacement supersedes a pending partition transaction',async
  const p=r.loadPartitions(m,['a'],async()=>{await gate;return all.a.data;});await assert.rejects(r.loadPartitions(m,['b'],async()=>all.b.data),/busy/);
  await r.load(all.b.data,all.b.entry.pin);release();await assert.rejects(p,/superseded/);assert.equal(r.state().digest,all.b.entry.pin.digest);
 });
+test('camera-directed transactions reuse combined scene, switch residency, and reset deterministically',async()=>{
+ const {m,read}=await sample(),r=createSpatialRuntime();let reads=0;const get=async id=>{reads++;return read(id);};
+ const first=await r.openStream(m,get,{maxPartitions:1});assert.equal(first.state.streaming,true);
+ assert.deepEqual(first.state.partitions.resident,['a']);
+ const stay=await r.navigateStreamed('left');assert.equal(stay.state.partitions.combinedReused,true);assert.equal(reads,1);
+ await r.navigateStreamed('right');const next=await r.navigateStreamed('right');assert.deepEqual(next.state.partitions.resident,['b']);assert.equal(reads,2);assert.deepEqual(next.state.partitions.evicted,['a']);
+ const reset=await r.navigateStreamed('reset');assert.deepEqual(reset.frame.pixels,first.frame.pixels);assert.deepEqual(reset.state.partitions.resident,['a']);
+});
+test('stream refusal preserves camera and world; concurrent navigation is fenced',async()=>{
+ const {m,read,all}=await sample(),r=createSpatialRuntime();let block=false,release;const gate=new Promise(resolve=>release=resolve);
+ await r.openStream(m,async id=>{if(block){await gate;const b=all[id].data.slice();b[b.length-1]^=1;return b;}return read(id);},{maxPartitions:1});
+ const before=r.state(),frame=r.draw().pixels;block=true;const p=r.navigateStreamed('right');
+ await assert.rejects(r.navigateStreamed('right'),/busy/);assert.throws(()=>r.navigate('right'),/transactional/);release();await assert.rejects(p,/digest/);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,frame);
+});

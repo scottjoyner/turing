@@ -43,7 +43,18 @@ try{
  setFiles([['east',east],['west',west]]);button.click();await wait(()=>status.textContent.includes('"revision": 3')&&!button.disabled);
  const third=state();check(third.partitions.reads===1&&third.partitions.reused===1&&snap()===full,'re-admit');
  document.querySelector('[data-action="right"]').click();check(state().camera.x===1,'move');
- await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,frames:[full,snap()],controls:5,userAgent:navigator.userAgent})});
+ const rightFrame=snap(),auto=document.querySelector('#open-stream'),cap=document.querySelector('#stream-cap');
+ cap.value='1';auto.click();await wait(()=>status.textContent.includes('"revision": 4')&&!auto.disabled);
+ const autoInitial=state();check(autoInitial.streaming&&autoInitial.partitions.resident.join()==='east','automatic initial');
+ document.querySelector('[data-action="left"]').click();await wait(()=>status.textContent.includes('"revision": 5'));
+ const crossed=state();check(crossed.camera.x===-1&&crossed.partitions.resident.join()==='west'&&crossed.partitions.reads===1,'camera crossing');
+ document.querySelector('[data-action="left"]').click();await wait(()=>status.textContent.includes('"revision": 6'));
+ const stay=state();check(stay.partitions.combinedReused&&stay.partitions.reads===0,'stationary resident set');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'r',bubbles:true,cancelable:true}));await wait(()=>status.textContent.includes('"revision": 7'));
+ const reset=state();check(reset.camera.x===0&&reset.partitions.resident.join()==='east','camera reset');
+ cap.value='2';auto.click();await wait(()=>status.textContent.includes('"revision": 8')&&!auto.disabled);
+ const both=state();check(both.triangles===1356&&snap()===full,'stream full parity');
+ await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:10,userAgent:navigator.userAgent})});
 }catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({status:'FAIL',error:String(e)})});}
 """
 paths=['web/style.css','web/spatial-world.js','web/spatial-runtime.js','web/spatial-partitions.js','research/offline-r17/web/selected-browser/artifact.mjs','research/offline-r17/web/selected-navigation/perspective.mjs']
@@ -79,7 +90,7 @@ assert result['status']=='PASS',result
 checks=0
 for i,frame in enumerate(result.pop('frames')):
  b=base64.b64decode(frame.split(',',1)[1],validate=True);(out/f'frame-{i}.png').write_bytes(b)
- a=Image.open(io.BytesIO(b)).convert('RGBA');e=Image.open(baseline/f'frame-{i}.png').convert('RGBA')
+ a=Image.open(io.BytesIO(b)).convert('RGBA');e=Image.open(baseline/f'frame-{0 if i==2 else i}.png').convert('RGBA')
  assert a.size==e.size==(128,128) and a.tobytes()==e.tobytes(),f'pixel parity {i}'
  checks+=128*128
 result['pixelParity']=checks;result['artifactDigest']=pin['digest']

@@ -60,3 +60,6 @@ Open [web/spatial-world.html](web/spatial-world.html) from the repository HTTP s
 
 ## Partitioned spatial runtime (R56C.1)
 The admitted world page also accepts a trusted historical partition manifest and a selected set of ID.bin artifacts. The shared runtime reuses unchanged decoded partitions, evicts unselected partitions and renders one bounded combined scene. Manual selection only; no live federation or automatic camera streaming. For reproducible synthetic transport fixtures, use web/spatial-partition-fixture.mjs with a qualified historical world directory.
+
+## Camera-directed residency (R56C.2)
+Open the admitted spatial world page, select all catalog artifacts and choose Open camera-streamed world. The existing navigation controls now select the nearest XZ regions within the chosen resident limit and encoded-byte budget. Camera and geometry commit together; a stable resident set reuses combined decoded arrays. Manual mode remains available.

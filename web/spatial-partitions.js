@@ -42,3 +42,19 @@ export async function stagePartitions(manifest,ids,read,previous){
  }
  return {identity,manifest:m,parts,mesh:{vertices:v,triangles:t,faceRows:f,header:{indices:t.length,cell}},metrics:{resident:[...parts.keys()],encodedBytes:bytes,combinedDecodedBytes:v.byteLength+t.byteLength+f.byteLength,retainedDecodedBytes:2*(v.byteLength+t.byteLength+f.byteLength),reads,reused,evicted:[...(previous?.parts??new Map()).keys()].filter(id=>!old.has(id)||!parts.has(id))}};
 }
+
+// Deterministic nearest XZ-region policy, not a visibility or live catalog guarantee.
+export function selectResident(manifest,camera,{maxPartitions=4,maxBytes=LIMITS.bytes}={}){
+ const m=validateManifest(manifest);
+ if(!camera||!Number.isFinite(camera.x)||!Number.isFinite(camera.z)||!Number.isInteger(maxPartitions)||maxPartitions<1||maxPartitions>LIMITS.resident||!Number.isInteger(maxBytes)||maxBytes<12||maxBytes>LIMITS.bytes)throw Error('streaming policy');
+ const distance=e=>{
+  const b=e.pin.bounds;
+  const dx=Math.max(b.min[0]-camera.x,0,camera.x-b.max[0]),dz=Math.max(b.min[2]-camera.z,0,camera.z-b.max[2]);
+  return dx*dx+dz*dz;
+ };
+ const ranked=[...m.partitions].sort((a,b)=>distance(a)-distance(b)||(a.id<b.id?-1:a.id>b.id?1:0));
+ let bytes=0;const ids=[];
+ for(const e of ranked){if(ids.length===maxPartitions)break;if(bytes+e.bytes>maxBytes)break;bytes+=e.bytes;ids.push(e.id);}
+ if(!ids.length)throw Error('nearest partition exceeds streaming budget');
+ return ids.sort();
+}
