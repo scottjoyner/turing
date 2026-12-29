@@ -1,0 +1,14 @@
+test_calibration_never_inferred_or_silently_rebound (test_calibration.Calibration.test_calibration_never_inferred_or_silently_rebound) ... ok
+test_independent_digest_and_every_payload_refusal (test_calibration.Calibration.test_independent_digest_and_every_payload_refusal) ... ok
+test_symlink_and_guard_refusal_before_payload (test_calibration.Calibration.test_symlink_and_guard_refusal_before_payload) ... ok
+test_verified_generated_bundle_and_exact_transform (test_calibration.Calibration.test_verified_generated_bundle_and_exact_transform) ... ok
+test_nas_mode_cannot_be_omitted (test_ingest.Provenance.test_nas_mode_cannot_be_omitted) ... ok
+test_real_decoder_determinism_on_generated_fixture (test_ingest.Provenance.test_real_decoder_determinism_on_generated_fixture) ... ok
+test_refuses_nonvideo_and_oversized_or_symlink (test_ingest.Provenance.test_refuses_nonvideo_and_oversized_or_symlink) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.554s
+
+OK
+SYNTHETIC: four source-bound frames, eight coordinate checks, no depth or pose
+SYNTHETIC 49152 bytes, four exact frames, source unchanged
