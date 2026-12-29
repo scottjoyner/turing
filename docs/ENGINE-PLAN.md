@@ -59,3 +59,6 @@ A demo is not qualification. Report build, test, browser, device, performance, c
 ## Open decisions
 
 Partition key and rebalancing; graph identity namespace; causal/snapshot vector format; ledger technology/finality; cryptographic suite registry; coordinate reference strategy; geometry/voxel/splat formats; WASI component runtime; physics engine; model family/quantization and distribution terms.
+
+## R56 convergence — spatial vertical slice
+The browser shell now consumes the canonical selection-authority mesh export through the shared TURMESH1 codec and bounded perspective renderer (web/spatial-runtime.js). Artifact replacement is transactional, invalid input preserves the prior world, and superseded loads cannot publish. This is a historical synthetic spatial world adapter, not the final WASM scene kernel. Next: verified partition streaming and eviction, scene/graph receipts, then footage-derived worlds.

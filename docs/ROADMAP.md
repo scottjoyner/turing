@@ -31,3 +31,6 @@ Immutable manifests, reproducible extraction, calibration, pose/depth and multi-
 Read-only snapshot adapter, provenance traversal and temporal/spatial retrieval. Magnitude/Strata verifies computational evidence; agent outputs remain proposals behind host-side capability and policy gates.
 
 Not in scope until qualified: global ACID, arbitrary multi-master writes, global total ordering, unrestricted Cypher across shards, blockchain-backed graph storage, open-world scale, production reconstruction, model distribution, multiplayer or autonomous writes to fleet systems.
+
+## R56 integration checkpoint (research)
+R56A/R56B.1 canonical merge and R56B.2 browser-shell adapter advance POC 008; actual browser and local regression evidence must be recorded separately. Next gate: bounded multi-partition geometry streaming, budget/eviction and deterministic navigation across partition changes. POC 009 real footage and POC 010 live graph integration remain unqualified.

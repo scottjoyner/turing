@@ -54,3 +54,6 @@ Preserve source footage; hash-link derived assets; keep uncertainty explicit; st
 
 ## Rust WorldPackage parity
 The Rust core now parses and validates the same WorldPackage v1 and event-log contract, including duplicate-key rejection and deterministic replay. GitHub Actions qualifies rustfmt, Clippy, native tests and wasm32 compilation. The WASM module is compiled but not yet instantiated in the browser.
+
+## Admitted spatial runtime (R56B.2)
+Open [web/spatial-world.html](web/spatial-world.html) from the repository HTTP server. Load a canonical TURMESH1 artifact and its independently retained admission pin; navigate the same bounded perspective engine used by R56B.1. Historical geometry only: no live freshness, real-media, WebGL or production claim. The original synthetic tile runtime remains available.

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Loopback-only Firefox smoke of actual top-level HTML/DOM controls; no sandbox overrides."""
+import base64, hashlib, http.server, io, json, pathlib, subprocess, sys, tempfile, threading, urllib.parse
+from PIL import Image, ImageChops
+root=pathlib.Path(__file__).resolve().parent.parent
+fixture,baseline,out=map(pathlib.Path,sys.argv[1:4]);out.mkdir()
+raw=(fixture/'world.bin').read_bytes();pin=json.loads((fixture/'pin.json').read_text())
+assert hashlib.sha256(raw).hexdigest()==pin['digest']==sys.argv[4] and len(raw)<=1500000
+page=(root/'web/spatial-world.html').read_text().replace('</body>','<script type="module" src="/smoke.mjs"></script></body>')
+script=r"""
+const status=document.querySelector('#spatial-status'),file=document.querySelector('#world-file'),pin=document.querySelector('#world-pin'),button=document.querySelector('#load-world'),canvas=document.querySelector('#spatial-view');
+const wait=async pred=>{for(let i=0;i<250;i++){if(pred())return;await new Promise(r=>setTimeout(r,20));}throw Error('DOM state timeout');};
+const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+const setFile=bytes=>{const dt=new DataTransfer();dt.items.add(new File([bytes],'world.bin'));file.files=dt.files;};
+const snap=()=>canvas.toDataURL('image/png');
+try{
+ const bytes=new Uint8Array(await (await fetch('/world.bin')).arrayBuffer()),trusted=await (await fetch('/pin.json')).json();
+ setFile(bytes);pin.value=JSON.stringify(trusted);button.click();
+ await wait(()=>status.textContent.includes('"loaded": true')&&!button.disabled);
+ const opened=JSON.parse(status.textContent),first=snap();check(opened.digest===trusted.digest&&opened.triangles===1356,'opened mesh');
+ document.querySelector('[data-action="right"]').click();const right=JSON.parse(status.textContent),second=snap();check(right.camera.x===1,'button movement');
+ const bad=bytes.slice();bad[bad.length-1]^=1;setFile(bad);button.click();await wait(()=>status.textContent.includes('artifact digest')&&!button.disabled);check(snap()===second,'rejected load changed pixels');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'r',bubbles:true,cancelable:true}));const reset=JSON.parse(status.textContent);check(reset.camera.x===0&&snap()===first,'keyboard reset');
+ await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',opened,right,reset,frames:[first,second],controls:4,userAgent:navigator.userAgent})});
+}catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({status:'FAIL',error:String(e)})});}
+"""
+paths=['web/style.css','web/spatial-world.js','web/spatial-runtime.js','research/offline-r17/web/selected-browser/artifact.mjs','research/offline-r17/web/selected-navigation/perspective.mjs']
+files={'/'+p:(root/p).read_bytes() for p in paths}
+files.update({'/web/spatial-world.html':page.encode(),'/smoke.mjs':script.encode(),'/world.bin':raw,'/pin.json':json.dumps(pin).encode()})
+done=threading.Event();result={}
+class Handler(http.server.BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def do_GET(self):
+  path=urllib.parse.urlsplit(self.path).path
+  if path not in files:self.send_error(404);return
+  b=files[path];self.send_response(200);self.send_header('Content-Length',str(len(b)));self.send_header('Content-Type','text/html' if path.endswith('.html') else 'text/css' if path.endswith('.css') else 'text/javascript' if path.endswith(('.js','.mjs')) else 'application/octet-stream')
+  self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:");self.end_headers();self.wfile.write(b)
+ def do_POST(self):
+  n=int(self.headers.get('Content-Length','0'))
+  if self.path!='/report' or done.is_set() or not 1<=n<=1000000:self.send_error(400);return
+  result.update(json.loads(self.rfile.read(n)));self.send_response(204);self.end_headers();done.set()
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+try:
+ with tempfile.TemporaryDirectory(prefix='turing-root-firefox-') as profile,(out/'firefox.log').open('wb') as log:
+  proc=subprocess.Popen(['/usr/local/bin/firefox','--headless','--no-remote','--profile',profile,f'http://127.0.0.1:{server.server_port}/web/spatial-world.html'],stdout=log,stderr=subprocess.STDOUT)
+  try:
+   if not done.wait(35):raise RuntimeError('browser report timeout')
+  finally:
+   proc.terminate()
+   try:proc.wait(timeout=10)
+   except subprocess.TimeoutExpired:proc.kill();proc.wait()
+finally:server.shutdown();server.server_close()
+assert result['status']=='PASS',result
+checks=0
+for i,frame in enumerate(result.pop('frames')):
+ b=base64.b64decode(frame.split(',',1)[1],validate=True);(out/f'frame-{i}.png').write_bytes(b)
+ a=Image.open(io.BytesIO(b)).convert('RGBA');e=Image.open(baseline/f'frame-{i}.png').convert('RGBA')
+ assert a.size==e.size==(128,128) and a.tobytes()==e.tobytes(),f'pixel parity {i}'
+ checks+=128*128
+result['pixelParity']=checks;result['artifactDigest']=pin['digest']
+(out/'report.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))

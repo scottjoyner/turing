@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "opened": {
+    "loaded": true,
+    "revision": 1,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356
+  },
+  "right": {
+    "loaded": true,
+    "revision": 1,
+    "camera": {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356
+  },
+  "reset": {
+    "loaded": true,
+    "revision": 1,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356
+  },
+  "controls": 4,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "pixelParity": 32768,
+  "artifactDigest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c"
+}
