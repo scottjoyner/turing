@@ -1,0 +1,17 @@
+TAP version 13
+# {"artifactBytes":26351,"typedBytes":25776,"overhead":575,"digest":"34c189ec0639197b84d405b8e778c92e60f7e625ee867672102a754b568496b3","faces":678,"vertices":680}
+# Subtest: R56A portable artifact: actual selected mesh, detached typed parity and refusal controls
+ok 1 - R56A portable artifact: actual selected mesh, detached typed parity and refusal controls
+  ---
+  duration_ms: 929.298594
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 981.943851

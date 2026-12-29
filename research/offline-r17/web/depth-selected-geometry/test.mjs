@@ -1,3 +1,4 @@
+import {decodeMesh} from '../selected-browser/artifact.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
@@ -111,4 +112,45 @@ test('operation-scoped view reuse: paired exact geometry, admission work, budget
  await assert.rejects(s.mesh(m,p.intent,f,a.catalogHead,{...bounds,strategy:'reuse'}),/completed selection/);
  await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}),/stale/);
  console.log(JSON.stringify({pairedCases:results}));
+}));
+
+test('R56A portable artifact: actual selected mesh, detached typed parity and refusal controls',()=>dirs(async(c,m)=>{
+ const s=await op(c,genesis(),true);let h=genesis(),f=genesis();
+ for(const [i,shift] of [[0,0,0],[.25,0,.125],[0,-.25,.25]].entries()){
+  const p=await s.select(await input(f,7710+i,shift),h,f),r=await s.commit(p.objectDigest,p.intent);h=r.completion;f=r.head;
+ }
+ const a=await s.publishCatalog(m,h,f),mesh=await s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'baseline'});
+ const p=await s.meshArtifact(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'});
+ const receipt={selection:h,frame:f,catalog:a.catalogHead,stateHash:a.stateHash,objectDigest:a.objectDigest};
+ const pin={digest:p.pin.digest,receipt,bounds:{min:bounds.min,max:bounds.max}};
+ assert.deepEqual(p.pin,pin);
+ const decoded=await decodeMesh(p.bytes,pin);
+ for(const k of ['vertices','triangles','faceRows'])assert.deepEqual(decoded[k],mesh[k]);
+ const again=await s.meshArtifact(m,h,f,a.catalogHead,{...bounds,strategy:'baseline'});assert.equal(again.pin.digest,p.pin.digest);assert.deepEqual(again.bytes,p.bytes);
+ const bad=p.bytes.slice();bad[bad.length-1]^=1;
+ await assert.rejects(decodeMesh(bad,pin),/artifact digest/);
+ const rehash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+ await assert.rejects(decodeMesh(bad,{...pin,digest:await rehash(bad)}),/face bounds|face order|triangle geometry/);
+ await assert.rejects(decodeMesh(p.bytes,{...pin,receipt:{...receipt,objectDigest:'a'.repeat(64)}}),/receipt or header mismatch/);
+ const inputBuffer=Buffer.from(p.bytes),pendingDecode=decodeMesh(inputBuffer,pin);inputBuffer.fill(0);assert.deepEqual((await pendingDecode).vertices,mesh.vertices);
+ await assert.rejects(decodeMesh(p.bytes.slice(0,-1),{...pin,digest:await rehash(p.bytes.slice(0,-1))}),/length/);
+ const pending=await s.select(await input(f,9921,[0,0,0]),h,f);
+ await assert.rejects(s.meshArtifact(m,pending.intent,f,a.catalogHead,bounds),/completed selection/);
+ await assert.rejects(s.meshArtifact(m,h,f,a.catalogHead,bounds),/stale/);
+ // Detached historical artifact remains readable only against its exact old pins.
+ assert.deepEqual((await decodeMesh(p.bytes,pin)).faceRows,mesh.faceRows);
+ console.log(JSON.stringify({artifactBytes:p.bytes.length,typedBytes:mesh.metrics.payloadBytes,overhead:p.bytes.length-mesh.metrics.payloadBytes,digest:p.pin.digest,faces:mesh.metrics.faces,vertices:mesh.metrics.vertices}));
+}));
+test('authority-admitted mesh exports exact browser artifact and independent silhouette oracle',()=>dirs(async(c,m)=>{
+ const s=await op(c,genesis(),true),g=genesis(),p=await s.select(await input(g,7811,[0,0,0]),g,g),r=await s.commit(p.objectDigest,p.intent);
+ const a=await s.publishCatalog(m,r.completion,r.head),b={min:[-16,-16,8],max:[16,16,24]},v=await s.mesh(m,r.completion,r.head,a.catalogHead,{...b,strategy:'reuse'});
+ const {packGeometry,parseGeometry}=await import('../depth-browser-artifact/artifact.mjs'),packed=await packGeometry(v),decoded=await parseGeometry(packed.payload,packed.receipt,packed.receiptDigest,v);
+ assert.deepEqual(decoded.vertices,v.vertices);assert.deepEqual(decoded.triangles,v.triangles);
+ const raw=JSON.parse(await readFile(join(c.journal.dir,'frame-01.json'),'utf8')),frame=parse(new Uint8Array(Buffer.from(raw.frame,'base64'))),points=new Set();
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(frame.depth[y*64+x])points.add([Math.floor((2*x-63)/8),Math.floor((2*y-63)/8)].join(','));
+ // Independent top-down silhouette at four pixels per lattice cell; actual GPU readback still requires browser.
+ const expected=new Uint8Array(128*128);for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(points.has([Math.floor(x/4)-16,Math.floor(y/4)-16].join(',')))expected[y*128+x]=1;
+ const fixture={payload:Buffer.from(packed.payload).toString('base64'),receipt:Buffer.from(packed.receipt).toString('base64'),receiptPin:packed.receiptDigest,identity:{selection:v.selection,frame:v.frame,catalog:v.head,stateHash:v.stateHash,objectDigest:v.objectDigest},bounds:b,size:128,expected:Buffer.from(expected).toString('base64')};
+ if(process.env.TURING_R56_FIXTURE){const {writeFile}=await import('node:fs/promises');await writeFile(process.env.TURING_R56_FIXTURE,JSON.stringify(fixture),{flag:'wx',mode:0o600});}
+ console.log(JSON.stringify({artifactBytes:packed.payload.length,vertices:decoded.vertices.length/3,triangles:decoded.triangles.length/3,expectedLitPixels:expected.reduce((a,b)=>a+b,0),receiptPin:packed.receiptDigest}));
 }));

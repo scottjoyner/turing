@@ -23,7 +23,7 @@ export async function encodeMesh(mesh,region){
  return {bytes:out,pin:{digest:await sha(out),receipt:r,bounds:b}};
 }
 export async function decodeMesh(bytes,expected){
- if(!(bytes instanceof Uint8Array)||!(bytes.buffer instanceof ArrayBuffer)||bytes.length<12||bytes.length>MAX)throw Error('artifact budget');const b=bytes.slice(),r=receipt(expected?.receipt??{}),region=bounds(expected?.bounds),hash=pin(expected?.digest);
+ if(!(bytes instanceof Uint8Array)||!(bytes.buffer instanceof ArrayBuffer)||bytes.length<12||bytes.length>MAX)throw Error('artifact budget');const b=new Uint8Array(bytes),r=receipt(expected?.receipt??{}),region=bounds(expected?.bounds),hash=pin(expected?.digest);
  if(await sha(b)!==hash)throw Error('artifact digest');if(dec.decode(b.subarray(0,8))!==MAGIC)throw Error('magic');const dv=new DataView(b.buffer),n=dv.getUint32(8,true);if(n<1||n>2048||n+12>b.length)throw Error('header length');const raw=dec.decode(b.subarray(12,12+n)),x=JSON.parse(raw),h={version:1,receipt:receipt(x.receipt),bounds:bounds(x.bounds),cell:x.cell,vertices:x.vertices,faces:x.faces,indices:x.indices};
  if(!eq(h,x)||JSON.stringify(h)!==raw||!eq(h.receipt,r)||!eq(h.bounds,region)||!Number.isFinite(h.cell)||h.cell<.125||h.cell>4||Math.fround(h.cell)!==h.cell)throw Error('receipt or header mismatch');if(12+n+sizes(h)!==b.length)throw Error('artifact length');
  let at=12+n;const v=new Int16Array(h.vertices*3),t=new Uint32Array(h.indices),f=new Int16Array(h.faces*4);for(let i=0;i<v.length;i++,at+=2)v[i]=dv.getInt16(at,true);for(let i=0;i<t.length;i++,at+=4)t[i]=dv.getUint32(at,true);for(let i=0;i<f.length;i++,at+=2)f[i]=dv.getInt16(at,true);geometry(h,v,t,f);return {header:h,vertices:v,triangles:t,faceRows:f};

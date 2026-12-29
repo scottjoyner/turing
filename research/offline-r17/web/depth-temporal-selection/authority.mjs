@@ -1,3 +1,4 @@
+import {encodeMesh} from '../selected-browser/artifact.mjs';
 // Additive local evidence selection authority. Existing frame journal unchanged.
 import {open,lstat,realpath,opendir,link,unlink} from 'node:fs/promises';
 import {constants as C} from 'node:fs';
@@ -166,5 +167,5 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work,...(strategy==='reuse'?{reuse:{scope:'single-lock-operation',admissionRestorations:1,additionalMeshRestorations:0}}:{})};
   });
  }
- return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,minimumSelection:()=>({...observed})});
+ return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,meshArtifact:async(spec,h,f,ch,b)=>{const bounds={...b,min:[...b.min],max:[...b.max]};return encodeMesh(await mesh(spec,h,f,ch,bounds),bounds);},minimumSelection:()=>({...observed})});
 }
