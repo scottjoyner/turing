@@ -40,3 +40,6 @@ Explicit resident-set loading, reuse, eviction and atomic failure behavior imple
 
 ## R56C.2 integration gate
 Camera-directed automatic residency and transactional movement implemented in the existing browser engine. The renderer and TURMESH1 contracts remain canonical. Remaining: peak memory measurement, larger worlds, visibility/LOD planning, authoritative catalog publication, graph-native receipts and real footage. Nearest-region selection may omit visible geometry and is a bounded research policy, not a completeness guarantee.
+
+## R56C.3 integration gate
+Lossless compressed transport and staging economics implemented in the canonical browser runtime. Raw and gzip transport qualified against the same historical fixture and previous reference frames. Next R56C.4: coherent authority-issued catalog vector, then graph-native scene receipts and measured planning economics. Peak process memory, geometric compression, full visibility, real media and production remain unqualified.

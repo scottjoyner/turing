@@ -63,3 +63,6 @@ The admitted world page also accepts a trusted historical partition manifest and
 
 ## Camera-directed residency (R56C.2)
 Open the admitted spatial world page, select all catalog artifacts and choose Open camera-streamed world. The existing navigation controls now select the nearest XZ regions within the chosen resident limit and encoded-byte budget. Camera and geometry commit together; a stable resident set reuses combined decoded arrays. Manual mode remains available.
+
+## Compressed partition transport (R56C.3)
+The same spatial application accepts raw ID.bin or gzip ID.bin.gz partition artifacts. Trusted manifest entries optionally declare transport: {codec: "gzip", bytes: N}; bytes still denotes the canonical uncompressed length. The fixture generator accepts a third argument gzip and retains raw transport when compression is not beneficial. The canonical TURMESH1 digest and receipt are checked after bounded expansion.

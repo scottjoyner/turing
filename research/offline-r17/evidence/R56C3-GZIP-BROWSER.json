@@ -1,0 +1,251 @@
+{
+  "status": "PASS",
+  "first": {
+    "loaded": true,
+    "revision": 1,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356,
+    "partitions": {
+      "resident": [
+        "east",
+        "west"
+      ],
+      "encodedBytes": 27181,
+      "combinedDecodedBytes": 26028,
+      "retainedDecodedBytes": 52056,
+      "reads": 2,
+      "reused": 0,
+      "transportReadBytes": 9315,
+      "canonicalReadBytes": 27181,
+      "expandedReads": 2,
+      "newDecodedBytes": 26028,
+      "stagingDecodedBytes": 52056,
+      "evicted": []
+    },
+    "streaming": false
+  },
+  "second": {
+    "loaded": true,
+    "revision": 2,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 736,
+    "partitions": {
+      "resident": [
+        "east"
+      ],
+      "encodedBytes": 14692,
+      "combinedDecodedBytes": 14116,
+      "retainedDecodedBytes": 28232,
+      "reads": 0,
+      "reused": 1,
+      "transportReadBytes": 0,
+      "canonicalReadBytes": 0,
+      "expandedReads": 0,
+      "newDecodedBytes": 0,
+      "stagingDecodedBytes": 66172,
+      "evicted": [
+        "west"
+      ]
+    },
+    "streaming": false
+  },
+  "third": {
+    "loaded": true,
+    "revision": 3,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356,
+    "partitions": {
+      "resident": [
+        "east",
+        "west"
+      ],
+      "encodedBytes": 27181,
+      "combinedDecodedBytes": 26028,
+      "retainedDecodedBytes": 52056,
+      "reads": 1,
+      "reused": 1,
+      "transportReadBytes": 4273,
+      "canonicalReadBytes": 12489,
+      "expandedReads": 1,
+      "newDecodedBytes": 11912,
+      "stagingDecodedBytes": 66172,
+      "evicted": []
+    },
+    "streaming": false
+  },
+  "autoInitial": {
+    "loaded": true,
+    "revision": 4,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 736,
+    "partitions": {
+      "resident": [
+        "east"
+      ],
+      "encodedBytes": 14692,
+      "combinedDecodedBytes": 14116,
+      "retainedDecodedBytes": 28232,
+      "reads": 0,
+      "reused": 1,
+      "transportReadBytes": 0,
+      "canonicalReadBytes": 0,
+      "expandedReads": 0,
+      "newDecodedBytes": 0,
+      "stagingDecodedBytes": 66172,
+      "evicted": [
+        "west"
+      ]
+    },
+    "streaming": true
+  },
+  "crossed": {
+    "loaded": true,
+    "revision": 5,
+    "camera": {
+      "x": -1,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 620,
+    "partitions": {
+      "resident": [
+        "west"
+      ],
+      "encodedBytes": 12489,
+      "combinedDecodedBytes": 11912,
+      "retainedDecodedBytes": 23824,
+      "reads": 1,
+      "reused": 0,
+      "transportReadBytes": 4273,
+      "canonicalReadBytes": 12489,
+      "expandedReads": 1,
+      "newDecodedBytes": 11912,
+      "stagingDecodedBytes": 52056,
+      "evicted": [
+        "east"
+      ]
+    },
+    "streaming": true
+  },
+  "stay": {
+    "loaded": true,
+    "revision": 6,
+    "camera": {
+      "x": -2,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 620,
+    "partitions": {
+      "resident": [
+        "west"
+      ],
+      "encodedBytes": 12489,
+      "combinedDecodedBytes": 11912,
+      "retainedDecodedBytes": 23824,
+      "reads": 0,
+      "reused": 1,
+      "transportReadBytes": 0,
+      "canonicalReadBytes": 0,
+      "expandedReads": 0,
+      "newDecodedBytes": 0,
+      "stagingDecodedBytes": 23824,
+      "evicted": [],
+      "combinedReused": true
+    },
+    "streaming": true
+  },
+  "reset": {
+    "loaded": true,
+    "revision": 7,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 736,
+    "partitions": {
+      "resident": [
+        "east"
+      ],
+      "encodedBytes": 14692,
+      "combinedDecodedBytes": 14116,
+      "retainedDecodedBytes": 28232,
+      "reads": 1,
+      "reused": 0,
+      "transportReadBytes": 5042,
+      "canonicalReadBytes": 14692,
+      "expandedReads": 1,
+      "newDecodedBytes": 14116,
+      "stagingDecodedBytes": 52056,
+      "evicted": [
+        "west"
+      ]
+    },
+    "streaming": true
+  },
+  "both": {
+    "loaded": true,
+    "revision": 8,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    "digest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c",
+    "triangles": 1356,
+    "partitions": {
+      "resident": [
+        "east",
+        "west"
+      ],
+      "encodedBytes": 27181,
+      "combinedDecodedBytes": 26028,
+      "retainedDecodedBytes": 52056,
+      "reads": 1,
+      "reused": 1,
+      "transportReadBytes": 4273,
+      "canonicalReadBytes": 12489,
+      "expandedReads": 1,
+      "newDecodedBytes": 11912,
+      "stagingDecodedBytes": 66172,
+      "evicted": []
+    },
+    "streaming": true
+  },
+  "controls": 10,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "pixelParity": 49152,
+  "artifactDigest": "3414f98ba79d3b0f1476aeffb2e6b7576ebfc0f6fdf08b25f6042de5d739910c"
+}

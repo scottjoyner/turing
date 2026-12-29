@@ -33,7 +33,7 @@ export function createSpatialRuntime(){
    const ids=selectResident(config.manifest,next,config.policy),old=world?.partition;
    const same=!opening&&old&&ids.length===old.parts.size&&ids.every(id=>old.parts.has(id));
    // A stationary resident set needs no decode or combined-array reconstruction.
-   const staged=same?{...old,metrics:{...old.metrics,reads:0,reused:ids.length,evicted:[],combinedReused:true}}:await stagePartitions(config.manifest,ids,config.read,old);
+   const staged=same?{...old,metrics:{...old.metrics,reads:0,reused:ids.length,transportReadBytes:0,canonicalReadBytes:0,expandedReads:0,newDecodedBytes:0,stagingDecodedBytes:old.metrics.retainedDecodedBytes,evicted:[],combinedReused:true}}:await stagePartitions(config.manifest,ids,config.read,old);
    const frame=render(staged.mesh,next);
    if(ticket!==request)throw Error('superseded world load');
    world={mesh:staged.mesh,digest:staged.manifest.id,partition:staged};stream=config;camera=next;revision++;

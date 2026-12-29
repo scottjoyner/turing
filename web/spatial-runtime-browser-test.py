@@ -26,20 +26,21 @@ try{
 """
 if len(sys.argv)>5:
  partition_dir=pathlib.Path(sys.argv[5])
+ compressed=(partition_dir/'east.bin.gz').exists()
  script=r"""
 const status=document.querySelector('#spatial-status'),file=document.querySelector('#partition-files'),manifest=document.querySelector('#partition-manifest'),button=document.querySelector('#load-partitions'),canvas=document.querySelector('#spatial-view');
 const wait=async pred=>{for(let i=0;i<250;i++){if(pred())return;await new Promise(r=>setTimeout(r,20));}throw Error('DOM state timeout');};
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const snap=()=>canvas.toDataURL('image/png');
 const state=()=>JSON.parse(status.textContent);
-const setFiles=entries=>{const dt=new DataTransfer();for(const [name,bytes] of entries)dt.items.add(new File([bytes],name+'.bin'));file.files=dt.files;};
+const setFiles=entries=>{const dt=new DataTransfer();for(const [name,bytes] of entries)dt.items.add(new File([bytes],name+'.bin'+(COMPRESSED?'.gz':'')));file.files=dt.files;};
 try{
  const m=await (await fetch('/manifest.json')).json(),east=new Uint8Array(await (await fetch('/east.bin')).arrayBuffer()),west=new Uint8Array(await (await fetch('/west.bin')).arrayBuffer());
  manifest.value=JSON.stringify(m);setFiles([['west',west],['east',east]]);button.click();await wait(()=>status.textContent.includes('"revision": 1')&&!button.disabled);
- const first=state(),full=snap();check(first.triangles===1356&&first.partitions.reads===2,'first residency');
+ const first=state(),full=snap();check(first.triangles===1356&&first.partitions.reads===2,'first residency');if(COMPRESSED)check(first.partitions.expandedReads===2&&first.partitions.transportReadBytes<first.partitions.canonicalReadBytes,'compressed transport');
  setFiles([['east',east]]);button.click();await wait(()=>status.textContent.includes('"revision": 2')&&!button.disabled);
  const second=state(),partial=snap();check(second.partitions.reused===1&&second.partitions.evicted[0]==='west'&&partial!==full,'eviction');
- const bad=west.slice();bad[bad.length-1]^=1;setFiles([['east',east],['west',bad]]);button.click();await wait(()=>status.textContent.includes('artifact digest')&&!button.disabled);check(snap()===partial,'failed replacement changed pixels');
+ const bad=west.slice();bad[bad.length-1]^=1;setFiles([['east',east],['west',bad]]);button.click();await wait(()=>status.textContent.includes('Retained state:')&&!button.disabled);check(snap()===partial,'failed replacement changed pixels');
  setFiles([['east',east],['west',west]]);button.click();await wait(()=>status.textContent.includes('"revision": 3')&&!button.disabled);
  const third=state();check(third.partitions.reads===1&&third.partitions.reused===1&&snap()===full,'re-admit');
  document.querySelector('[data-action="right"]').click();check(state().camera.x===1,'move');
@@ -57,11 +58,12 @@ try{
  await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:10,userAgent:navigator.userAgent})});
 }catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({status:'FAIL',error:String(e)})});}
 """
+if len(sys.argv)>5:script='const COMPRESSED='+str(compressed).lower()+';\n'+script
 paths=['web/style.css','web/spatial-world.js','web/spatial-runtime.js','web/spatial-partitions.js','research/offline-r17/web/selected-browser/artifact.mjs','research/offline-r17/web/selected-navigation/perspective.mjs']
 files={'/'+p:(root/p).read_bytes() for p in paths}
 files.update({'/web/spatial-world.html':page.encode(),'/smoke.mjs':script.encode(),'/world.bin':raw,'/pin.json':json.dumps(pin).encode()})
 if len(sys.argv)>5:
- for f in ['manifest.json','east.bin','west.bin']:files['/'+f]=(partition_dir/f).read_bytes()
+ for f in ['manifest.json','east.bin','west.bin']:files['/'+f]=(partition_dir/(f+'.gz' if compressed and f.endswith('.bin') else f)).read_bytes()
 done=threading.Event();result={}
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,*args):pass

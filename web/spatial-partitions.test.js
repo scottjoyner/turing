@@ -50,3 +50,19 @@ test('stream refusal preserves camera and world; concurrent navigation is fenced
  const before=r.state(),frame=r.draw().pixels;block=true;const p=r.navigateStreamed('right');
  await assert.rejects(r.navigateStreamed('right'),/busy/);assert.throws(()=>r.navigate('right'),/transactional/);release();await assert.rejects(p,/digest/);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,frame);
 });
+test('compressed transport uses canonical pins and preserves exact rendered frame',async()=>{
+ const {gzipSync}=await import('node:zlib'),{m,read,all}=await sample(),a=createSpatialRuntime(),b=createSpatialRuntime();
+ const raw=await a.openStream(m,read,{maxPartitions:3}),z=structuredClone(m),compressed={};
+ for(const e of z.partitions){const bytes=gzipSync(all[e.id].data);assert.ok(bytes.length<e.bytes);compressed[e.id]=bytes;e.transport={codec:'gzip',bytes:bytes.length};}
+ const packed=await b.openStream(z,async(id,n)=>{assert.equal(n,compressed[id].length);return compressed[id];},{maxPartitions:3});
+ assert.deepEqual(packed.frame.pixels,raw.frame.pixels);assert.equal(packed.state.partitions.encodedBytes,raw.state.partitions.encodedBytes);
+ assert.equal(packed.state.partitions.expandedReads,3);assert.ok(packed.state.partitions.transportReadBytes<packed.state.partitions.canonicalReadBytes);
+ const step=await b.navigateStreamed('right');assert.equal(step.state.partitions.transportReadBytes,0);assert.equal(step.state.partitions.expandedReads,0);assert.equal(step.state.partitions.newDecodedBytes,0);assert.equal(step.state.partitions.stagingDecodedBytes,step.state.partitions.retainedDecodedBytes);assert.equal(packed.state.partitions.stagingDecodedBytes,packed.state.partitions.retainedDecodedBytes);
+});
+test('compressed expansion bound, short output and wrong canonical digest refuse transactionally',async()=>{
+ const {gzipSync}=await import('node:zlib'),{m,read,all}=await sample(),r=createSpatialRuntime();await r.loadPartitions(m,['a'],read);const before=r.state(),pixels=r.draw().pixels;
+ for(const [payload,reason] of [[new Uint8Array(all.a.data.length+1),/expanded partition budget/],[new Uint8Array(12),/expanded partition length/],[new Uint8Array(all.a.data.length),/artifact digest/]]){
+  const zip=gzipSync(payload),z=structuredClone(m);z.partitions.find(e=>e.id==='a').transport={codec:'gzip',bytes:zip.length};
+  await assert.rejects(r.loadPartitions(z,['a'],async()=>zip),reason);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,pixels);
+ }
+});
