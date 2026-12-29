@@ -1,3 +1,4 @@
+import {decodeSelectedMesh} from '../depth-mesh-artifact/artifact.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
@@ -112,3 +113,31 @@ test('operation-scoped view reuse: paired exact geometry, admission work, budget
  await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}),/stale/);
  console.log(JSON.stringify({pairedCases:results}));
 }));
+
+test('R56A portable artifact: actual selected mesh, detached typed parity and refusal controls',()=>dirs(async(c,m)=>{
+ const s=await op(c,genesis(),true);let h=genesis(),f=genesis();
+ for(const [i,shift] of [[0,0,0],[.25,0,.125],[0,-.25,.25]].entries()){
+  const p=await s.select(await input(f,7710+i,shift),h,f),r=await s.commit(p.objectDigest,p.intent);h=r.completion;f=r.head;
+ }
+ const a=await s.publishCatalog(m,h,f),mesh=await s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'baseline'});
+ const p=await s.meshArtifact(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'});
+ const receipt={selection:h,frame:f,catalog:a.catalogHead,stateHash:a.stateHash,objectDigest:a.objectDigest,min:bounds.min,max:bounds.max,cell:mesh.cell};
+ assert.deepEqual(p.receipt,receipt);
+ const decoded=await decodeSelectedMesh(p.bytes,{digest:p.digest,receipt});
+ for(const k of ['vertices','triangles','faceRows'])assert.deepEqual(decoded[k],mesh[k]);
+ const again=await s.meshArtifact(m,h,f,a.catalogHead,{...bounds,strategy:'baseline'});assert.equal(again.digest,p.digest);assert.deepEqual(again.bytes,p.bytes);
+ const bad=p.bytes.slice();bad[bad.length-1]^=1;
+ await assert.rejects(decodeSelectedMesh(bad,{digest:p.digest,receipt}),/artifact digest/);
+ const rehash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+ await assert.rejects(decodeSelectedMesh(bad,{digest:await rehash(bad),receipt}),/face order|topology/);
+ await assert.rejects(decodeSelectedMesh(p.bytes,{digest:p.digest,receipt:{...receipt,objectDigest:'a'.repeat(64)}}),/receipt mismatch/);
+ await assert.rejects(decodeSelectedMesh(p.bytes,{digest:p.digest,receipt,maxBytes:p.bytes.length-1}),/budget/);
+ await assert.rejects(decodeSelectedMesh(p.bytes.slice(0,-1),{digest:await rehash(p.bytes.slice(0,-1)),receipt}),/shape/);
+ const pending=await s.select(await input(f,9921,[0,0,0]),h,f);
+ await assert.rejects(s.meshArtifact(m,pending.intent,f,a.catalogHead,bounds),/completed selection/);
+ await assert.rejects(s.meshArtifact(m,h,f,a.catalogHead,bounds),/stale/);
+ // Detached historical artifact remains readable only against its exact old pins.
+ assert.deepEqual((await decodeSelectedMesh(p.bytes,{digest:p.digest,receipt})).faceRows,mesh.faceRows);
+ console.log(JSON.stringify({artifactBytes:p.bytes.length,typedBytes:mesh.metrics.payloadBytes,overhead:p.bytes.length-mesh.metrics.payloadBytes,digest:p.digest,faces:mesh.metrics.faces,vertices:mesh.metrics.vertices}));
+}));
+
