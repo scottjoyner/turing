@@ -3,6 +3,8 @@
 
 #[cfg(feature = "content-id")]
 pub mod content_id;
+#[cfg(feature = "content-id")]
+pub mod chunk_store;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WorldPosition {
