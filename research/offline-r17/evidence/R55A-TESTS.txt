@@ -1,0 +1,19 @@
+test_binding_and_convention_refusals (test_package.Packaging.test_binding_and_convention_refusals) ... ok
+test_cross_language_wire_and_wasm_projection (test_package.Packaging.test_cross_language_wire_and_wasm_projection) ... ok
+test_invalid_depth_pose_and_fp32 (test_package.Packaging.test_invalid_depth_pose_and_fp32) ... ok
+test_tampered_rgb_refuses_package (test_package.Packaging.test_tampered_rgb_refuses_package) ... ok
+test_calibration_never_inferred_or_silently_rebound (test_calibration.Calibration.test_calibration_never_inferred_or_silently_rebound) ... ok
+test_independent_digest_and_every_payload_refusal (test_calibration.Calibration.test_independent_digest_and_every_payload_refusal) ... ok
+test_symlink_and_guard_refusal_before_payload (test_calibration.Calibration.test_symlink_and_guard_refusal_before_payload) ... ok
+test_verified_generated_bundle_and_exact_transform (test_calibration.Calibration.test_verified_generated_bundle_and_exact_transform) ... ok
+test_nas_mode_cannot_be_omitted (test_ingest.Provenance.test_nas_mode_cannot_be_omitted) ... ok
+test_real_decoder_determinism_on_generated_fixture (test_ingest.Provenance.test_real_decoder_determinism_on_generated_fixture) ... ok
+test_refuses_nonvideo_and_oversized_or_symlink (test_ingest.Provenance.test_refuses_nonvideo_and_oversized_or_symlink) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.733s
+
+OK
+{"frames":4,"wireBytes":65920,"wireParity":4,"analyticSamples":28,"accepted":24,"occupied":24,"wasmModuleHash":"fd9c6e1df9d25c48b3896ff2e92667629110da6a0865a3656778ccb3fd16ef32"}
+SYNTHETIC: four source-bound frames, eight coordinate checks, no depth or pose
+SYNTHETIC 49152 bytes, four exact frames, source unchanged
