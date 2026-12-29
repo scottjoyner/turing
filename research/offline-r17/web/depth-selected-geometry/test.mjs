@@ -70,3 +70,45 @@ test('genesis, unrelated catalog, aliased directory and missing selected evidenc
  await assert.rejects(s.mesh(m2,r.completion,r.head,unrelated,bounds),/catalog selection mismatch/);
  const path=join(c.evidenceDir,'estimate-'+p.objectDigest+'.json');await rm(path);await assert.rejects(s.publishCatalog(m,r.completion,r.head),/ENOENT/);
 }));
+
+test('operation-scoped view reuse: paired exact geometry, admission work, budgets and corruption',()=>dirs(async(c,m)=>{
+ const s=await op(c,genesis(),true);let h=genesis(),f=genesis();const points=new Set(),objects=[];
+ for(const [i,shift] of [[0,0,0],[.25,0,.125],[0,-.25,.25]].entries()){
+  const p=await s.select(await input(f,7710+i,shift),h,f),r=await s.commit(p.objectDigest,p.intent);h=r.completion;f=r.head;objects.push(p.objectDigest);
+  const raw=JSON.parse(await readFile(join(c.journal.dir,'frame-'+String(f.seq).padStart(2,'0')+'.json'),'utf8')),frame=parse(new Uint8Array(Buffer.from(raw.frame,'base64')));
+  for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(frame.depth[y*64+x]){
+   assert.equal(frame.depth[y*64+x],2);points.add([Math.floor((2*x-63)/8+shift[0]*8),Math.floor((2*y-63)/8+shift[1]*8),16+shift[2]*8].join(','));
+  }
+ }
+ const a=await s.publishCatalog(m,h,f),cases=[
+ ['broad',bounds],['single-core',{min:[0,0,16],max:[8,8,24]}],
+ ['crop',{min:[-3,-2,16],max:[4,5,18]}],
+ ['empty-local',{min:[32,32,32],max:[48,48,40]}],
+ ['partition-edge',{min:[120,-8,8],max:[136,8,16]}],
+ ['outside',{min:[128,128,128],max:[136,136,136]}]];
+ const results=[];
+ for(const [name,b] of cases){
+  const times={baseline:[],reuse:[]};let baseline,optimized;
+  for(let i=0;i<3;i++)for(const strategy of i%2?['reuse','baseline']:['baseline','reuse']){
+   const start=performance.now(),v=await s.mesh(m,h,f,a.catalogHead,{...b,strategy});times[strategy].push(performance.now()-start);
+   if(strategy==='baseline')baseline=v;else optimized=v;
+   assert.deepEqual(Array.from({length:v.faceRows.length/4},(_,k)=>Array.from(v.faceRows.subarray(k*4,k*4+4))),oracle(points,b));
+  }
+  for(const k of ['vertices','triangles','faceRows','admission','head','selection','frame','stateHash','objectDigest','cell'])assert.deepEqual(optimized[k],baseline[k]);
+  assert.deepEqual({...optimized.metrics,partitionVerifications:baseline.metrics.partitionVerifications},baseline.metrics);
+  assert.equal(optimized.metrics.partitionVerifications,0);assert.equal(optimized.reuse.admissionRestorations,1);
+  results.push({name,faces:baseline.metrics.faces,baselineRestorations:1+baseline.metrics.partitionVerifications,reuseRestorations:1,...times});
+ }
+ await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'unknown'}),/mesh strategy/);
+ for(const b of [{...bounds,tileLimit:1},{...bounds,faceLimit:1},{...bounds,vertexLimit:1}]){
+  for(const strategy of ['baseline','reuse'])await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...b,strategy}),/capacity/);
+ }
+ const pth=join(c.evidenceDir,'estimate-'+objects[0]+'.json'),old=await readFile(pth),bad=Buffer.from(old);bad[3]^=1;await writeFile(pth,bad);
+ try{await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}),/selected evidence digest/);}finally{await writeFile(pth,old);}
+ const cp=join(c.dir,'checkpoint-'+String(f.seq).padStart(2,'0')+'-'+f.tag+'.bin'),raw=await readFile(cp),broken=Buffer.from(raw);broken[88]^=1;await writeFile(cp,broken);
+ try{await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}));}finally{await writeFile(cp,raw);}
+ const p=await s.select(await input(f,9921,[0,0,0]),h,f);
+ await assert.rejects(s.mesh(m,p.intent,f,a.catalogHead,{...bounds,strategy:'reuse'}),/completed selection/);
+ await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}),/stale/);
+ console.log(JSON.stringify({pairedCases:results}));
+}));

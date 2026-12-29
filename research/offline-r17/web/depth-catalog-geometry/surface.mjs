@@ -7,7 +7,10 @@ const inside=(x,y,z,min,max)=>x>=min[0]&&x<max[0]&&y>=min[1]&&y<max[1]&&z>=min[2
 // Faces are owned by occupied voxels in the requested core. A one-voxel halo
 // provides neighboring occupancy, including across tile seams. No crop caps.
 export async function openCatalogSurface(config){
- const view=await openLargeCatalog(config);
+ return surfaceFromView(await openLargeCatalog(config));
+}
+// Pure geometry adapter; the caller owns authentication and lifetime of view.
+export function surfaceFromView(view){
  async function surface({min,max,faceLimit=MAX_FACES,haloLimit=MAX_VOXELS}={}){
   if(!valid(min)||!valid(max)||min.some((v,i)=>v>=max[i])||!Number.isInteger(faceLimit)||faceLimit<1||faceLimit>MAX_FACES||!Number.isInteger(haloLimit)||haloLimit<1||haloLimit>MAX_VOXELS)throw Error('surface bounds or budget');
   min=[...min];max=[...max];

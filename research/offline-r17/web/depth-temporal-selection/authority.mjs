@@ -9,7 +9,8 @@ import {openEvidenceFusion} from '../depth-temporal-evidence/evidence.mjs';
 import {createJournal} from '../depth-large-resume/journal.mjs';
 import {createStore} from '../depth-large-store/store.mjs';
 import {publishLargeCatalog,openLargeCatalog} from '../depth-large-catalog/catalog.mjs';
-import {openCatalogMesh} from '../depth-catalog-mesh/mesh.mjs';
+import {openCatalogMesh,meshFromSurface} from '../depth-catalog-mesh/mesh.mjs';
+import {surfaceFromView} from '../depth-catalog-geometry/surface.mjs';
 const SHA=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9_-]{1,64}$/,enc=new TextEncoder(),MAX=32;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -117,7 +118,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    if(!same(entry.record,r.head)||entry.record.prev!==r.parent.tag||payload[3]!==r.frameDigest||payload[5]!==r.stateHash)throw Error('selected history binding');
    journalBytes+=raw.length;
   }
-  return {a,state,work:{selectedObjects:a.history.length,evidenceBytes,journalBytes,admissionProjectedSamples:v.metrics().projectedSamples,estimatorExecutions:0}};
+  return {a,state,view:v,work:{selectedObjects:a.history.length,evidenceBytes,journalBytes,admissionProjectedSamples:v.metrics().projectedSamples,estimatorExecutions:0}};
  }
  function catalogInput(v){
   if(!v?.key||v.key===control.key||v.key===config.journal.key||typeof v.dir!=='string'||typeof v.stream!=='string'||!ID.test(v.stream)||v.stream===control.stream||v.stream===config.journal.stream)throw Error('distinct catalog configuration');
@@ -143,13 +144,26 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
   if(ch.seq!==1)throw Error('catalog receipt');
   const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
   if(!bounds||!valid(bounds.min)||!valid(bounds.max))throw Error('mesh bounds');
+  const strategy=bounds.strategy??'baseline';if(strategy!=='baseline'&&strategy!=='reuse')throw Error('mesh strategy');
   const b={min:[...bounds.min],max:[...bounds.max],tileLimit:bounds.tileLimit,faceLimit:bounds.faceLimit,vertexLimit:bounds.vertexLimit};
   return locked(async()=>{const r=await completedSnapshot(h,f),d=await catalogConfig(cfg,f,r.state),options={...d.options,expectedHead:ch};
    const catalog=await openLargeCatalog(options),m=catalog.manifest();
    if(m.cell!==r.state.cell||!eq(m.partitions,[d.partition]))throw Error('catalog selection mismatch');
-   const out=await (await openCatalogMesh(options)).mesh(b);
+   let out;
+   if(strategy==='baseline')out=await (await openCatalogMesh(options)).mesh(b);
+   else{
+    // The single origin partition's exact view was already restored and verified
+    // in completedSnapshot under this operation's selection lock. No view escapes.
+    const local={manifest:()=>structuredClone(m),query:async({min,max,limit})=>{
+     const lo=min.map(x=>Math.max(-128,x)),hi=max.map(x=>Math.min(128,x));
+     if(lo.some((x,i)=>x>=hi[i]))return {head:{...ch},voxels:[],verifiedPartitions:0,scannedChunks:0,scannedCounters:0,projectedSamples:0};
+     const q=r.view.query({min:lo,max:hi,limit});
+     return {head:{...ch},voxels:q.voxels,verifiedPartitions:0,scannedChunks:q.scannedChunks,scannedCounters:q.scannedCounters,projectedSamples:0};
+    }};
+    out=await meshFromSurface(surfaceFromView(local),ch).mesh(b);
+   }
    if(!eq(await identity(d.id[0]),d.id))throw Error('catalog identity changed');await check();
-   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work};
+   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work,...(strategy==='reuse'?{reuse:{scope:'single-lock-operation',admissionRestorations:1,additionalMeshRestorations:0}}:{})};
   });
  }
  return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,minimumSelection:()=>({...observed})});
