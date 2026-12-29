@@ -1,0 +1,35 @@
+TAP version 13
+# {"action":"reset","c":{"x":0,"y":0,"z":0,"yaw":0},"checks":1024,"covered":467,"maxError":6.938893903907228e-18,"visits":61408}
+# {"action":"right","c":{"x":1,"y":0,"z":0,"yaw":0},"checks":1024,"covered":465,"maxError":6.938893903907228e-18,"visits":60978}
+# {"action":"forward","c":{"x":1,"y":0,"z":1,"yaw":0},"checks":1024,"covered":532,"maxError":1.3877787807814457e-17,"visits":68832}
+# {"action":"turn-right","c":{"x":1,"y":0,"z":1,"yaw":1},"checks":1024,"covered":562,"maxError":4.163336342344337e-17,"visits":77925}
+# {"action":"left","c":{"x":0,"y":0,"z":1,"yaw":1},"checks":1024,"covered":532,"maxError":4.163336342344337e-17,"visits":76780}
+# {"action":"back","c":{"x":0,"y":0,"z":0,"yaw":1},"checks":1024,"covered":473,"maxError":2.7755575615628914e-17,"visits":69734}
+# {"action":"turn-left","c":{"x":0,"y":0,"z":0,"yaw":0},"checks":1024,"covered":467,"maxError":6.938893903907228e-18,"visits":61408}
+# Subtest: admitted canonical artifact: independent ray/depth and nearest-face parity
+ok 1 - admitted canonical artifact: independent ray/depth and nearest-face parity
+  ---
+  duration_ms: 67.558316
+  type: 'test'
+  ...
+# Subtest: bounded navigation and geometry budget
+ok 2 - bounded navigation and geometry budget
+  ---
+  duration_ms: 0.415163
+  type: 'test'
+  ...
+# Subtest: near clip and occlusion: two overlapping quads, near wins independent of ordering
+ok 3 - near clip and occlusion: two overlapping quads, near wins independent of ordering
+  ---
+  duration_ms: 2.670304
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112.826573

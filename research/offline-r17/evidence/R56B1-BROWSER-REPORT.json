@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "renderer": "CPU reciprocal-depth triangle rasterizer + Canvas2D",
+  "parseMs": 24,
+  "events": 7,
+  "intervals": [
+    17.079999999999984,
+    16.079999999999984,
+    17.099999999999966,
+    16.08000000000004,
+    17.06000000000006,
+    17.079999999999927
+  ],
+  "frames": [
+    {
+      "action": "reset",
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "yaw": 0
+      },
+      "checks": 1024,
+      "covered": 467,
+      "maxError": 6.938893903907228e-18,
+      "visits": 61408,
+      "drawMs": 4,
+      "independentPngChecks": 1024,
+      "pngSha256": "fab740bbee6397f5d22f8f8b22d8c78e14d1bd2b6ecba464722166be21ebc606"
+    },
+    {
+      "action": "right",
+      "camera": {
+        "x": 1,
+        "y": 0,
+        "z": 0,
+        "yaw": 0
+      },
+      "checks": 1024,
+      "covered": 465,
+      "maxError": 6.938893903907228e-18,
+      "visits": 60978,
+      "drawMs": 1,
+      "independentPngChecks": 1024,
+      "pngSha256": "9ac299cf57d080a49cfaf617d2757991041b82b876df531e4ecc776cdc4546e8"
+    },
+    {
+      "action": "forward",
+      "camera": {
+        "x": 1,
+        "y": 0,
+        "z": 1,
+        "yaw": 0
+      },
+      "checks": 1024,
+      "covered": 532,
+      "maxError": 1.3877787807814457e-17,
+      "visits": 68832,
+      "drawMs": 2,
+      "independentPngChecks": 1024,
+      "pngSha256": "39267d0abe20241c587ffbf2a040918db83712242d8be53289c17ac587a8f88b"
+    },
+    {
+      "action": "turn-right",
+      "camera": {
+        "x": 1,
+        "y": 0,
+        "z": 1,
+        "yaw": 1
+      },
+      "checks": 1024,
+      "covered": 562,
+      "maxError": 4.163336342344337e-17,
+      "visits": 77925,
+      "drawMs": 1,
+      "independentPngChecks": 1024,
+      "pngSha256": "e9bf96b23ceb0d95dd23db56dced581d68a16ebed55b27dea2a15a5b8715e043"
+    },
+    {
+      "action": "left",
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "z": 1,
+        "yaw": 1
+      },
+      "checks": 1024,
+      "covered": 532,
+      "maxError": 4.163336342344337e-17,
+      "visits": 76780,
+      "drawMs": 2,
+      "independentPngChecks": 1024,
+      "pngSha256": "fc5c84f68bb83b565f52531b83f6c7aef7341ea789b374ea92eb38210a7ba671"
+    },
+    {
+      "action": "back",
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "yaw": 1
+      },
+      "checks": 1024,
+      "covered": 473,
+      "maxError": 2.7755575615628914e-17,
+      "visits": 69734,
+      "drawMs": 1,
+      "independentPngChecks": 1024,
+      "pngSha256": "ea1ef7611bb523926d64d742483b8722af60b49e8d5af447575983748eb1580d"
+    },
+    {
+      "action": "turn-left",
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "yaw": 0
+      },
+      "checks": 1024,
+      "covered": 467,
+      "maxError": 6.938893903907228e-18,
+      "visits": 61408,
+      "drawMs": 2,
+      "independentPngChecks": 1024,
+      "pngSha256": "fab740bbee6397f5d22f8f8b22d8c78e14d1bd2b6ecba464722166be21ebc606"
+    }
+  ],
+  "independentPngChecks": 7168,
+  "artifactDigest": "301fd6359f897b981257752a4c7ba9e13cb0719ccf99cbcf64a863b7e0eb0478"
+}
