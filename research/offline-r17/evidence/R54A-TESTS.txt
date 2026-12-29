@@ -1,0 +1,9 @@
+test_nas_mode_cannot_be_omitted (test_ingest.Provenance.test_nas_mode_cannot_be_omitted) ... ok
+test_real_decoder_determinism_on_generated_fixture (test_ingest.Provenance.test_real_decoder_determinism_on_generated_fixture) ... ok
+test_refuses_nonvideo_and_oversized_or_symlink (test_ingest.Provenance.test_refuses_nonvideo_and_oversized_or_symlink) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.243s
+
+OK
+SYNTHETIC 49152 bytes, four exact frames, source unchanged

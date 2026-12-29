@@ -1,0 +1,2 @@
+REAL_PILOT PASS: 6778391 source bytes; HEVC 1280x792; four 64x64 RGB frames; 49152 bytes; repeat_exact=true; calibration UNAVAILABLE; depth/pose NOT_ESTIMATED.
+PRIVATE_READBACK HOLD: I/O guard closed before any follow-up payload reads; metadata sizes confirmed; source locator preserved NAS-only.
