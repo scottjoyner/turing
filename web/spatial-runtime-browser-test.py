@@ -35,8 +35,10 @@ const state=()=>JSON.parse(status.textContent);
 const setFiles=entries=>{const dt=new DataTransfer();for(const [name,bytes] of entries)dt.items.add(new File([bytes],name+'.bin'));file.files=dt.files;};
 try{
  const m=await (await fetch('/manifest.json')).json(),east=new Uint8Array(await (await fetch('/east.bin')).arrayBuffer()),west=new Uint8Array(await (await fetch('/west.bin')).arrayBuffer());
+ const mp=(await (await fetch('/manifest-pin.txt')).text()).trim();document.querySelector('#manifest-pin').value=mp;
  manifest.value=JSON.stringify(m);setFiles([['west',west],['east',east]]);button.click();await wait(()=>status.textContent.includes('"revision": 1')&&!button.disabled);
  const first=state(),full=snap();check(first.triangles===1356&&first.partitions.reads===2,'first residency');
+ if(mp){check(first.digest===mp,'external manifest identity');const changed=structuredClone(m);changed.partitions[0].pin.digest='f'.repeat(64);manifest.value=JSON.stringify(changed);button.click();await wait(()=>status.textContent.includes('manifest digest mismatch')&&!button.disabled);check(snap()===full,'rejected manifest changed pixels');manifest.value=JSON.stringify(m);}
  setFiles([['east',east]]);button.click();await wait(()=>status.textContent.includes('"revision": 2')&&!button.disabled);
  const second=state(),partial=snap();check(second.partitions.reused===1&&second.partitions.evicted[0]==='west'&&partial!==full,'eviction');
  const bad=west.slice();bad[bad.length-1]^=1;setFiles([['east',east],['west',bad]]);button.click();await wait(()=>status.textContent.includes('artifact digest')&&!button.disabled);check(snap()===partial,'failed replacement changed pixels');
@@ -54,7 +56,7 @@ try{
  const reset=state();check(reset.camera.x===0&&reset.partitions.resident.join()==='east','camera reset');
  cap.value='2';auto.click();await wait(()=>status.textContent.includes('"revision": 8')&&!auto.disabled);
  const both=state();check(both.triangles===1356&&snap()===full,'stream full parity');
- await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:10,userAgent:navigator.userAgent})});
+ await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:mp?12:10,userAgent:navigator.userAgent})});
 }catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({status:'FAIL',error:String(e)})});}
 """
 paths=['web/style.css','web/spatial-world.js','web/spatial-runtime.js','web/spatial-partitions.js','research/offline-r17/web/selected-browser/artifact.mjs','research/offline-r17/web/selected-navigation/perspective.mjs']
@@ -62,6 +64,7 @@ files={'/'+p:(root/p).read_bytes() for p in paths}
 files.update({'/web/spatial-world.html':page.encode(),'/smoke.mjs':script.encode(),'/world.bin':raw,'/pin.json':json.dumps(pin).encode()})
 if len(sys.argv)>5:
  for f in ['manifest.json','east.bin','west.bin']:files['/'+f]=(partition_dir/f).read_bytes()
+ files['/manifest-pin.txt']=(partition_dir/'manifest.sha256').read_bytes() if (partition_dir/'manifest.sha256').exists() else b''
 done=threading.Event();result={}
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,*args):pass
