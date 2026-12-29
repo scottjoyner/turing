@@ -112,3 +112,17 @@ test('operation-scoped view reuse: paired exact geometry, admission work, budget
  await assert.rejects(s.mesh(m,h,f,a.catalogHead,{...bounds,strategy:'reuse'}),/stale/);
  console.log(JSON.stringify({pairedCases:results}));
 }));
+
+test('authority-admitted mesh exports exact browser artifact and independent silhouette oracle',()=>dirs(async(c,m)=>{
+ const s=await op(c,genesis(),true),g=genesis(),p=await s.select(await input(g,7811,[0,0,0]),g,g),r=await s.commit(p.objectDigest,p.intent);
+ const a=await s.publishCatalog(m,r.completion,r.head),b={min:[-16,-16,8],max:[16,16,24]},v=await s.mesh(m,r.completion,r.head,a.catalogHead,{...b,strategy:'reuse'});
+ const {packGeometry,parseGeometry}=await import('../depth-browser-artifact/artifact.mjs'),packed=await packGeometry(v),decoded=await parseGeometry(packed.payload,packed.receipt,packed.receiptDigest,v);
+ assert.deepEqual(decoded.vertices,v.vertices);assert.deepEqual(decoded.triangles,v.triangles);
+ const raw=JSON.parse(await readFile(join(c.journal.dir,'frame-01.json'),'utf8')),frame=parse(new Uint8Array(Buffer.from(raw.frame,'base64'))),points=new Set();
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(frame.depth[y*64+x])points.add([Math.floor((2*x-63)/8),Math.floor((2*y-63)/8)].join(','));
+ // Independent top-down silhouette at four pixels per lattice cell; actual GPU readback still requires browser.
+ const expected=new Uint8Array(128*128);for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(points.has([Math.floor(x/4)-16,Math.floor(y/4)-16].join(',')))expected[y*128+x]=1;
+ const fixture={payload:Buffer.from(packed.payload).toString('base64'),receipt:Buffer.from(packed.receipt).toString('base64'),receiptPin:packed.receiptDigest,identity:{selection:v.selection,frame:v.frame,catalog:v.head,stateHash:v.stateHash,objectDigest:v.objectDigest},bounds:b,size:128,expected:Buffer.from(expected).toString('base64')};
+ if(process.env.TURING_R56_FIXTURE){const {writeFile}=await import('node:fs/promises');await writeFile(process.env.TURING_R56_FIXTURE,JSON.stringify(fixture),{flag:'wx',mode:0o600});}
+ console.log(JSON.stringify({artifactBytes:packed.payload.length,vertices:decoded.vertices.length/3,triangles:decoded.triangles.length/3,expectedLitPixels:expected.reduce((a,b)=>a+b,0),receiptPin:packed.receiptDigest}));
+}));

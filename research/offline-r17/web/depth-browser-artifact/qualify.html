@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Turing R56A qualification</title><canvas id="view"></canvas><pre id="report">PENDING</pre><script type="module">
+import {parseGeometry,sha} from './artifact.mjs';
+import {renderTopDown} from './renderer.mjs';
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+try{
+ const response=await fetch('./fixture.json',{redirect:'error',cache:'no-store'});
+ if(!response.ok||!response.body)throw Error('fixture unavailable');
+ const reader=response.body.getReader(),parts=[];let n=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>200000){await reader.cancel();throw Error('fixture budget');}parts.push(value);}}finally{reader.releaseLock();}
+ const all=new Uint8Array(n);let offset=0;for(const part of parts){all.set(part,offset);offset+=part.length;}
+ const raw=new TextDecoder('utf-8',{fatal:true}).decode(all);
+ const f=JSON.parse(raw),pin=new URL(location.href).searchParams.get('pin');
+ if(pin!==f.receiptPin)throw Error('independent receipt pin required');
+ const g=await parseGeometry(bytes(f.payload),bytes(f.receipt),pin,f.identity);
+ const start=performance.now(),r=renderTopDown(document.getElementById('view'),g,{...f.bounds,size:f.size}),ms=performance.now()-start;
+ const e=bytes(f.expected);let mismatch=0,lit=0;if(e.length!==r.size*r.size)throw Error('oracle length');
+ for(let i=0;i<e.length;i++){const p=r.pixels.subarray(i*4,i*4+4),white=p[0]===255&&p[1]===255&&p[2]===255&&p[3]===255,black=p[0]===0&&p[1]===0&&p[2]===0&&p[3]===255;if(white)lit++;if(e[i]?!white:!black)mismatch++;}
+ document.getElementById('report').textContent=JSON.stringify({status:mismatch?'FAIL':'PASS',mismatch,lit,pixelsSha256:await sha(r.pixels),ms,version:r.version,renderer:r.renderer});
+}catch(e){document.getElementById('report').textContent=JSON.stringify({status:'FAIL',error:String(e)});}
+</script>
