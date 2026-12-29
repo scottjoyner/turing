@@ -1,0 +1,133 @@
+TAP version 13
+# Subtest: receipt deterministic; source, calibration, policy and trusted digest bound
+ok 1 - receipt deterministic; source, calibration, policy and trusted digest bound
+  ---
+  duration_ms: 44.929917
+  type: 'test'
+  ...
+# {"frames":3,"receipts":3,"observations":7200,"occupied":212,"persistedCheckpoints":4,"projectionParity":true}
+# Subtest: three source-bound estimated frames fuse through real checkpoint-backed world and cold replay
+ok 2 - three source-bound estimated frames fuse through real checkpoint-backed world and cold replay
+  ---
+  duration_ms: 233.173308
+  type: 'test'
+  ...
+# Subtest: uncertain depth, inconsistent pose and wrong trusted receipt fail before persistence
+ok 3 - uncertain depth, inconsistent pose and wrong trusted receipt fail before persistence
+  ---
+  duration_ms: 39.691745
+  type: 'test'
+  ...
+# {"exactCases":32,"correspondences":256,"maxRotationFrobeniusError":1.2232063556755481e-14,"maxTranslationError":2.300815010403651e-14}
+# {"noisyRotationFrobeniusError":0.00038227512257314684,"noisyTranslationError":0.0015985052427179907,"noisyRms":0.0013354402265520209,"noisyMaxResidual":0.0018549358518931902}
+# Subtest: 32 independently seeded non-axis rigid transforms recover exact pose
+ok 4 - 32 independently seeded non-axis rigid transforms recover exact pose
+  ---
+  duration_ms: 7.498573
+  type: 'test'
+  ...
+# Subtest: noisy correspondences measured; reject large outlier, reflected geometry and degeneracy
+ok 5 - noisy correspondences measured; reject large outlier, reflected geometry and degeneracy
+  ---
+  duration_ms: 0.637381
+  type: 'test'
+  ...
+# {"projectionParity":true,"accepted":4,"wireBytes":16480}
+# Subtest: fitted pose enters actual depth packet and WASM projector with independent oracle
+ok 6 - fitted pose enters actual depth packet and WASM projector with independent oracle
+  ---
+  duration_ms: 7.597008
+  type: 'test'
+  ...
+# {"holdouts":[{"disparity":1,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":2,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":3,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":7.947285984855057e-8,"maxError":7.947285984855057e-8},{"disparity":4,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":5,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":2.3841857821338408e-8,"maxError":2.3841857821338408e-8},{"disparity":7,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":5.108969558520471e-8,"maxError":5.108969558520471e-8},{"disparity":9,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":6.622738357719982e-9,"maxError":6.622738357719982e-9},{"disparity":12,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":1.9868214962137642e-8,"maxError":1.9868214962137642e-8}],"eligible":17280,"valid":17280,"bad":0,"mae":2.2611920821868914e-8,"maxError":7.947285984855057e-8}
+# {"piecewise":{"eligible":1944,"valid":1944,"bad":0,"mae":3.9736429924275285e-8,"maxError":7.947285984855057e-8},"occluded":{"eligible":120,"valid":0,"bad":0,"mae":null,"maxError":0},"reasons":{"border":1216,"texture":0,"ambiguity":0,"cost":412,"consistency":377,"range":0,"accepted":2091}}
+# Subtest: eight seeded integer disparity holdouts, exact and bounded photometric noise
+ok 7 - eight seeded integer disparity holdouts, exact and bounded photometric noise
+  ---
+  duration_ms: 74.142873
+  type: 'test'
+  ...
+# Subtest: two-depth horizontal regions, boundary uncertainty and an occluded stripe
+ok 8 - two-depth horizontal regions, boundary uncertainty and an occluded stripe
+  ---
+  duration_ms: 7.493663
+  type: 'test'
+  ...
+# Subtest: flat and periodic ambiguity, invalid inputs and bounded metric depth
+ok 9 - flat and periodic ambiguity, invalid inputs and bounded metric depth
+  ---
+  duration_ms: 8.006739
+  type: 'test'
+  ...
+# {"wireBytes":16480,"accepted":2400,"voxels":176,"projectionParity":true,"moduleHash":"fd9c6e1df9d25c48b3896ff2e92667629110da6a0865a3656778ccb3fd16ef32"}
+# Subtest: estimated depth uses the existing binary format and actual WASM projection
+ok 10 - estimated depth uses the existing binary format and actual WASM projection
+  ---
+  duration_ms: 17.667387
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"occupied":240,"immutableFiles":9,"receipts":3}
+# Subtest: three persisted exact-head receipts and independent full replay
+ok 11 - three persisted exact-head receipts and independent full replay
+  ---
+  duration_ms: 515.944411
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after intent sync: no journal advancement, conflicting intent refused, exact retry
+ok 12 - actual SIGKILL after intent sync: no journal advancement, conflicting intent refused, exact retry
+  ---
+  duration_ms: 199.100825
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after journal acknowledgment: explicit successor reconciliation
+ok 13 - actual SIGKILL after journal acknowledgment: explicit successor reconciliation
+  ---
+  duration_ms: 284.522604
+  type: 'test'
+  ...
+# Subtest: duplicate JSON keys, wrong pin, corrupt evidence and missing intent refuse
+ok 14 - duplicate JSON keys, wrong pin, corrupt evidence and missing intent refuse
+  ---
+  duration_ms: 158.058373
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after receipt sync: exact receipt survives and retry is idempotent
+ok 15 - actual SIGKILL after receipt sync: exact receipt survives and retry is idempotent
+  ---
+  duration_ms: 188.107495
+  type: 'test'
+  ...
+# Subtest: a different authenticated journal frame cannot be reconciled against staged estimate
+ok 16 - a different authenticated journal frame cannot be reconciled against staged estimate
+  ---
+  duration_ms: 159.2182
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"occupied":528,"projectedSamples":12288,"fullReplayCheckpointParity":3,"receiptCount":3}
+# Subtest: three cold estimated-depth and fitted-pose appends match independent analytic geometry and original full replay
+ok 17 - three cold estimated-depth and fitted-pose appends match independent analytic geometry and original full replay
+  ---
+  duration_ms: 293.431413
+  type: 'test'
+  ...
+# Subtest: source, parent, coverage, pose and calibration failures preserve journal and checkpoint bytes
+ok 18 - source, parent, coverage, pose and calibration failures preserve journal and checkpoint bytes
+  ---
+  duration_ms: 90.162955
+  type: 'test'
+  ...
+# Subtest: copies caller-owned bytes and returns reproducible evidence without claiming durable sidecar
+ok 19 - copies caller-owned bytes and returns reproducible evidence without claiming durable sidecar
+  ---
+  duration_ms: 9.130528
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2528.189405
