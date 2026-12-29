@@ -1,6 +1,9 @@
 //! Stable, dependency-free domain primitives for Turing.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "content-id")]
+pub mod content_id;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WorldPosition {
     pub x: f64,
