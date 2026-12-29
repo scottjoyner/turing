@@ -1,7 +1,7 @@
 //! Turing Studio DAW-002: ordered, atomic multi-region edits.
 #![forbid(unsafe_code)]
 #[path = "daw_core.rs"]
-mod daw_core;
+pub mod daw_core;
 use daw_core::{render_replace, EditError, Region};
 
 pub struct Edit<'a> {
