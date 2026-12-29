@@ -9,7 +9,8 @@ import {openEvidenceFusion} from '../depth-temporal-evidence/evidence.mjs';
 import {createJournal} from '../depth-large-resume/journal.mjs';
 import {createStore} from '../depth-large-store/store.mjs';
 import {publishLargeCatalog,openLargeCatalog} from '../depth-large-catalog/catalog.mjs';
-import {openCatalogMesh} from '../depth-catalog-mesh/mesh.mjs';
+import {openCatalogMesh,createCatalogMesh} from '../depth-catalog-mesh/mesh.mjs';
+import {createCatalogSurface} from '../depth-catalog-geometry/surface.mjs';
 const SHA=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9_-]{1,64}$/,enc=new TextEncoder(),MAX=32;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -117,7 +118,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    if(!same(entry.record,r.head)||entry.record.prev!==r.parent.tag||payload[3]!==r.frameDigest||payload[5]!==r.stateHash)throw Error('selected history binding');
    journalBytes+=raw.length;
   }
-  return {a,state,work:{selectedObjects:a.history.length,evidenceBytes,journalBytes,admissionProjectedSamples:v.metrics().projectedSamples,estimatorExecutions:0}};
+  return {a,state,view:v,work:{selectedObjects:a.history.length,evidenceBytes,journalBytes,admissionProjectedSamples:v.metrics().projectedSamples,estimatorExecutions:0}};
  }
  function catalogInput(v){
   if(!v?.key||v.key===control.key||v.key===config.journal.key||typeof v.dir!=='string'||typeof v.stream!=='string'||!ID.test(v.stream)||v.stream===control.stream||v.stream===config.journal.stream)throw Error('distinct catalog configuration');
@@ -138,7 +139,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    return {selection:h,frame:f,catalogHead,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,work:r.work};
   });
  }
- async function mesh(spec,selection,frame,catalogHead,bounds){
+ async function meshOperation(spec,selection,frame,catalogHead,bounds,reuse){
   const cfg=catalogInput(spec),h=token(selection),f=token(frame,16),ch=token(catalogHead,1);
   if(ch.seq!==1)throw Error('catalog receipt');
   const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
@@ -147,10 +148,19 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
   return locked(async()=>{const r=await completedSnapshot(h,f),d=await catalogConfig(cfg,f,r.state),options={...d.options,expectedHead:ch};
    const catalog=await openLargeCatalog(options),m=catalog.manifest();
    if(m.cell!==r.state.cell||!eq(m.partitions,[d.partition]))throw Error('catalog selection mismatch');
-   const out=await (await openCatalogMesh(options)).mesh(b);
+   // Keep the authenticated view private to this locked operation. Tile core/halo
+   // coordinates are already in the origin partition; clip to the signed grid.
+   // The geometry-only adapter is not a separate authority or persistent cache.
+   const scoped={manifest:()=>structuredClone(m),query:async({min,max,limit})=>{
+    const lo=min.map(x=>Math.max(-128,x)),hi=max.map(x=>Math.min(128,x));
+    if(lo.some((x,i)=>x>=hi[i]))return {head:{...ch},voxels:[],verifiedPartitions:0,scannedCounters:0,projectedSamples:0};
+    const q=r.view.query({min:lo,max:hi,limit});
+    return {head:{...ch},voxels:q.voxels,verifiedPartitions:0,scannedCounters:q.scannedCounters,projectedSamples:r.view.metrics().projectedSamples};
+   }};
+   const out=reuse?await createCatalogMesh(createCatalogSurface(scoped),ch).mesh(b):await (await openCatalogMesh(options)).mesh(b);
    if(!eq(await identity(d.id[0]),d.id))throw Error('catalog identity changed');await check();
-   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work};
+   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work,...(reuse?{reuse:{admissionViews:1,geometryRestorations:0,scope:"single-locked-operation"}}:{})};
   });
  }
- return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,minimumSelection:()=>({...observed})});
+ return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh:(spec,h,f,ch,b)=>meshOperation(spec,h,f,ch,b,false),meshReused:(spec,h,f,ch,b)=>meshOperation(spec,h,f,ch,b,true),minimumSelection:()=>({...observed})});
 }

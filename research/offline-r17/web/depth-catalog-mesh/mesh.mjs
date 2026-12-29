@@ -15,7 +15,11 @@ const corners=[
 // Global grid-aligned nonoverlapping core ownership; each surface query adds its own halo.
 export async function openCatalogMesh(config){
  const expected={seq:config.expectedHead?.seq,tag:config.expectedHead?.tag};
- const surface=await openCatalogSurface(config);
+ return createCatalogMesh(await openCatalogSurface(config),expected);
+}
+// Geometry-only adapter; caller owns authentication and view lifetime.
+export function createCatalogMesh(surface,head){
+ const expected={seq:head?.seq,tag:head?.tag};
  async function mesh({min,max,tileLimit=MAX_TILES,faceLimit=MAX_FACES,vertexLimit=MAX_VERTICES}={}){
   if(!valid(min)||!valid(max)||min.some((v,i)=>v>=max[i])||!budget(tileLimit,MAX_TILES)||!budget(faceLimit,MAX_FACES)||!budget(vertexLimit,MAX_VERTICES))throw Error('mesh bounds or budget');
   min=[...min];max=[...max];

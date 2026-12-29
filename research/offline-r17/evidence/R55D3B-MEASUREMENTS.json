@@ -1,0 +1,10 @@
+{
+  "pairs": 6,
+  "baselineMedianMs": 177.44875350000007,
+  "reuseMedianMs": 17.779251499999873,
+  "ratioOfMedians": 9.980665018434625,
+  "medianPairedSpeedup": 9.834271907124165,
+  "allPairedReuseFaster": true,
+  "baselineAdmissionAndGeometryViews": 198,
+  "reuseAdmissionAndGeometryViews": 6
+}
