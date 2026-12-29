@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "artifactDigest": "301fd6359f897b981257752a4c7ba9e13cb0719ccf99cbcf64a863b7e0eb0478",
+  "triangles": 1356,
+  "vertices": 680,
+  "faces": 678,
+  "checks": 2048,
+  "results": [
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "cells": 1024,
+      "covered": 230
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "cells": 512,
+      "covered": 33
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "cells": 512,
+      "covered": 48
+    }
+  ],
+  "parseMs": 4,
+  "drawMs": [
+    3,
+    2,
+    2,
+    2,
+    2
+  ],
+  "renderer": "Canvas2D orthographic triangle rasterization",
+  "independentPngChecks": 2048,
+  "pngSha256": "07f3c09a0850532d9a2f038284f4083aeaf6884f98b7cc590cdbcf7b909ea4f6"
+}
