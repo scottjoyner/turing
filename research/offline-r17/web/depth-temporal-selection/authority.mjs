@@ -7,6 +7,9 @@ import {randomUUID,createHash} from 'node:crypto';
 import {genesis,seal,verifyChain} from '../poc009/chain.mjs';
 import {openEvidenceFusion} from '../depth-temporal-evidence/evidence.mjs';
 import {createJournal} from '../depth-large-resume/journal.mjs';
+import {createStore} from '../depth-large-store/store.mjs';
+import {publishLargeCatalog,openLargeCatalog} from '../depth-large-catalog/catalog.mjs';
+import {openCatalogMesh} from '../depth-catalog-mesh/mesh.mjs';
 const SHA=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9_-]{1,64}$/,enc=new TextEncoder(),MAX=32;
 const same=(a,b)=>a.seq===b.seq&&a.tag===b.tag,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -25,7 +28,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
  for(let i=0;i<ids.length;i++)for(let k=i+1;k<ids.length;k++)if(inside(ids[i][0],ids[k][0])||inside(ids[k][0],ids[i][0])||eq(ids[i].slice(1),ids[k].slice(1)))throw Error('distinct directories');
  const [ci,e,j,c]=ids,lock=join(ci[0],'.lock');
  config={...config,evidenceDir:e[0],dir:c[0],journal:{...config.journal,dir:j[0],moduleBytes:copy(config.journal.moduleBytes,8,65536)}};
- const store=await openEvidenceFusion(config),journal=await createJournal(config.journal);
+ const store=await openEvidenceFusion(config),journal=await createJournal(config.journal),checkpoints=await createStore(config);
  async function check(){for(const id of ids)if(!eq(await identity(id[0]),id))throw Error('storage identity changed');}
  async function locked(fn,create=false){if(busy)throw Error('selection busy');busy=true;try{await check();const f=await open(lock,C.O_RDWR|C.O_NOFOLLOW|C.O_NONBLOCK|(create?C.O_CREAT:0),0o600);
   try{const s=await f.stat({bigint:true});if(!s.isFile()||s.nlink!==1n||(s.mode&0o077n)!==0n)throw Error('lock identity');
@@ -41,7 +44,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
   const latest=records.length?token(records.at(-1)):genesis();
   await verifyChain(control.key,control.stream,records,latest,MAX);
   if(!same(observed,observed.seq?records[observed.seq-1]??{}:genesis()))throw Error('selection below trusted minimum');
-  let frame=genesis(),pending=null,completed=null;
+  let frame=genesis(),pending=null,completed=null;const history=[];
   for(const r of records){
    const p=JSON.parse(Buffer.from(r.payload,'hex').toString('utf8'));
    if(!Array.isArray(p)||p[0]!==binding)throw Error('selection binding');
@@ -51,11 +54,11 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    }else if(p[1]==='complete'){
     if(p.length!==6||!pending||p[2]!==pending.objectDigest||p[3]!==pending.frameDigest)throw Error('completion binding');
     const h=token(p[4],16);if(h.seq!==frame.seq+1)throw Error('completion sequence');
-    completed={...pending,head:h,stateHash:pin(p[5]),completion:token(r)};frame=h;pending=null;
+    completed={...pending,head:h,stateHash:pin(p[5]),completion:token(r)};frame=h;history.push(completed);pending=null;
    }else throw Error('selection type');
   }
   await sync(ci[0]);observed=latest;
-  return {selection:latest,frame,pending,completed};
+  return {selection:latest,frame,pending,completed,history};
  }
  async function publish(payload,kind){
   if(observed.seq===MAX)throw Error('selection capacity');
@@ -92,5 +95,62 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    return {...r,intent:h,completion};
   });
  }
- return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),minimumSelection:()=>({...observed})});
+ // The current live partition is quiescent under the same cooperative writer lock.
+ // Catalog receipts are immutable, but their live locators become stale on advance.
+ async function bytesAt(dir,name,max){
+  const f=await open(join(dir,name),C.O_RDONLY|C.O_NOFOLLOW|C.O_NONBLOCK);
+  try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>max)throw Error('consumer object budget');const b=Buffer.alloc(max+1);let n=0;while(n<b.length){const r=await f.read(b,n,b.length-n,null);if(!r.bytesRead)break;n+=r.bytesRead;}const t=await f.stat();if(n!==s.size||n>max||t.size!==s.size||t.mtimeMs!==s.mtimeMs||t.ctimeMs!==s.ctimeMs)throw Error('consumer object changed');return b.subarray(0,n);}finally{await f.close();}
+ }
+ async function completedSnapshot(h,f){
+  const a=await load();requireToken(a,h);
+  if(a.pending||!a.completed||!same(a.frame,f))throw Error('completed selection required');
+  const v=await checkpoints.view(f),state=v.snapshot();
+  if(state.stateHash!==a.completed.stateHash)throw Error('completed state binding');
+  let evidenceBytes=0,journalBytes=0;
+  for(const r of a.history){
+   const b=await bytesAt(e[0],'estimate-'+r.objectDigest+'.json',65536);
+   if(createHash('sha256').update(b).digest('hex')!==r.objectDigest)throw Error('selected evidence digest');
+   evidenceBytes+=b.length;
+   const raw=await bytesAt(j[0],'frame-'+String(r.head.seq).padStart(2,'0')+'.json',24576);
+   const entry=JSON.parse(raw.toString('utf8')),payload=JSON.parse(Buffer.from(entry.record.payload,'hex').toString('utf8'));
+   // The exact checkpoint view above authenticates the complete frame journal.
+   if(!same(entry.record,r.head)||entry.record.prev!==r.parent.tag||payload[3]!==r.frameDigest||payload[5]!==r.stateHash)throw Error('selected history binding');
+   journalBytes+=raw.length;
+  }
+  return {a,state,work:{selectedObjects:a.history.length,evidenceBytes,journalBytes,admissionProjectedSamples:v.metrics().projectedSamples,estimatorExecutions:0}};
+ }
+ function catalogInput(v){
+  if(!v?.key||v.key===control.key||v.key===config.journal.key||typeof v.dir!=='string'||typeof v.stream!=='string'||!ID.test(v.stream)||v.stream===control.stream||v.stream===config.journal.stream)throw Error('distinct catalog configuration');
+  return {dir:v.dir,key:v.key,stream:v.stream};
+ }
+ async function catalogConfig(spec,f,state){
+  const id=await identity(spec.dir);
+  for(const x of ids)if(inside(x[0],id[0])||inside(id[0],x[0])||eq(x.slice(1),id.slice(1)))throw Error('distinct catalog directory');
+  const partition={id:'temporal',tile:[0,0,0],stream:config.journal.stream,moduleHash:config.journal.moduleHash,maxChunks:config.journal.maxChunks??128,head:f};
+  const locator={id:'temporal',dir:j[0],checkpointDir:c[0],key:config.journal.key,moduleBytes:config.journal.moduleBytes};
+  return {id,partition,options:{...spec,dir:id[0],cell:state.cell,partitions:[partition],locators:[locator]}};
+ }
+ async function publishCatalog(spec,selection,frame){
+  const cfg=catalogInput(spec),h=token(selection),f=token(frame,16);
+  return locked(async()=>{const r=await completedSnapshot(h,f),d=await catalogConfig(cfg,f,r.state);
+   const catalogHead=await publishLargeCatalog(d.options);
+   if(!eq(await identity(d.id[0]),d.id))throw Error('catalog identity changed');await check();
+   return {selection:h,frame:f,catalogHead,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,work:r.work};
+  });
+ }
+ async function mesh(spec,selection,frame,catalogHead,bounds){
+  const cfg=catalogInput(spec),h=token(selection),f=token(frame,16),ch=token(catalogHead,1);
+  if(ch.seq!==1)throw Error('catalog receipt');
+  const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
+  if(!bounds||!valid(bounds.min)||!valid(bounds.max))throw Error('mesh bounds');
+  const b={min:[...bounds.min],max:[...bounds.max],tileLimit:bounds.tileLimit,faceLimit:bounds.faceLimit,vertexLimit:bounds.vertexLimit};
+  return locked(async()=>{const r=await completedSnapshot(h,f),d=await catalogConfig(cfg,f,r.state),options={...d.options,expectedHead:ch};
+   const catalog=await openLargeCatalog(options),m=catalog.manifest();
+   if(m.cell!==r.state.cell||!eq(m.partitions,[d.partition]))throw Error('catalog selection mismatch');
+   const out=await (await openCatalogMesh(options)).mesh(b);
+   if(!eq(await identity(d.id[0]),d.id))throw Error('catalog identity changed');await check();
+   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work};
+  });
+ }
+ return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,minimumSelection:()=>({...observed})});
 }

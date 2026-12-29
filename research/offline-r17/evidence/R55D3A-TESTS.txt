@@ -1,0 +1,373 @@
+TAP version 13
+# {"unitFaces":8448,"rectangles":4,"triangles":8,"vertices":8,"baselineBytes":321816,"compressedBytes":192,"partitionVerifications":80}
+# Subtest: actual authenticated two-partition mesh compresses to four exact rectangles
+ok 1 - actual authenticated two-partition mesh compresses to four exact rectangles
+  ---
+  duration_ms: 2053.182287
+  type: 'test'
+  ...
+# {"seededWorlds":48,"unitFaces":24322,"rectangles":16095,"noMergeWorlds":0}
+# Subtest: real two-voxel seam produces six rectangles and no internal or crop faces
+ok 2 - real two-voxel seam produces six rectangles and no internal or crop faces
+  ---
+  duration_ms: 338.640663
+  type: 'test'
+  ...
+# Subtest: seeded holes, sparse islands and opposing orientations preserve exact raster coverage
+ok 3 - seeded holes, sparse islands and opposing orientations preserve exact raster coverage
+  ---
+  duration_ms: 140.231969
+  type: 'test'
+  ...
+# Subtest: bounds, duplicates, empty, maximal endpoint and sparse payload expansion are explicit
+ok 4 - bounds, duplicates, empty, maximal endpoint and sparse payload expansion are explicit
+  ---
+  duration_ms: 0.45094
+  type: 'test'
+  ...
+# {"seamFacesSuppressed":2,"exposedFaces":10,"cropFaces":5}
+# Subtest: adjacent occupied voxels suppress both seam faces without adding crop caps
+ok 5 - adjacent occupied voxels suppress both seam faces without adding crop caps
+  ---
+  duration_ms: 238.506098
+  type: 'test'
+  ...
+# {"regions":48,"analyticVoxels":16384,"faces":528,"neighborChecks":3120,"suppressed":2592}
+# Subtest: dense two-tile planes match independent analytic surface across 48 seeded regions
+ok 6 - dense two-tile planes match independent analytic surface across 48 seeded regions
+  ---
+  duration_ms: 711.557107
+  type: 'test'
+  ...
+# Subtest: bounded outputs, copied bounds and halo-dependent verification fail closed
+ok 7 - bounded outputs, copied bounds and halo-dependent verification fail closed
+  ---
+  duration_ms: 229.246095
+  type: 'test'
+  ...
+# {"tiles":64,"coreVoxels":8192,"faces":8448,"triangles":16896,"vertices":8580,"payloadBytes":321816,"partitionVerifications":80,"haloRows":12480}
+# Subtest: two-tile cropped dense volume beyond single-query capacity matches analytic union and outward mesh
+ok 8 - two-tile cropped dense volume beyond single-query capacity matches analytic union and outward mesh
+  ---
+  duration_ms: 1368.020488
+  type: 'test'
+  ...
+# Subtest: signed grid ownership, seam removal, split union and deterministic indexed winding
+ok 9 - signed grid ownership, seam removal, split union and deterministic indexed winding
+  ---
+  duration_ms: 201.703164
+  type: 'test'
+  ...
+# Subtest: tile, face and vertex limits refuse; copied inputs, detached outputs and exact-head corruption
+ok 10 - tile, face and vertex limits refuse; copied inputs, detached outputs and exact-head corruption
+  ---
+  duration_ms: 220.119605
+  type: 'test'
+  ...
+# {"suite":"plane","frames":5,"accepted":[16,16,16,15,0],"occupied":20,"faces":58,"coarseCells":37449,"structuralComparisons":187636,"head":{"seq":5,"tag":"dbde12eeb703f96bfe9b29edb76b7f6c045e99b4cb8e4f880a4024b4f7689422"}}
+# Subtest: calibrated translated and rotated plane observations: all voxels, faces and six levels
+ok 11 - calibrated translated and rotated plane observations: all voxels, faces and six levels
+  ---
+  duration_ms: 47.979358
+  type: 'test'
+  ...
+# {"suite":"holdout","series":12,"frames":48,"structuralComparisons":1811260,"observations":825,"faces":4514}
+# Subtest: independent multi-frame holdout: deterministic binary-grid poses, depth and calibration
+ok 12 - independent multi-frame holdout: deterministic binary-grid poses, depth and calibration
+  ---
+  duration_ms: 226.281087
+  type: 'test'
+  ...
+# Subtest: binary admission rejects corrupt calibration, improper poses and malformed depth
+ok 13 - binary admission rejects corrupt calibration, improper poses and malformed depth
+  ---
+  duration_ms: 0.747519
+  type: 'test'
+  ...
+# Subtest: atomic append, trusted digest, sequence, capacity and snapshot isolation
+ok 14 - atomic append, trusted digest, sequence, capacity and snapshot isolation
+  ---
+  duration_ms: 58.133576
+  type: 'test'
+  ...
+# {"suite":"saturation","retained":61440,"rejected":65536,"head":15}
+# Subtest: saturation is refused atomically rather than silently losing observations
+ok 15 - saturation is refused atomically rather than silently losing observations
+  ---
+  duration_ms: 66.608358
+  type: 'test'
+  ...
+# {"partitions":2,"frames":32,"observations":131072,"chunks":256,"voxels":131072,"checkpointPayloadBytes":525480,"selectiveCounters":8,"projectedSamples":0}
+# Subtest: two full 128-chunk partitions restore exact global head vector and selective regions
+ok 16 - two full 128-chunk partitions restore exact global head vector and selective regions
+  ---
+  duration_ms: 2027.162999
+  type: 'test'
+  ...
+# Subtest: half-open seam, global limit and signed coordinates
+ok 17 - half-open seam, global limit and signed coordinates
+  ---
+  duration_ms: 173.368301
+  type: 'test'
+  ...
+# Subtest: wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+ok 18 - wrong receipt, checkpoint corruption and stale partition head refuse; unrelated tile remains selective
+  ---
+  duration_ms: 234.345896
+  type: 'test'
+  ...
+# Subtest: cell, storage alias, capacity and replaced directory checks
+ok 19 - cell, storage alias, capacity and replaced directory checks
+  ---
+  duration_ms: 156.358712
+  type: 'test'
+  ...
+# {"frames":16,"identicalRecords":16,"chunks":128,"occupied":65536,"checkpointBytes":262740,"projectedSamples":65536,"fullReplayAppendVisits":557056,"selectiveCounters":8}
+# Subtest: sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+ok 20 - sixteen cold appends preserve original frame receipts and checkpoints byte for byte
+  ---
+  duration_ms: 1198.513695
+  type: 'test'
+  ...
+# Subtest: signed selective queries match independent analytical fixture, isolated immutable view
+ok 21 - signed selective queries match independent analytical fixture, isolated immutable view
+  ---
+  duration_ms: 46.080449
+  type: 'test'
+  ...
+# Subtest: wrong checkpoint or journal history refuses before publication
+ok 22 - wrong checkpoint or journal history refuses before publication
+  ---
+  duration_ms: 40.079018
+  type: 'test'
+  ...
+# Subtest: capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+ok 23 - capacity and calibration refusal are atomic; full replay recovers explicit pending successor
+  ---
+  duration_ms: 105.089835
+  type: 'test'
+  ...
+# Subtest: competing restored writers admit exactly one successor and copy input buffers
+ok 24 - competing restored writers admit exactly one successor and copy input buffers
+  ---
+  duration_ms: 70.422096
+  type: 'test'
+  ...
+# {"checkpoints":17,"visits":65536,"occupied":65536,"finalBytes":262740}
+# Subtest: durable checkpoint files match all seventeen original replay prefixes
+ok 25 - durable checkpoint files match all seventeen original replay prefixes
+  ---
+  duration_ms: 1702.908599
+  type: 'test'
+  ...
+# Subtest: checkpoint publication failure leaves a journal successor for explicit recovery
+ok 26 - checkpoint publication failure leaves a journal successor for explicit recovery
+  ---
+  duration_ms: 111.131562
+  type: 'test'
+  ...
+# Subtest: linked checkpoint is idempotently recovered after interrupted acknowledgment
+ok 27 - linked checkpoint is idempotently recovered after interrupted acknowledgment
+  ---
+  duration_ms: 94.854534
+  type: 'test'
+  ...
+# Subtest: corrupt or missing checkpoint never silently authorizes writes
+ok 28 - corrupt or missing checkpoint never silently authorizes writes
+  ---
+  duration_ms: 68.486338
+  type: 'test'
+  ...
+# Subtest: separate directory, symlink refusal and competing immutable publication
+ok 29 - separate directory, symlink refusal and competing immutable publication
+  ---
+  duration_ms: 109.169114
+  type: 'test'
+  ...
+# {"exactCases":32,"correspondences":256,"maxRotationFrobeniusError":1.2232063556755481e-14,"maxTranslationError":2.300815010403651e-14}
+# {"noisyRotationFrobeniusError":0.00038227512257314684,"noisyTranslationError":0.0015985052427179907,"noisyRms":0.0013354402265520209,"noisyMaxResidual":0.0018549358518931902}
+# Subtest: 32 independently seeded non-axis rigid transforms recover exact pose
+ok 30 - 32 independently seeded non-axis rigid transforms recover exact pose
+  ---
+  duration_ms: 9.553024
+  type: 'test'
+  ...
+# Subtest: noisy correspondences measured; reject large outlier, reflected geometry and degeneracy
+ok 31 - noisy correspondences measured; reject large outlier, reflected geometry and degeneracy
+  ---
+  duration_ms: 1.127204
+  type: 'test'
+  ...
+# {"projectionParity":true,"accepted":4,"wireBytes":16480}
+# Subtest: fitted pose enters actual depth packet and WASM projector with independent oracle
+ok 32 - fitted pose enters actual depth packet and WASM projector with independent oracle
+  ---
+  duration_ms: 10.010016
+  type: 'test'
+  ...
+# {"observations":7200,"occupied":528,"faces":678,"triangles":1356,"vertices":680,"payloadBytes":25776,"evidenceBytes":38600,"journalBytes":67941,"tiles":32,"partitionVerifications":32,"projectedSamples":0,"meshMs":[205.84091300000006,161.88656100000003,176.98602000000017],"replayMs":9.271194000000037}
+# Subtest: selected stereo and pose -> persistent catalog -> exact indexed mesh; repeated queries and full-replay reference
+ok 33 - selected stereo and pose -> persistent catalog -> exact indexed mesh; repeated queries and full-replay reference
+  ---
+  duration_ms: 1218.676687
+  type: 'test'
+  ...
+# Subtest: genesis, unrelated catalog, aliased directory and missing selected evidence refuse
+ok 34 - genesis, unrelated catalog, aliased directory and missing selected evidence refuse
+  ---
+  duration_ms: 229.519431
+  type: 'test'
+  ...
+# {"holdouts":[{"disparity":1,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":2,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":3,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":7.947285984855057e-8,"maxError":7.947285984855057e-8},{"disparity":4,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":0,"maxError":0},{"disparity":5,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":2.3841857821338408e-8,"maxError":2.3841857821338408e-8},{"disparity":7,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":5.108969558520471e-8,"maxError":5.108969558520471e-8},{"disparity":9,"noise":0,"eligible":2160,"valid":2160,"bad":0,"mae":6.622738357719982e-9,"maxError":6.622738357719982e-9},{"disparity":12,"noise":8,"eligible":2160,"valid":2160,"bad":0,"mae":1.9868214962137642e-8,"maxError":1.9868214962137642e-8}],"eligible":17280,"valid":17280,"bad":0,"mae":2.2611920821868914e-8,"maxError":7.947285984855057e-8}
+# {"piecewise":{"eligible":1944,"valid":1944,"bad":0,"mae":3.9736429924275285e-8,"maxError":7.947285984855057e-8},"occluded":{"eligible":120,"valid":0,"bad":0,"mae":null,"maxError":0},"reasons":{"border":1216,"texture":0,"ambiguity":0,"cost":412,"consistency":377,"range":0,"accepted":2091}}
+# Subtest: eight seeded integer disparity holdouts, exact and bounded photometric noise
+ok 35 - eight seeded integer disparity holdouts, exact and bounded photometric noise
+  ---
+  duration_ms: 70.864449
+  type: 'test'
+  ...
+# Subtest: two-depth horizontal regions, boundary uncertainty and an occluded stripe
+ok 36 - two-depth horizontal regions, boundary uncertainty and an occluded stripe
+  ---
+  duration_ms: 7.525303
+  type: 'test'
+  ...
+# Subtest: flat and periodic ambiguity, invalid inputs and bounded metric depth
+ok 37 - flat and periodic ambiguity, invalid inputs and bounded metric depth
+  ---
+  duration_ms: 7.551523
+  type: 'test'
+  ...
+# {"wireBytes":16480,"accepted":2400,"voxels":176,"projectionParity":true,"moduleHash":"fd9c6e1df9d25c48b3896ff2e92667629110da6a0865a3656778ccb3fd16ef32"}
+# Subtest: estimated depth uses the existing binary format and actual WASM projection
+ok 38 - estimated depth uses the existing binary format and actual WASM projection
+  ---
+  duration_ms: 15.056447
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"objects":3,"reconciled":3}
+# Subtest: durable source evidence reproduces frame and reconciles three exact committed prefixes
+ok 39 - durable source evidence reproduces frame and reconciles three exact committed prefixes
+  ---
+  duration_ms: 434.076063
+  type: 'test'
+  ...
+# Subtest: corrupt objects, unrelated pending frame, duplicate JSON and alias reject without adopting
+ok 40 - corrupt objects, unrelated pending frame, duplicate JSON and alias reject without adopting
+  ---
+  duration_ms: 136.602347
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL evidence-before-link
+ok 41 - actual SIGKILL evidence-before-link
+  ---
+  duration_ms: 146.320553
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL evidence-after-sync
+ok 42 - actual SIGKILL evidence-after-sync
+  ---
+  duration_ms: 160.199652
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL before-link
+ok 43 - actual SIGKILL before-link
+  ---
+  duration_ms: 161.796591
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after-link
+ok 44 - actual SIGKILL after-link
+  ---
+  duration_ms: 136.97529
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL frame-acknowledged
+ok 45 - actual SIGKILL frame-acknowledged
+  ---
+  duration_ms: 175.184985
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"occupied":528,"projectedSamples":12288,"fullReplayCheckpointParity":3,"receiptCount":3}
+# Subtest: three cold estimated-depth and fitted-pose appends match independent analytic geometry and original full replay
+ok 46 - three cold estimated-depth and fitted-pose appends match independent analytic geometry and original full replay
+  ---
+  duration_ms: 333.533949
+  type: 'test'
+  ...
+# Subtest: source, parent, coverage, pose and calibration failures preserve journal and checkpoint bytes
+ok 47 - source, parent, coverage, pose and calibration failures preserve journal and checkpoint bytes
+  ---
+  duration_ms: 99.257333
+  type: 'test'
+  ...
+# Subtest: copies caller-owned bytes and returns reproducible evidence without claiming durable sidecar
+ok 48 - copies caller-owned bytes and returns reproducible evidence without claiming durable sidecar
+  ---
+  duration_ms: 8.952453
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"selectionRecords":6,"sameFrameAlternatesRefused":3}
+# Subtest: three cold selected frames, exact same-frame alternate refused, authenticated monotonic completion
+ok 49 - three cold selected frames, exact same-frame alternate refused, authenticated monotonic completion
+  ---
+  duration_ms: 603.990865
+  type: 'test'
+  ...
+# Subtest: legacy frame, control corruption and trusted floor refusal
+ok 50 - legacy frame, control corruption and trusted floor refusal
+  ---
+  duration_ms: 162.562185
+  type: 'test'
+  ...
+# Subtest: preexisting unselected journal is not retroactively certified
+ok 51 - preexisting unselected journal is not retroactively certified
+  ---
+  duration_ms: 139.315721
+  type: 'test'
+  ...
+# Subtest: bounded inputs and cooperative lock exclusion
+ok 52 - bounded inputs and cooperative lock exclusion
+  ---
+  duration_ms: 113.095423
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL intent-before-link
+ok 53 - actual SIGKILL intent-before-link
+  ---
+  duration_ms: 260.419127
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL intent-after-link
+ok 54 - actual SIGKILL intent-after-link
+  ---
+  duration_ms: 221.142302
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL before-link
+ok 55 - actual SIGKILL before-link
+  ---
+  duration_ms: 284.168979
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after-link
+ok 56 - actual SIGKILL after-link
+  ---
+  duration_ms: 236.761579
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL completion-after-link
+ok 57 - actual SIGKILL completion-after-link
+  ---
+  duration_ms: 232.534954
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18225.782691
