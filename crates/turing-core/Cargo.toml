@@ -6,3 +6,10 @@ license.workspace = true
 
 [lib]
 crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+content-id = ["dep:sha2"]
+
+[dependencies]
+sha2 = { version = "=0.10.9", default-features = false, optional = true }
