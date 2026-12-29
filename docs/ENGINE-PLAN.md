@@ -62,3 +62,6 @@ Partition key and rebalancing; graph identity namespace; causal/snapshot vector 
 
 ## R56 convergence — spatial vertical slice
 The browser shell now consumes the canonical selection-authority mesh export through the shared TURMESH1 codec and bounded perspective renderer (web/spatial-runtime.js). Artifact replacement is transactional, invalid input preserves the prior world, and superseded loads cannot publish. This is a historical synthetic spatial world adapter, not the final WASM scene kernel. Next: verified partition streaming and eviction, scene/graph receipts, then footage-derived worlds.
+
+## R56C.1 — partition residency integrated
+The canonical browser host now stages a trusted historical manifest and explicit resident partition set, validates canonical TURMESH1 artifacts, retains reusable decoded partitions and atomically swaps the combined scene only after rendering succeeds. Limits: 32 catalog entries, 8 resident partitions, 1.5 MB aggregate encoded bytes, 65,536 vertices, 32,768 faces. Report retained decoded array bytes separately from encoded lengths; neither measures peak process memory. Current scope is manually selected, disjoint regions with one cell scale, not a live distributed catalog or cross-partition seam reconstruction.

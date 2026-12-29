@@ -34,3 +34,6 @@ Not in scope until qualified: global ACID, arbitrary multi-master writes, global
 
 ## R56 integration checkpoint (research)
 R56A/R56B.1 canonical merge and R56B.2 browser-shell adapter advance POC 008; actual browser and local regression evidence must be recorded separately. Next gate: bounded multi-partition geometry streaming, budget/eviction and deterministic navigation across partition changes. POC 009 real footage and POC 010 live graph integration remain unqualified.
+
+## R56C.1 integration gate
+Explicit resident-set loading, reuse, eviction and atomic failure behavior implemented in the top-level spatial runtime. Next R56C.2: camera-directed selection, bounded staging/peak memory accounting and exact authority-issued multi-partition catalog vector; then compression and scene-graph receipt integration. Synthetic split artifacts are qualification fixtures, not newly authority-issued partitions.

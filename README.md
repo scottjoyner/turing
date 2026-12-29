@@ -57,3 +57,6 @@ The Rust core now parses and validates the same WorldPackage v1 and event-log co
 
 ## Admitted spatial runtime (R56B.2)
 Open [web/spatial-world.html](web/spatial-world.html) from the repository HTTP server. Load a canonical TURMESH1 artifact and its independently retained admission pin; navigate the same bounded perspective engine used by R56B.1. Historical geometry only: no live freshness, real-media, WebGL or production claim. The original synthetic tile runtime remains available.
+
+## Partitioned spatial runtime (R56C.1)
+The admitted world page also accepts a trusted historical partition manifest and a selected set of ID.bin artifacts. The shared runtime reuses unchanged decoded partitions, evicts unselected partitions and renders one bounded combined scene. Manual selection only; no live federation or automatic camera streaming. For reproducible synthetic transport fixtures, use web/spatial-partition-fixture.mjs with a qualified historical world directory.

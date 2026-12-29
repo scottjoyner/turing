@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {encodeMesh} from '../research/offline-r17/web/selected-browser/artifact.mjs';
+import {createSpatialRuntime} from './spatial-runtime.js';
+import {validateManifest} from './spatial-partitions.js';
+const tag=x=>x.repeat(64);
+async function fixture(x,id){
+ const a=await encodeMesh({selection:{seq:2,tag:tag('1')},frame:{seq:1,tag:tag('2')},head:{seq:1,tag:tag('3')},stateHash:tag('4'),objectDigest:tag('5'),cell:.125,vertices:Int16Array.of(x,0,3,x,1,3,x+1,1,3,x+1,0,3),triangles:Uint32Array.of(0,1,2,0,2,3),faceRows:Int16Array.of(x,0,3,4)},{min:[x,0,2],max:[x+1,2,5]});
+ return {entry:{id,bytes:a.bytes.length,pin:a.pin},data:a.bytes};
+}
+async function sample(){
+ const a=await fixture(-1,'a'),b=await fixture(0,'b'),c=await fixture(1,'c'),all={a,b,c};
+ return {m:{version:1,id:tag('a'),partitions:[c.entry,b.entry,a.entry]},read:async id=>all[id].data,all};
+}
+test('canonical partition residency, deterministic order, reuse and eviction',async()=>{
+ const {m,read}=await sample(),r=createSpatialRuntime();
+ const a=await r.loadPartitions(m,['b','a'],read);assert.equal(a.state.triangles,4);assert.deepEqual(a.state.partitions.resident,['a','b']);assert.equal(a.state.partitions.reads,2);
+ r.navigate('right');const b=await r.loadPartitions(m,['c','b'],read);assert.equal(b.state.camera.x,1);assert.equal(b.state.partitions.reused,1);assert.equal(b.state.partitions.reads,1);assert.deepEqual(b.state.partitions.evicted,['a']);
+ const c=await r.loadPartitions(m,['b','c'],()=>{throw Error('must reuse');});assert.deepEqual(c.frame.pixels,b.frame.pixels);assert.equal(c.state.partitions.reused,2);
+});
+test('failed update is atomic; manifest pin changes cannot reuse old geometry',async()=>{
+ const {m,read,all}=await sample(),r=createSpatialRuntime();await r.loadPartitions(m,['a'],read);const before=r.state(),pixels=r.draw().pixels;
+ await assert.rejects(r.loadPartitions(m,['a','b'],async id=>{const b=all[id].data.slice();b[b.length-1]^=1;return b;}),/digest/);
+ assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,pixels);
+ const changed=structuredClone(m);changed.partitions.find(e=>e.id==='a').pin.digest=tag('f');
+ await assert.rejects(r.loadPartitions(changed,['a'],read),/digest/);assert.deepEqual(r.state(),before);
+});
+test('overlap, unknown ids, duplicate ids and declared byte budget refused',async()=>{
+ const {m,read}=await sample(),r=createSpatialRuntime();const bad=structuredClone(m);bad.partitions[1].pin.bounds=bad.partitions[0].pin.bounds;
+ assert.throws(()=>validateManifest(bad),/overlapping/);await assert.rejects(r.loadPartitions(m,['q'],read),/unknown/);await assert.rejects(r.loadPartitions(m,['a','a'],read),/budget/);
+ for(const e of bad.partitions)e.bytes=1000000;bad.partitions[1].pin.bounds=m.partitions[1].pin.bounds;
+ await assert.rejects(r.loadPartitions(bad,['a','b'],()=>{throw Error('must not read');}),/byte budget/);
+});
+test('single world replacement supersedes a pending partition transaction',async()=>{
+ const {m,all}=await sample(),r=createSpatialRuntime();let release;const gate=new Promise(resolve=>release=resolve);
+ const p=r.loadPartitions(m,['a'],async()=>{await gate;return all.a.data;});await assert.rejects(r.loadPartitions(m,['b'],async()=>all.b.data),/busy/);
+ await r.load(all.b.data,all.b.entry.pin);release();await assert.rejects(p,/superseded/);assert.equal(r.state().digest,all.b.entry.pin.digest);
+});
