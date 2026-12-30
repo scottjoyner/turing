@@ -4,9 +4,9 @@ class StudioProcessor extends AudioWorkletProcessor {
   constructor(options){
     super();
     this.playing=false;this.cursor=0;this.g=0;this.e=null;this.view=null;
-    this.calls=0;this.frames=0;this.maxQuantum=0;this.faults=0;
+    this.calls=0;this.frames=0;this.maxQuantum=0;this.faults=0;this.schedule=[];this.nextCommand=0;this.origin=null;this.applied=0;
     try {
-      const {module,source,clip,edit,rate,autoplay,start}=options.processorOptions;
+      const {module,source,clip,edit,rate,autoplay,start,schedule=[]}=options.processorOptions;
       if(rate!==sampleRate||source.length%2||clip.length%2)throw Error('sample rate or shape');
       this.e=new WebAssembly.Instance(module,{}).exports;
       const e=this.e;
@@ -32,21 +32,41 @@ class StudioProcessor extends AudioWorkletProcessor {
       ok(e.studio_render(this.g,0,1));const ptr=e.studio_output_ptr(this.g)>>>0;ok(ptr);
       this.memory=e.memory.buffer;this.view=new Float32Array(this.memory,ptr,8192);
       this.cursor=Number.isInteger(start)&&start>=0&&start<this.total?start:0;
+      if(!Array.isArray(schedule)||schedule.length>64)throw Error('command limit');
+      let previous=-1;
+      for(const c of schedule){
+        if(!Number.isSafeInteger(c.at)||c.at<0||c.at%128!==0||c.at<=previous||
+           !['play','pause','seek','stop'].includes(c.type)||
+           (c.type==='seek'&&(!Number.isInteger(c.frame)||c.frame<0||c.frame>=this.total)))throw Error('invalid schedule');
+        previous=c.at;
+      }
+      this.schedule=schedule;
       this.playing=!!autoplay;
       this.port.postMessage({type:'ready',total:this.total});
     } catch(error){this.faults++;this.port.postMessage({type:'fault',message:String(error)});}
     this.port.onmessage=ev=>{
       const m=ev.data;
-      if(m.type==='play'&&this.view){if(this.cursor>=this.total)this.cursor=0;this.playing=true;}
-      else if(m.type==='pause')this.playing=false;
-      else if(m.type==='seek'&&Number.isInteger(m.frame)&&m.frame>=0&&m.frame<this.total)this.cursor=m.frame;
-      else if(m.type==='stop'){this.playing=false;this.cursor=0;}
-      else if(m.type==='stats')this.port.postMessage({type:'stats',calls:this.calls,frames:this.frames,maxQuantum:this.maxQuantum,faults:this.faults,cursor:this.cursor});
+      if(m.type==='stats')this.port.postMessage({type:'stats',calls:this.calls,frames:this.frames,maxQuantum:this.maxQuantum,faults:this.faults,cursor:this.cursor,applied:this.applied});
+      else this.command(m);
     };
+  }
+  command(m){
+    if(!this.view)return;
+    if(m.type==='play'){if(this.cursor>=this.total)this.cursor=0;this.playing=true;}
+    else if(m.type==='pause')this.playing=false;
+    else if(m.type==='seek'&&Number.isInteger(m.frame)&&m.frame>=0&&m.frame<this.total)this.cursor=m.frame;
+    else if(m.type==='stop'){this.playing=false;this.cursor=0;}
   }
   process(inputs,outputs){
     const out=outputs[0];if(!out||out.length!==2)return true;
     const l=out[0],r=out[1];l.fill(0);r.fill(0);
+    if(this.origin===null)this.origin=currentFrame;
+    const elapsed=currentFrame-this.origin;
+    while(this.nextCommand<this.schedule.length&&this.schedule[this.nextCommand].at<=elapsed){
+      const c=this.schedule[this.nextCommand++];
+      if(c.at!==elapsed){this.faults++;this.playing=false;this.schedule=[];this.port.postMessage({type:'fault',message:'missed scheduled boundary'});return true;}
+      this.command(c);this.applied++;
+    }
     if(!this.playing||!this.view)return true;
     const n=Math.min(l.length,this.total-this.cursor);
     if(n<=0){this.playing=false;return true;}
@@ -55,7 +75,7 @@ class StudioProcessor extends AudioWorkletProcessor {
     }
     for(let i=0;i<n;i++){l[i]=this.view[i*2];r[i]=this.view[i*2+1];}
     this.cursor+=n;this.frames+=n;this.calls++;this.maxQuantum=Math.max(this.maxQuantum,l.length);
-    if(this.cursor>=this.total){this.playing=false;this.port.postMessage({type:'ended',calls:this.calls,frames:this.frames,maxQuantum:this.maxQuantum,faults:this.faults,memoryBytes:this.memory.byteLength});}
+    if(this.cursor>=this.total){this.playing=false;this.port.postMessage({type:'ended',calls:this.calls,frames:this.frames,maxQuantum:this.maxQuantum,faults:this.faults,memoryBytes:this.memory.byteLength,applied:this.applied});}
     return true;
   }
 }
