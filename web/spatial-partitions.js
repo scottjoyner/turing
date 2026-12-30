@@ -1,5 +1,5 @@
 // Trusted historical partition manifest; no assertion of live federation or authority.
-import {decodeMesh} from '../research/offline-r17/web/selected-browser/artifact.mjs';
+import {decodeMesh,sha} from '../research/offline-r17/web/selected-browser/artifact.mjs';
 export const LIMITS=Object.freeze({catalog:32,resident:8,bytes:1500000,vertices:65536,faces:32768});
 const hash=/^[0-9a-f]{64}$/,name=/^[a-zA-Z0-9_-]{1,48}$/;
 function vec(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&Math.abs(n)<=2176);}
@@ -14,7 +14,7 @@ function receiptVector(r){
 function overlaps(a,b){return a.min.every((v,i)=>v<b.max[i]&&b.min[i]<a.max[i]);}
 export function validateManifest(input){
  const m=structuredClone(input);
- if(m?.version!==1||typeof m.id!=='string'||!hash.test(m.id)||!Array.isArray(m.partitions)||!m.partitions.length||m.partitions.length>LIMITS.catalog)throw Error('partition manifest');
+ if(![1,2].includes(m?.version)||typeof m.id!=='string'||!hash.test(m.id)||!Array.isArray(m.partitions)||!m.partitions.length||m.partitions.length>LIMITS.catalog)throw Error('partition manifest');
  const seen=new Set();let commonReceipt;const p=m.partitions.map(e=>{
   if(!e||typeof e.id!=='string'||!name.test(e.id)||seen.has(e.id)||!Number.isInteger(e.bytes)||e.bytes<12||e.bytes>LIMITS.bytes||!hash.test(e.pin?.digest??''))throw Error('partition entry');
   if(e.transport!==undefined&&(!e.transport||e.transport.codec!=='gzip'||!Number.isInteger(e.transport.bytes)||e.transport.bytes<1||e.transport.bytes>=e.bytes))throw Error('partition transport');
@@ -23,7 +23,29 @@ export function validateManifest(input){
   seen.add(e.id);return e;
  }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(overlaps(p[i].pin.bounds,p[j].pin.bounds))throw Error('overlapping partition bounds');
- return {version:1,id:m.id,partitions:p};
+ return {version:m.version,id:m.id,partitions:p};
+}
+// Canonical raw-asset commitment. Transport is deliberately excluded: the
+// decompressed artifact must still match its exact committed digest and length.
+function canonicalRaw(m){
+ const partitions=m.partitions.map(e=>{
+  const r=e.pin.receipt,t=x=>({seq:x.seq,tag:x.tag});
+  return {id:e.id,bytes:e.bytes,pin:{digest:e.pin.digest,receipt:{selection:t(r.selection),frame:t(r.frame),catalog:t(r.catalog),stateHash:r.stateHash,objectDigest:r.objectDigest},bounds:{min:[...e.pin.bounds.min],max:[...e.pin.bounds.max]}}};
+ });
+ return {version:2,partitions};
+}
+export async function verifyManifest(input,expected){
+ const m=validateManifest(input);
+ if(m.version===1){if(expected!==undefined)throw Error('manifest version downgrade');return m;}
+ if(typeof expected!=='string'||!hash.test(expected))throw Error('external manifest digest required');
+ const exact=(v,required,optional=[])=>v&&typeof v==='object'&&!Array.isArray(v)&&required.every(k=>Object.hasOwn(v,k))&&Object.keys(v).every(k=>required.includes(k)||optional.includes(k));
+ if(!exact(input,['version','id','partitions']))throw Error('manifest fields');
+ for(const e of m.partitions){
+  if(!exact(e,['id','bytes','pin'],['transport'])||!exact(e.pin,['digest','receipt','bounds'])||!exact(e.pin.bounds,['min','max'])||!exact(e.pin.receipt,['selection','frame','catalog','stateHash','objectDigest'])||!['selection','frame','catalog'].every(k=>exact(e.pin.receipt[k],['seq','tag']))||(e.transport!==undefined&&!exact(e.transport,['codec','bytes'])))throw Error('manifest fields');
+ }
+ const actual=await sha(new TextEncoder().encode(JSON.stringify(canonicalRaw(m))));
+ if(actual!==expected||m.id!==expected)throw Error('manifest digest mismatch');
+ return m;
 }
 // Gzip is only a transport wrapper; the decoded TURMESH1 remains the authority-pinned object.
 export async function unwrapPartition(data,entry){
@@ -38,8 +60,9 @@ export async function unwrapPartition(data,entry){
  if(at!==output.length)throw Error('expanded partition length');
  return output;
 }
-export async function stagePartitions(manifest,ids,read,previous){
- const m=validateManifest(manifest);
+export async function stagePartitions(manifest,ids,read,previous,expectedManifestDigest){
+ const wanted=Array.isArray(ids)?[...ids]:ids;
+ const m=await verifyManifest(manifest,expectedManifestDigest);ids=wanted;
  if(!Array.isArray(ids)||!ids.length||ids.length>LIMITS.resident||new Set(ids).size!==ids.length)throw Error('resident partition budget');
  const want=new Set(ids),entries=m.partitions.filter(e=>want.has(e.id));
  if(entries.length!==ids.length)throw Error('unknown partition');

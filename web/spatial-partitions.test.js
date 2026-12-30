@@ -81,3 +81,34 @@ test('manifest receipt comparison tolerates property ordering, refuses malformed
  await r.openStream(p,read,{maxPartitions:1});const before=r.state();delete p.partitions[0].pin.receipt.frame;
  await assert.rejects(r.openStream(p,()=>{throw Error('must not read');},{maxPartitions:1}),/partition receipt/);assert.deepEqual(r.state(),before);
 });
+async function pinnedSample(){
+ const {m,read,all}=await sample();
+ const partitions=[...m.partitions].sort((a,b)=>a.id.localeCompare(b.id));
+ const {createHash}=await import('node:crypto');
+ const id=createHash('sha256').update(JSON.stringify({version:2,partitions})).digest('hex');
+ return {v:{version:2,id,partitions:m.partitions},read,all};
+}
+test('external producer commitment permits raw and gzip with identical historical geometry',async()=>{
+ const {v,read,all}=await pinnedSample(),a=createSpatialRuntime(),b=createSpatialRuntime(),{gzipSync}=await import('node:zlib');
+ const raw=await a.loadPartitions(v,['a','b','c'],read,v.id),z=structuredClone(v),packed={};
+ for(const e of z.partitions){packed[e.id]=gzipSync(all[e.id].data);e.transport={codec:'gzip',bytes:packed[e.id].length};}
+ const zipped=await b.openStream(z,async id=>packed[id],{maxPartitions:3},v.id);
+ assert.deepEqual(zipped.frame.pixels,raw.frame.pixels);assert.equal(zipped.state.digest,v.id);assert.equal(zipped.state.partitions.expandedReads,3);
+ const next=await b.navigateStreamed('right');assert.equal(next.state.partitions.reads,0);
+});
+test('external commitment refuses changed nonresident pin, changed id, downgrade, missing pin and extra fields before read',async()=>{
+ const {v,read}=await pinnedSample(),r=createSpatialRuntime();await r.loadPartitions(v,['a'],read,v.id);const before=r.state(),pixels=r.draw().pixels;
+ let reads=0;const get=async id=>{reads++;return read(id);};
+ const bad=structuredClone(v);bad.partitions.find(e=>e.id==='c').pin.digest=tag('f');
+ await assert.rejects(r.openStream(bad,get,{maxPartitions:1},v.id),/manifest digest/);
+ await assert.rejects(r.loadPartitions({...v,id:tag('e')},['a'],get,v.id),/manifest digest/);
+ await assert.rejects(r.loadPartitions({...v,version:1},['a'],get,v.id),/downgrade/);
+ await assert.rejects(r.openStream(v,get,{maxPartitions:1}),/external manifest/);
+ await assert.rejects(r.openStream({...v,unknown:true},get,{maxPartitions:1},v.id),/manifest fields/);
+ assert.equal(reads,0);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,pixels);
+});
+test('external commitment snapshots candidate and selection before asynchronous digest verification',async()=>{
+ const {v,read}=await pinnedSample(),r=createSpatialRuntime(),ids=['a'],pin=v.id;
+ const p=r.loadPartitions(v,ids,read,pin);ids[0]='b';v.partitions[0].pin.digest=tag('f');
+ const out=await p;assert.deepEqual(out.state.partitions.resident,['a']);assert.equal(out.state.digest,pin);
+});

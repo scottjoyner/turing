@@ -194,7 +194,7 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
     if(bytes>1500000)throw Error('batch byte capacity');
     partitions.push({id,bytes:artifact.bytes.byteLength,pin:artifact.pin});artifacts.push({id,bytes:artifact.bytes});
    }
-   const manifest={version:1,id:hash({version:1,partitions}),partitions};
+   const manifest={version:2,id:hash({version:2,partitions}),partitions};
    return {manifest,artifacts,work:{...admission,admissionRestorations:1,regions:requests.length,tiles,bytes,faces,vertices}};
   });
  }

@@ -28,7 +28,7 @@ export async function qualifyBatch(out){
   rows.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]||a[3]-b[3]);
   assert.deepEqual(rows,oracle(points,bounds));assert.deepEqual(rows.flat(),Array.from((await decodeMesh(whole.bytes,whole.pin)).faceRows));
   const runtime=createSpatialRuntime(),reference=createSpatialRuntime(),base=await reference.load(whole.bytes,whole.pin);
-  const loaded=await runtime.loadPartitions(batch.manifest,['east','west'],async id=>batch.artifacts.find(a=>a.id===id).bytes);
+  const loaded=await runtime.loadPartitions(batch.manifest,['east','west'],async id=>batch.artifacts.find(a=>a.id===id).bytes,batch.manifest.id);
   assert.deepEqual(loaded.frame.pixels,base.frame.pixels);
   assert.equal(batch.work.admissionRestorations,1);
   await assert.rejects(s.meshRegionBatch(m,h,f,ch,[regions[0],{...regions[0],id:'overlap'}]),/overlapping/);
@@ -39,7 +39,7 @@ export async function qualifyBatch(out){
   const pending=await s.select(await input(f,8810,[0,0,0]),h,f);
   await assert.rejects(s.meshRegionBatch(m,h,f,ch,regions),/stale/);
   await assert.rejects(s.meshRegionBatch(m,pending.intent,f,ch,regions),/completed selection/);
-  if(out){await mkdir(out);for(const a of batch.artifacts)await writeFile(join(out,a.id+'.bin'),a.bytes);await writeFile(join(out,'manifest.json'),JSON.stringify(batch.manifest));await writeFile(join(out,'world.bin'),whole.bytes);await writeFile(join(out,'pin.json'),JSON.stringify(whole.pin));}
+  if(out){await mkdir(out);for(const a of batch.artifacts)await writeFile(join(out,a.id+'.bin'),a.bytes);await writeFile(join(out,'manifest.json'),JSON.stringify(batch.manifest));await writeFile(join(out,'manifest.sha256'),batch.manifest.id+'\n');await writeFile(join(out,'world.bin'),whole.bytes);await writeFile(join(out,'pin.json'),JSON.stringify(whole.pin));}
   const report={status:'PASS',work:batch.work,manifestId:batch.manifest.id,fullDigest:whole.pin.digest,negativeControls:7,exactFaces:rows.length,exactPixels:base.frame.size**2};console.log(JSON.stringify(report));return report;
  });
 }
