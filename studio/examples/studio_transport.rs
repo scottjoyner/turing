@@ -36,4 +36,16 @@ pub extern "C" fn studio_render(g:u32,start:u32,len:u32)->u32{T.with(|t|ok(t.bor
 #[cfg(target_arch="wasm32")]
 #[unsafe(no_mangle)]
 pub extern "C" fn studio_output_ptr(g:u32)->u32{T.with(|t|t.borrow().output(g).map(|b|b.as_ptr() as u32).unwrap_or(0))}
+// Trusted same-instance host writes only into this fixed staging allocation.
+#[cfg(target_arch="wasm32")]
+thread_local!{static STAGING:std::cell::RefCell<Box<[[f32;2];4096]>>=std::cell::RefCell::new(Box::new([[0.;2];4096]));}
+#[cfg(target_arch="wasm32")]
+#[unsafe(no_mangle)]
+pub extern "C" fn studio_upload_ptr()->u32{STAGING.with(|s|s.borrow_mut().as_mut_ptr() as u32)}
+#[cfg(target_arch="wasm32")]
+#[unsafe(no_mangle)]
+pub extern "C" fn studio_upload_frames(n:u32)->u32{
+    if n==0 || n>4096{return 0;}
+    STAGING.with(|s|T.with(|t|ok(t.borrow_mut().asset_frames(&s.borrow()[..n as usize]))))
+}
 fn main(){}
