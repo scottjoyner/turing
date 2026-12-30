@@ -1,0 +1,24 @@
+test_bad_reports_and_callback_failure_no_receipt (test_census_observation.ObservationTests.test_bad_reports_and_callback_failure_no_receipt) ... ok
+test_changed_result_scope_changes_proposal_and_evidence (test_census_observation.ObservationTests.test_changed_result_scope_changes_proposal_and_evidence) ... ok
+test_exact_immutable_callback_and_hashes (test_census_observation.ObservationTests.test_exact_immutable_callback_and_hashes) ... ok
+test_exact_report_identity_even_when_proposal_same (test_census_observation.ObservationTests.test_exact_report_identity_even_when_proposal_same) ... ok
+test_preflight_never_invokes_observer (test_census_observation.ObservationTests.test_preflight_never_invokes_observer) ... ok
+test_rehashed_result_join_and_noncanonical_refused (test_census_observation.ObservationTests.test_rehashed_result_join_and_noncanonical_refused) ... ok
+test_bounds_before_reconstruction (test_census_replay.ReplayTests.test_bounds_before_reconstruction) ... ok
+test_distinct_reports_distinct_replay_identity (test_census_replay.ReplayTests.test_distinct_reports_distinct_replay_identity) ... ok
+test_exact_deterministic_replay (test_census_replay.ReplayTests.test_exact_deterministic_replay) ... ok
+test_independent_scope_refusals (test_census_replay.ReplayTests.test_independent_scope_refusals) ... ok
+test_rehashed_envelope_changes_refused (test_census_replay.ReplayTests.test_rehashed_envelope_changes_refused) ... ok
+test_report_and_proposal_substitution (test_census_replay.ReplayTests.test_report_and_proposal_substitution) ... ok
+test_dependency_closure_even_if_downstream_digests_unchanged (test_census_graph.GraphTests.test_dependency_closure_even_if_downstream_digests_unchanged) ... ok
+test_identical_graph_no_affected_roles (test_census_graph.GraphTests.test_identical_graph_no_affected_roles) ... ok
+test_malformed_or_rehashed_topology_refused (test_census_graph.GraphTests.test_malformed_or_rehashed_topology_refused) ... ok
+test_projection_exact_roles_and_links (test_census_graph.GraphTests.test_projection_exact_roles_and_links) ... ok
+test_projection_refuses_inconsistent_observation (test_census_graph.GraphTests.test_projection_refuses_inconsistent_observation) ... ok
+test_report_change_preserves_proposal_identity (test_census_graph.GraphTests.test_report_change_preserves_proposal_identity) ... ok
+test_result_and_artifact_changes (test_census_graph.GraphTests.test_result_and_artifact_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.095s
+
+OK
