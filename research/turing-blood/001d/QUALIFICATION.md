@@ -1,0 +1,5 @@
+# Fleet qualification — 2026-12-30
+
+PASS within the sampled native fixture. The actual repository oracle produced 642 matching host scenarios (508 nonempty, 134 empty/refused), 10,563 membership decisions. The generated native suite passed 66/66 tests containing 1,059 assertions on Blood 0.0.26. Three additional persistent and three fresh store runs all passed 66/66; persistent runs reported 66 cached verdicts and fresh runs zero. Fresh median elapsed time 0.67 s; warm times were below the measurement resolution, so no speedup ratio is claimed. Host mutation controls detected tie/budget/cap/Z changes in 58/4/169/293 scenarios respectively; these are not native mutation qualification. The first published generator runner had a missing closing brace, corrected here before testing. Full native suite, arbitrary floating-point positions, actual WASM ABI and runtime integration remain pending. Production HOLD. Existing Turing oracle and authority remain unchanged.
+
+Generated test source and evidence are retained in the NAS archive rather than committed as large generated blobs.

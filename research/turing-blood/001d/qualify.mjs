@@ -21,7 +21,7 @@ for(let n=1;n<=32;n++){
  for(let j=0;j<20;j++){const c={x:(random(161)-80)/4,z:(random(97)-48)/4};if(j===0){c.x=-13;c.z=-7;}const p={maxPartitions:j===0?1:1+random(8),maxBytes:j===0?1500000:j===1?12:j===2?parts[0].bytes:12+random(4200)};trial(m,c,p);}
 }
 for(const mode of ['exact','prefix-stop']){
- const mk=(id,x,bytes)=>({id,bytes,pin:{digest:tag('d'),receipt,bounds:{min:[x,0,0],max:[x+1,1,1]}});
+ const mk=(id,x,bytes)=>({id,bytes,pin:{digest:tag('d'),receipt,bounds:{min:[x,0,0],max:[x+1,1,1]}}});
  const m={version:1,id:tag('a'),partitions:mode==='exact'?[mk('a',0,100)]:[mk('b',4,12),mk('a',0,200)]};trial(m,{x:0,z:0},{maxPartitions:2,maxBytes:100});
 }
 assert.ok(Object.values(mutations).every(x=>x>0));
