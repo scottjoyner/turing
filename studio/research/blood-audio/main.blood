@@ -1,0 +1,26 @@
+namespace audioblend
+
+// Shadow arithmetic only; host prevalidates finite samples and disjoint spans.
+@export("blend")
+pub fn blend(start: i32, total: i32, fade: i32, source: [f32], replacement: [f32], mut output: [f32]) -> i32 {
+    if start < 0 || total <= 0 || total > 16777216 || fade < 0 || fade > total / 2 {
+        return -1
+    }
+    let n = source.len()
+    if n == 0 || n > 8192 || n % 2 != 0 || replacement.len() != n || output.len() != n {
+        return -2
+    }
+    let frames = (n / 2).to_i32()
+    if start > total || frames > total - start {
+        return -3
+    }
+    for i in 0..frames.to_u64() {
+        let j = start + i.to_i32()
+        let other = total - 1 - j
+        let edge = if j < other { j } else { other }
+        let w = if fade == 0 || edge >= fade { 1.0 } else { edge.to_f64() / fade.to_f64() }
+        output[i * 2] = (source[i * 2].to_f64() * (1.0 - w) + replacement[i * 2].to_f64() * w).to_f32()
+        output[i * 2 + 1] = (source[i * 2 + 1].to_f64() * (1.0 - w) + replacement[i * 2 + 1].to_f64() * w).to_f32()
+    }
+    frames
+}
