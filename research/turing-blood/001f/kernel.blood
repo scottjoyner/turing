@@ -1,0 +1,31 @@
+namespace kernel
+@export("turing_resident") pub fn resident(rows: [u64], x: u64, z: u64, cap: u64, budget: u64) -> u64 {
+ if rows.len() == 0 || rows.len() > 160 || rows.len() % 5 != 0 || cap == 0 || cap > 8 || budget < 12 || budget > 1500000 || x > 17408 || z > 17408 { return 4294967296 }
+ let n = rows.len() / 5
+ for i in 0..n {
+  let k = i * 5
+  if rows[k] >= rows[k+1] || rows[k+2] >= rows[k+3] || rows[k+1] > 17408 || rows[k+3] > 17408 || rows[k+4] < 12 || rows[k+4] > 1500000 { return 4294967296 }
+ }
+ let mask: u64 = 0
+ let used: u64 = 0
+ for step in 0..cap {
+  let best: u64 = n
+  let bestd: u64 = 0
+  for i in 0..n {
+   if (mask & (1 << i)) == 0 {
+    let k = i * 5
+    let dx = gap(x,rows[k],rows[k+1])
+    let dz = gap(z,rows[k+2],rows[k+3])
+    let d = dx*dx + dz*dz
+    if best == n || d < bestd { best = i; bestd = d }
+   }
+  }
+  if best == n { break }
+  let cost = rows[best*5+4]
+  if used + cost > budget { break }
+  used = used + cost
+  mask = mask | (1 << best)
+ }
+ mask
+}
+fn gap(x: u64, lo: u64, hi: u64) -> u64 { if x < lo { lo - x } else { if x > hi { x - hi } else { 0 } } }

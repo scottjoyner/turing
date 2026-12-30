@@ -1,0 +1,1 @@
+Package { name: "kernel", ffi: Ffi { symbols: ["turing_resident"] } }
