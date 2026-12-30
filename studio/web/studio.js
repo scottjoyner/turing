@@ -9,7 +9,7 @@ const u64=n=>{const b=new Uint8Array(8);new DataView(b.buffer).setBigUint64(0,Bi
 const cat=(...parts)=>{const out=new Uint8Array(parts.reduce((n,b)=>n+b.length,0));let p=0;for(const b of parts){out.set(b,p);p+=b.length;}return out;};
 const requireOk=(ok,message)=>{if(!ok)throw Error(message);};
 const initial={start:24000,length:24000,fade:960};
-let e,g=0,current=null,history=[],cursor=0,rendered=null,ctx=null,node=null,started=0,offset=0,raf=0;
+let e,g=0,current=null,history=[],cursor=0,rendered=null,ctx=null,node=null,started=0,offset=0,raf=0,module=null,workletReady=null,playToken=0,peaks=null;
 function status(message){$('status').textContent=message;}
 function validate(edit){
   requireOk(edit&&['start','length','fade'].every(k=>Number.isSafeInteger(edit[k])),'Use integer frame values');
@@ -52,7 +52,8 @@ function renderAll(generation){
   return out;
 }
 function stopAudio(reset=false){
-  if(node){const old=node;node=null;old.onended=null;try{old.stop();}catch{}old.disconnect();}
+  playToken++;
+  if(node){const old=node;node=null;old.port.onmessage=null;old.port.postMessage({type:'stop'});old.disconnect();old.port.close();}
   cancelAnimationFrame(raf);if(reset)cursor=0;updateCursor();
 }
 function updateCursor(){
@@ -65,35 +66,63 @@ function draw(){
   dc.fillStyle='#20654e55';dc.fillRect(current.start/N*w,0,current.length/N*w,h);
   dc.strokeStyle='#35465a';dc.beginPath();dc.moveTo(0,h/4);dc.lineTo(w,h/4);dc.moveTo(0,h*3/4);dc.lineTo(w,h*3/4);dc.stroke();
   dc.strokeStyle='#83d9bb';dc.beginPath();
-  for(let x=0;x<w;x++){
-    const a=Math.floor(x*N/w),b=Math.min(N,Math.floor((x+1)*N/w));
-    for(let ch=0;ch<2;ch++){let lo=0,hi=0;for(let i=a;i<b;i++){const v=rendered[i*2+ch];lo=Math.min(lo,v);hi=Math.max(hi,v);}
-      const y=ch===0?h/4:h*3/4;dc.moveTo(x,y-hi*h*.42);dc.lineTo(x,y-lo*h*.42);}
+  if(peaks&&peaks.width!==w)peaks=null;
+  if(!peaks){
+    const values=new Float32Array(w*4);
+    for(let x=0;x<w;x++){
+      const a=Math.floor(x*N/w),b=Math.min(N,Math.floor((x+1)*N/w));
+      for(let ch=0;ch<2;ch++){let lo=0,hi=0;for(let i=a;i<b;i++){const v=rendered[i*2+ch];lo=Math.min(lo,v);hi=Math.max(hi,v);}
+        values[x*4+ch*2]=lo;values[x*4+ch*2+1]=hi;}
+    }
+    peaks={width:w,values};
+  }
+  for(let x=0;x<w;x++)for(let ch=0;ch<2;ch++){
+    const y=ch===0?h/4:h*3/4,lo=peaks.values[x*4+ch*2],hi=peaks.values[x*4+ch*2+1];
+    dc.moveTo(x,y-hi*h*.42);dc.lineTo(x,y-lo*h*.42);
   }dc.stroke();
   dc.strokeStyle='#f1c078';dc.beginPath();dc.moveTo(cursor/N*w,0);dc.lineTo(cursor/N*w,h);dc.stroke();
 }
 function commit(edit,remember=true){
   const p=validate(edit),next=prepare(p),pcm=renderAll(next);
   stopAudio();if(remember&&current)history.push(current);
-  g=next;current=p;rendered=pcm;
+  g=next;current=p;rendered=pcm;peaks=null;
   for(const k of ['start','length','fade'])$(k).value=String(p[k]);
   $('revision').textContent='Revision '+g+' · '+N+' frames';
   $('undo').disabled=history.length===0;status('Verified Rust/WASM render');updateCursor();
 }
 function fields(){return Object.fromEntries(['start','length','fade'].map(k=>[k,$(k).valueAsNumber]));}
 function guarded(fn){return async()=>{try{await fn();}catch(error){status(error.message);}};}
+function interleave(frames,n=frames.length){
+  const b=new Float32Array(n*2);
+  for(let i=0;i<n;i++){b[i*2]=frames[i][0];b[i*2+1]=frames[i][1];}
+  return b;
+}
 async function play(){
   if(!rendered)return;
-  stopAudio();ctx??=new AudioContext({sampleRate:RATE});await ctx.resume();
+  stopAudio();const token=playToken;ctx??=new AudioContext({sampleRate:RATE});
+  await ctx.resume();
+  if(token!==playToken)return;
+  requireOk(ctx.sampleRate===RATE,'Audio device sample rate differs from project');
+  workletReady??=ctx.audioWorklet.addModule('studio-worklet.js').catch(err=>{workletReady=null;throw err;});
+  await workletReady;if(token!==playToken)return;
   if(cursor>=N)cursor=0;
-  const audio=ctx.createBuffer(2,N,RATE);
-  for(let ch=0;ch<2;ch++){const channel=audio.getChannelData(ch);for(let i=0;i<N;i++)channel[i]=rendered[i*2+ch];}
-  const next=ctx.createBufferSource();next.buffer=audio;next.connect(ctx.destination);node=next;
-  offset=cursor;started=ctx.currentTime;next.start(0,cursor/RATE);
-  next.onended=()=>{if(node===next){node=null;next.disconnect();cursor=N;updateCursor();}};
-  const tick=()=>{if(node!==next)return;cursor=Math.min(N,offset+Math.floor((ctx.currentTime-started)*RATE));updateCursor();raf=requestAnimationFrame(tick);};tick();
+  const next=new AudioWorkletNode(ctx,'turing-studio',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
+    processorOptions:{module,source:interleave(source),clip:interleave(clip,current.length),edit:current,rate:RATE,autoplay:false,start:cursor}});
+  node=next;status('Preparing audio worklet');
+  next.onprocessorerror=()=>{if(node===next){stopAudio();status('Audio worklet processor error');}};
+  next.port.onmessage=ev=>{
+    if(token!==playToken||node!==next)return;
+    const m=ev.data;
+    if(m.type==='fault'){stopAudio();status(m.message);}
+    else if(m.type==='ready'){
+      offset=cursor;started=ctx.currentTime;
+      next.port.postMessage({type:'play'});status('Rust/WASM AudioWorklet playback');
+      const tick=()=>{if(node!==next)return;cursor=Math.min(N,offset+Math.floor((ctx.currentTime-started)*RATE));updateCursor();raf=requestAnimationFrame(tick);};tick();
+    }else if(m.type==='ended'){stopAudio();cursor=N;updateCursor();status('Playback complete');}
+  };
+  next.connect(ctx.destination);
 }
-function pause(){if(node)cursor=Math.min(N,offset+Math.floor((ctx.currentTime-started)*RATE));stopAudio();}
+function pause(){if(node&&$('status').textContent==='Rust/WASM AudioWorklet playback')cursor=Math.min(N,offset+Math.floor((ctx.currentTime-started)*RATE));stopAudio();}
 function seek(frame){const playing=!!node;stopAudio();cursor=Math.max(0,Math.min(N-1,Math.round(frame)));updateCursor();if(playing)void guarded(play)();}
 $('commit').onclick=guarded(()=>commit(fields()));
 $('undo').onclick=guarded(()=>{if(history.length){const prev=history[history.length-1];commit(prev,false);history.pop();$('undo').disabled=history.length===0;}});
@@ -102,6 +131,6 @@ $('reload').onclick=guarded(()=>{requireOk($('recipe').value.length<=4096,'Recip
 $('play').onclick=guarded(play);$('pause').onclick=guarded(pause);$('stop').onclick=guarded(()=>stopAudio(true));
 $('seek').oninput=()=>seek(Number($('seek').value));
 $('waveform').onclick=ev=>{const rect=$('waveform').getBoundingClientRect();seek((ev.clientX-rect.left)/rect.width*N);};
-const ready=(async()=>{const response=await fetch('studio_transport.wasm');requireOk(response.ok,'WASM unavailable');const instance=await WebAssembly.instantiate(await response.arrayBuffer(),{});e=instance.instance.exports;commit(initial,false);for(const k of ['play','pause','stop','commit','save','reload'])$(k).disabled=false;return true;})().catch(error=>{status(error.message);throw error;});
+const ready=(async()=>{const response=await fetch('studio_transport.wasm');requireOk(response.ok,'WASM unavailable');module=await WebAssembly.compile(await response.arrayBuffer());e=new WebAssembly.Instance(module,{}).exports;commit(initial,false);for(const k of ['play','pause','stop','commit','save','reload'])$(k).disabled=false;return true;})().catch(error=>{status(error.message);throw error;});
 // Synthetic fixture inspection only, no external media or data transfer.
 window.studioTest={ready,snapshot:()=>({generation:g,edit:{...current},cursor,pcm:new Float32Array(rendered)}),source,clip,rate:RATE};
