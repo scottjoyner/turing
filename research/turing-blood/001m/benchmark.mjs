@@ -1,0 +1,12 @@
+// Bounded local benchmark; no runtime policy or admission changes.
+import fs from 'node:fs';import assert from 'node:assert/strict';import {performance} from 'node:perf_hooks';
+import {selectResident} from '../../../web/spatial-partitions.js';import {createBloodShadow} from '../../../web/blood-residency-shadow.js';
+const cases=JSON.parse(fs.readFileSync(new URL('../001d/evidence/cases.json',import.meta.url)));
+const blood=await createBloodShadow(new Uint8Array(fs.readFileSync(process.env.BLOOD_WASM)),process.env.BLOOD_DIGEST);
+let empty=0;for(const c of cases){let want;try{want=selectResident(c.m,c.c,c.p)}catch(e){assert.equal(e.message,'nearest partition exceeds streaming budget');want=[];empty++}assert.deepEqual(blood(c.m,c.c,c.p),want);assert.deepEqual(want,c.expected)}
+const modes={canonical:c=>selectResident(c.m,c.c,c.p),blood:c=>blood(c.m,c.c,c.p),shadow:c=>{const a=selectResident(c.m,c.c,c.p);const b=blood(structuredClone(c.m),structuredClone(c.c),structuredClone(c.p));assert.deepEqual(b,a);return a;}};
+const median=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];let checksum=0;
+function run(cs,mode,repeats){const f=modes[mode],t=performance.now();for(let j=0;j<repeats;j++)for(const c of cs)checksum+=f(c).length;return (performance.now()-t)*1000/(cs.length*repeats)}
+const accepted=cases.filter(c=>c.expected.length);const groups=[['all',accepted],['1-8',accepted.filter(c=>c.m.partitions.length<=8)],['9-16',accepted.filter(c=>c.m.partitions.length>=9&&c.m.partitions.length<=16)],['17-32',accepted.filter(c=>c.m.partitions.length>=17)]];
+const rows=[];for(const [name,cs] of groups){for(const m of Object.keys(modes))run(cs,m,2);const data={canonical:[],blood:[],shadow:[]};const keys=Object.keys(data);for(let i=0;i<9;i++)for(let j=0;j<3;j++){const m=keys[(i+j)%3];data[m].push(run(cs,m,4))}const med=Object.fromEntries(keys.map(k=>[k,median(data[k])]));rows.push({name,cases:cs.length,medianUs:med,samplesUs:data,shadowOverheadUs:med.shadow-med.canonical,bloodToCanonical:med.blood/med.canonical});}
+const report={schema:'turing.blood.cost-measurement.v1',authority:'advisory',node:process.version,moduleDigest:process.env.BLOOD_DIGEST,parity:cases.length,empty,accepted:accepted.length,rounds:9,repeats:4,rows,checksum,safe_to_skip:[],execution_authorized:false};fs.writeFileSync(process.env.BLOOD_REPORT,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({parity:report.parity,empty,rows:rows.map(({samplesUs,...r})=>r),checksum},null,2));
