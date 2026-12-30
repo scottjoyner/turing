@@ -1,0 +1,1 @@
+Package { name: "audioblend", ffi: Ffi { symbols: ["blend"] } }
