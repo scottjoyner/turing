@@ -1,0 +1,11 @@
+test_bad_reports_and_callback_failure_no_receipt (test_census_observation.ObservationTests.test_bad_reports_and_callback_failure_no_receipt) ... ok
+test_changed_result_scope_changes_proposal_and_evidence (test_census_observation.ObservationTests.test_changed_result_scope_changes_proposal_and_evidence) ... ok
+test_exact_immutable_callback_and_hashes (test_census_observation.ObservationTests.test_exact_immutable_callback_and_hashes) ... ok
+test_exact_report_identity_even_when_proposal_same (test_census_observation.ObservationTests.test_exact_report_identity_even_when_proposal_same) ... ok
+test_preflight_never_invokes_observer (test_census_observation.ObservationTests.test_preflight_never_invokes_observer) ... ok
+test_rehashed_result_join_and_noncanonical_refused (test_census_observation.ObservationTests.test_rehashed_result_join_and_noncanonical_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.104s
+
+OK
