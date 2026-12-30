@@ -1,0 +1,170 @@
+{
+  "schema": "turing.shadow-graph-projection.v1",
+  "project": "turing-research",
+  "authority": "advisory",
+  "sourceDigest": "bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17",
+  "nodes": [
+    {
+      "id": "observation-batch:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17",
+      "kind": "observation-batch",
+      "dropped": 0
+    },
+    {
+      "id": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:1",
+      "kind": "shadow-observation",
+      "record": {
+        "ticket": 1,
+        "baseRevision": 0,
+        "moduleDigest": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifestVersion": 2,
+        "manifestId": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "externalPin": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "policy": {
+          "maxPartitions": 1,
+          "maxBytes": 1500000
+        },
+        "canonicalIds": [
+          "a"
+        ],
+        "candidateIds": [
+          "a"
+        ],
+        "comparison": "match",
+        "elapsedUs": 84,
+        "outcome": "committed",
+        "committedRevision": 1
+      }
+    },
+    {
+      "id": "module:8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+      "kind": "module"
+    },
+    {
+      "id": "manifest:6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "kind": "manifest"
+    },
+    {
+      "id": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:2",
+      "kind": "shadow-observation",
+      "record": {
+        "ticket": 2,
+        "baseRevision": 1,
+        "moduleDigest": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifestVersion": 2,
+        "manifestId": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "externalPin": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "camera": {
+          "x": 1,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "policy": {
+          "maxPartitions": 1,
+          "maxBytes": 1500000
+        },
+        "canonicalIds": [
+          "b"
+        ],
+        "candidateIds": [
+          "b"
+        ],
+        "comparison": "match",
+        "elapsedUs": 51,
+        "outcome": "committed",
+        "committedRevision": 2
+      }
+    },
+    {
+      "id": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:3",
+      "kind": "shadow-observation",
+      "record": {
+        "ticket": 3,
+        "baseRevision": 2,
+        "moduleDigest": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifestVersion": 2,
+        "manifestId": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "externalPin": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+        "camera": {
+          "x": 2,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "policy": {
+          "maxPartitions": 1,
+          "maxBytes": 1500000
+        },
+        "canonicalIds": [
+          "c"
+        ],
+        "candidateIds": [
+          "c"
+        ],
+        "comparison": "match",
+        "elapsedUs": 47,
+        "outcome": "committed",
+        "committedRevision": 3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "observation-batch:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17",
+      "to": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:1",
+      "kind": "contains"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:1",
+      "to": "module:8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+      "kind": "compared-module"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:1",
+      "to": "manifest:6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "kind": "observed-manifest"
+    },
+    {
+      "from": "observation-batch:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17",
+      "to": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:2",
+      "kind": "contains"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:2",
+      "to": "module:8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+      "kind": "compared-module"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:2",
+      "to": "manifest:6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "kind": "observed-manifest"
+    },
+    {
+      "from": "observation-batch:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17",
+      "to": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:3",
+      "kind": "contains"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:3",
+      "to": "module:8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+      "kind": "compared-module"
+    },
+    {
+      "from": "shadow-observation:bfc2f35e264130762ad7f89faf8ce6f89883e77d9085da0aade3aee8023eed17:3",
+      "to": "manifest:6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "kind": "observed-manifest"
+    }
+  ],
+  "metrics": {
+    "committed": 3,
+    "aborted": 0,
+    "observedElapsedUs": 182
+  },
+  "safe_to_skip": []
+}
