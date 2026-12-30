@@ -44,3 +44,18 @@ test('all caller bytes may change after invocation without changing review',asyn
   const pending=reviewMediaResult(...f.args,p);for(const b of [...f.args.slice(0,4),p]) b.fill(0);
   assert.deepEqual(await pending,expected);
 });
+
+test('Python Bloodshot-shaped report normalizes into exact Turing advisory proposal',async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const script='import sys; from bloodshot_census import normalize_frames_report; sys.stdout.buffer.write(normalize_frames_report(sys.stdin.buffer.read(),result_pin=sys.argv[1],expected_frames=int(sys.argv[2])))';
+  for(const n of [1,3,30]) {
+    const f=fixture(n);
+    const report={out:'not-read.png',frames:f.model.indices.map(i=>({index:i,time_s:i/30,end_s:(i+1)/30,tile:[i*32,0,32,32]}))};
+    const normalize=value=>spawnSync('python3',['-B','-c',script,f.model.result_sha256,String(n)],{
+      cwd:new URL('../research/media_command/',import.meta.url),input:JSON.stringify(value),timeout:5000,maxBuffer:16384});
+    const p=normalize(report);assert.equal(p.status,0,p.stderr.toString());assert.deepEqual(new Uint8Array(p.stdout),wire(f.model));
+    const reviewed=await reviewMediaResult(...f.args,new Uint8Array(p.stdout));
+    assert.deepEqual([reviewed.shadow.status,reviewed.playback_authorized,reviewed.publication],['MATCH',false,'HOLD']);
+    report.frames.pop();const bad=normalize(report);assert.equal(bad.status,1);assert.equal(bad.stdout.length,0);
+  }
+});

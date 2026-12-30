@@ -1,0 +1,12 @@
+test_exact_canonical_proposal (test_bloodshot_census.CensusTests.test_exact_canonical_proposal) ... ok
+test_malformed_and_bounds (test_bloodshot_census.CensusTests.test_malformed_and_bounds) ... ok
+test_not_a_partial_or_audio_report (test_bloodshot_census.CensusTests.test_not_a_partial_or_audio_report) ... ok
+test_order_census_and_timing (test_bloodshot_census.CensusTests.test_order_census_and_timing) ... ok
+test_output_path_is_only_metadata (test_bloodshot_census.CensusTests.test_output_path_is_only_metadata) ... ok
+test_scope_validation (test_bloodshot_census.CensusTests.test_scope_validation) ... ok
+test_six_decimal_times (test_bloodshot_census.CensusTests.test_six_decimal_times) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.018s
+
+OK

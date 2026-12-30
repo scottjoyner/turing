@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: both profiles and bounded frame counts: exact shadow, immutable authority
+ok 1 - both profiles and bounded frame counts: exact shadow, immutable authority
+  ---
+  duration_ms: 27.306021
+  type: 'test'
+  ...
+# Subtest: unavailable and invalid advisory proposals cannot change verified output
+ok 2 - unavailable and invalid advisory proposals cannot change verified output
+  ---
+  duration_ms: 22.872947
+  type: 'test'
+  ...
+# Subtest: shadow match cannot rescue wrong native result or artifact
+ok 3 - shadow match cannot rescue wrong native result or artifact
+  ---
+  duration_ms: 5.288784
+  type: 'test'
+  ...
+# Subtest: all caller bytes may change after invocation without changing review
+ok 4 - all caller bytes may change after invocation without changing review
+  ---
+  duration_ms: 5.713379
+  type: 'test'
+  ...
+# Subtest: Python Bloodshot-shaped report normalizes into exact Turing advisory proposal
+ok 5 - Python Bloodshot-shaped report normalizes into exact Turing advisory proposal
+  ---
+  duration_ms: 10183.888031
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10388.684089
