@@ -38,6 +38,14 @@ impl Transport{
         if !f[0].is_finite()||!f[1].is_finite(){return Err(Error::Input);}
         u.pcm.push(f);Ok(())
     }
+    /// Append a bounded batch atomically; no partial append on bad samples.
+    pub fn asset_frames(&mut self,frames:&[[f32;2]])->Result<(),Error>{
+        if frames.is_empty() || frames.len()>MAX_BLOCK_FRAMES{return Err(Error::Limit);}
+        let u=self.draft()?.upload.as_mut().ok_or(Error::State)?;
+        if frames.len()>u.frames-u.pcm.len(){return Err(Error::Limit);}
+        if frames.iter().flatten().any(|v|!v.is_finite()){return Err(Error::Input);}
+        u.pcm.extend_from_slice(frames);Ok(())
+    }
     pub fn asset_commit(&mut self)->Result<ContentId,Error>{
         let d=self.draft()?;
         let u=d.upload.as_ref().ok_or(Error::State)?;
@@ -111,6 +119,14 @@ mod tests{
         let g2=t.publish().unwrap();assert!(g2>g);assert_eq!(t.render(g,0,1),Err(Error::Stale));assert!(t.output(g).is_err());
         t.render(g2,3,2).unwrap_err();assert!(t.output(g2).is_err());
         t.close(g2).unwrap();assert!(t.render(g2,0,1).is_err());
+    }
+    #[test] fn bulk_append_is_atomic(){
+        let mut t=Transport::new();t.begin();t.asset_begin(48000,2).unwrap();
+        assert_eq!(t.asset_frames(&[[0.25,0.0],[f32::NAN,0.0]]),Err(Error::Input));
+        assert_eq!(t.asset_frames(&[[0.;2];3]),Err(Error::Limit));
+        t.asset_frames(&[[0.25,-0.0],[0.5,-0.25]]).unwrap();
+        let id=t.asset_commit().unwrap();
+        assert_eq!(id,crate::verified_audio::audio_id(48000,&[[0.25,-0.0],[0.5,-0.25]]).unwrap());
     }
     #[test] fn bounded_and_incomplete_ingest(){
         let mut t=Transport::new();assert_eq!(t.publish(),Err(Error::State));t.begin();
