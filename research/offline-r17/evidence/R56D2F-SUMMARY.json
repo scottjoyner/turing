@@ -1,0 +1,159 @@
+{
+  "admission": "HOLD",
+  "independent_result_node_comparisons": 2304,
+  "matrix_sha256": "cc277ce5d8bf09329ac1431c54e6c74f267a9d4ec47c472a7e6fc5e19141ae4d",
+  "native_evaluations": 768,
+  "native_replays": 768,
+  "negative_controls": 8,
+  "production_execution_authorized": false,
+  "profiles": [
+    {
+      "asset_bytes": 28555,
+      "catalog": "02f67a3fd6512b0adb01e4916ca8770b1e4e97710664bf08b8668e0edc06e03f",
+      "first_median_profitable": 3,
+      "first_range_profitable": null,
+      "host": "x1-370",
+      "median_us": [
+        19810,
+        7877,
+        29476
+      ],
+      "observed_range_us": [
+        15081,
+        18068,
+        29476
+      ],
+      "profile": "13d6e036486ddacaed01670ca2227f4ffcfb1bc7cc67124fccd7338bd195a5fd",
+      "regions": 4,
+      "scene": "small",
+      "source": "316eda8922cafa3ded09f66480092e0b1c189e8f8e6a71007c0981d6f2887931",
+      "storage": "localWarm",
+      "triangles": 1356,
+      "cases_sha256": "dd4c29a7031d7793d3ff9b545b917b98b335d8d12d5ede286b817e96508f36a6"
+    },
+    {
+      "asset_bytes": 28555,
+      "catalog": "02f67a3fd6512b0adb01e4916ca8770b1e4e97710664bf08b8668e0edc06e03f",
+      "first_median_profitable": 6,
+      "first_range_profitable": null,
+      "host": "x1-370",
+      "median_us": [
+        19810,
+        7964,
+        60881
+      ],
+      "observed_range_us": [
+        15081,
+        17348,
+        60881
+      ],
+      "profile": "51b77636523c30dad242d1b68597e547994a43819434f0b013666923d5dee533",
+      "regions": 4,
+      "scene": "small",
+      "source": "316eda8922cafa3ded09f66480092e0b1c189e8f8e6a71007c0981d6f2887931",
+      "storage": "nasWarm",
+      "triangles": 1356,
+      "cases_sha256": "4502c690030c94e63a08e486ae284675e688150ca8e3d0ff733e14f1932939d0"
+    },
+    {
+      "asset_bytes": 28555,
+      "catalog": "02f67a3fd6512b0adb01e4916ca8770b1e4e97710664bf08b8668e0edc06e03f",
+      "first_median_profitable": 3,
+      "first_range_profitable": 5,
+      "host": "x1-370",
+      "median_us": [
+        19810,
+        7746,
+        29476
+      ],
+      "observed_range_us": [
+        15081,
+        8976,
+        29476
+      ],
+      "profile": "9e59c2c196052c8dffadd45bf458cb674361e8d7422d0f99e45544705d4acb4e",
+      "regions": 4,
+      "scene": "small",
+      "source": "316eda8922cafa3ded09f66480092e0b1c189e8f8e6a71007c0981d6f2887931",
+      "storage": "localEvictionAdvised",
+      "triangles": 1356,
+      "cases_sha256": "a192b25e928de51fb78088b6eed67f350342b4217746d51e141b7b534097cfb8"
+    },
+    {
+      "asset_bytes": 73208,
+      "catalog": "60248f23fdfa8b097ce3e97cc81fdeec3fdcf10588aab6b5d3a09ae2343f3e76",
+      "first_median_profitable": 1,
+      "first_range_profitable": 2,
+      "host": "x1-370",
+      "median_us": [
+        57341,
+        12050,
+        32780
+      ],
+      "observed_range_us": [
+        34556,
+        14603,
+        32780
+      ],
+      "profile": "276120f22aa1b81974604569d020c0d99a28c47d883cff42ab75533dd12f4725",
+      "regions": 4,
+      "scene": "large",
+      "source": "b15a301692d3eac2b3c78a5628694893ed131867b3677e7205d5b847bbb82c5f",
+      "storage": "localWarm",
+      "triangles": 3692,
+      "cases_sha256": "c34f814b0ba811f6100d197b51536463b2648a0e3051ad249c9253bf5889d417"
+    },
+    {
+      "asset_bytes": 73208,
+      "catalog": "60248f23fdfa8b097ce3e97cc81fdeec3fdcf10588aab6b5d3a09ae2343f3e76",
+      "first_median_profitable": 2,
+      "first_range_profitable": 4,
+      "host": "x1-370",
+      "median_us": [
+        57341,
+        12556,
+        63649
+      ],
+      "observed_range_us": [
+        34556,
+        15518,
+        63649
+      ],
+      "profile": "869e9c4ab8c5c127342111c71e3d563fc4f5e21619982b2d9327e388a41ceb4e",
+      "regions": 4,
+      "scene": "large",
+      "source": "b15a301692d3eac2b3c78a5628694893ed131867b3677e7205d5b847bbb82c5f",
+      "storage": "nasWarm",
+      "triangles": 3692,
+      "cases_sha256": "dd53a4fdf31d485cf19bfcccfd82ca138066f8d40b15d60b96d1c374d6bf0e64"
+    },
+    {
+      "asset_bytes": 73208,
+      "catalog": "60248f23fdfa8b097ce3e97cc81fdeec3fdcf10588aab6b5d3a09ae2343f3e76",
+      "first_median_profitable": 1,
+      "first_range_profitable": 2,
+      "host": "x1-370",
+      "median_us": [
+        57341,
+        13018,
+        32780
+      ],
+      "observed_range_us": [
+        34556,
+        17870,
+        32780
+      ],
+      "profile": "9ded60996e77e0955249936ca920e9455a1a0fd550c36a44db832ea94980dc84",
+      "regions": 4,
+      "scene": "large",
+      "source": "b15a301692d3eac2b3c78a5628694893ed131867b3677e7205d5b847bbb82c5f",
+      "storage": "localEvictionAdvised",
+      "triangles": 3692,
+      "cases_sha256": "3f5e8d37158e2fb26bfdc1f0363d3d50471389d0ba270ded0bae6ca212c92961"
+    }
+  ],
+  "range_note": "observed min regeneration versus max reuse, single measured storage-specific setup; not a statistical or future bound",
+  "scope": "historical-synthetic-profile-advice-only",
+  "status": "PASS",
+  "full_output_sha256": "1c710a00260b12cd790b1ceade7fc36a64051ab7facab62d0caba19498724bab"
+}
