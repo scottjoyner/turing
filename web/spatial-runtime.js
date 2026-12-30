@@ -1,17 +1,28 @@
 // Thin browser host over the canonical selected-mesh and bounded perspective modules.
-import {decodeMesh} from '../research/offline-r17/web/selected-browser/artifact.mjs';
+import {decodeMesh,sha} from '../research/offline-r17/web/selected-browser/artifact.mjs';
 import {initial,move,render} from '../research/offline-r17/web/selected-navigation/perspective.mjs';
 import {stagePartitions,selectResident,validateManifest,verifyManifest} from './spatial-partitions.js';
+import {bloodShadowDigest} from './blood-residency-shadow.js';
 export const MAX_WORLD_BYTES=1500000;
 export function createSpatialRuntime({shadowSelect}={}){
  const shadow={matches:0,mismatches:0,errors:0};
+ const observations=[];let dropped=0;
  function shadowStatus(){return {...shadow};}
- function observe(config,next,ids){
-  if(typeof shadowSelect!=='function')return;
-  try{const out=shadowSelect(structuredClone(config.manifest),structuredClone(next),structuredClone(config.policy));
-   if(Array.isArray(out)&&out.length===ids.length&&out.every((id,i)=>id===ids[i]))shadow.matches++;else shadow.mismatches++;
-  }catch{shadow.errors++;}
+ async function shadowEvidence(){
+  const payload={schema:'turing.shadow-observations.v1',authority:'advisory',dropped,records:structuredClone(observations)};
+  return {payload,sha256:await sha(new TextEncoder().encode(JSON.stringify(payload)))};
  }
+ function observe(config,next,ids,ticket){
+  if(typeof shadowSelect!=='function')return null;
+  const rec={ticket,baseRevision:revision,moduleDigest:bloodShadowDigest(shadowSelect),manifestVersion:config.manifest.version,manifestId:config.manifest.id,externalPin:config.expectedManifestDigest??null,camera:{...next},policy:{maxPartitions:config.policy.maxPartitions??4,maxBytes:config.policy.maxBytes??1500000},canonicalIds:[...ids],candidateIds:null,comparison:'error',elapsedUs:0};
+  const start=performance.now();
+  try{const out=shadowSelect(structuredClone(config.manifest),structuredClone(next),structuredClone(config.policy));
+   if(Array.isArray(out)&&out.length<=8&&out.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(id)))rec.candidateIds=[...out];
+   if(rec.candidateIds&&rec.candidateIds.length===ids.length&&rec.candidateIds.every((id,i)=>id===ids[i])){shadow.matches++;rec.comparison='match';}else{shadow.mismatches++;rec.comparison='mismatch';}
+  }catch{shadow.errors++;}
+  rec.elapsedUs=Math.max(0,Math.round((performance.now()-start)*1000));return rec;
+ }
+ function retain(rec,outcome){if(!rec)return;observations.push({...rec,outcome,committedRevision:outcome==='committed'?revision:null});if(observations.length>64){observations.shift();dropped++;}}
  let world=null,camera=initial(),revision=0,request=0,partitionBusy=false,stream=null;
  function state(){return {loaded:!!world,revision,camera:{...camera},digest:world?.digest??null,triangles:world?.mesh.header.indices/3||0,...(world?.partition?{partitions:structuredClone(world.partition.metrics)}:{}),streaming:!!stream};}
  function draw(){if(!world)throw Error('no admitted world');return render(world.mesh,camera);}
@@ -36,19 +47,19 @@ export function createSpatialRuntime({shadowSelect}={}){
  }
  async function transitionStream(config,next,opening){
   if(partitionBusy)throw Error('partition transaction busy');
-  partitionBusy=true;const ticket=++request;
+  partitionBusy=true;const ticket=++request;let observation=null,outcome='aborted';
   try{
    if(opening){config={...config,manifest:await verifyManifest(config.manifest,config.expectedManifestDigest)};if(ticket!==request)throw Error('superseded world load');}
    const ids=selectResident(config.manifest,next,config.policy),old=world?.partition;
-   observe(config,next,ids);
+   observation=observe(config,next,ids,ticket);
    const same=!opening&&old&&ids.length===old.parts.size&&ids.every(id=>old.parts.has(id));
    // A stationary resident set needs no decode or combined-array reconstruction.
    const staged=same?{...old,metrics:{...old.metrics,reads:0,reused:ids.length,transportReadBytes:0,canonicalReadBytes:0,expandedReads:0,newDecodedBytes:0,stagingDecodedBytes:old.metrics.retainedDecodedBytes,evicted:[],combinedReused:true}}:await stagePartitions(config.manifest,ids,config.read,old,config.expectedManifestDigest);
    const frame=render(staged.mesh,next);
    if(ticket!==request)throw Error('superseded world load');
-   world={mesh:staged.mesh,digest:staged.manifest.id,partition:staged};stream=config;camera=next;revision++;
+   world={mesh:staged.mesh,digest:staged.manifest.id,partition:staged};stream=config;camera=next;revision++;outcome='committed';
    return {state:state(),frame};
-  }finally{partitionBusy=false;}
+  }finally{retain(observation,outcome);partitionBusy=false;}
  }
  async function openStream(manifest,read,policy={},expectedManifestDigest){
   if(typeof read!=='function')throw Error('partition reader');
@@ -65,5 +76,5 @@ export function createSpatialRuntime({shadowSelect}={}){
   const next=move(camera,action),frame=render(world.mesh,next);
   camera=next;return {state:state(),frame};
  }
- return Object.freeze({state,shadowStatus,draw,load,loadPartitions,openStream,navigateStreamed,navigate});
+ return Object.freeze({state,shadowStatus,shadowEvidence,draw,load,loadPartitions,openStream,navigateStreamed,navigate});
 }
