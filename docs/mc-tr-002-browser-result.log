@@ -1,0 +1,10 @@
+Chromium 144.0.7559.96
+python -B -m unittest discover -s tests -v
+test_home_has_link ... ok
+test_latest_selection_wins ... ERROR
+test_real_browser_select_and_canvas ... ERROR
+test_tampered_second_pin_clears_previous ... ERROR
+All 3 errors: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:8765/media-inspector.html
+Ran 4 tests in 1.707s
+FAILED (errors=3)
+exit 1

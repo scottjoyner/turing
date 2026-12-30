@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: portrait and landscape metadata, geometry and HOLD
+ok 1 - portrait and landscape metadata, geometry and HOLD
+  ---
+  duration_ms: 22.851879
+  type: 'test'
+  ...
+# Subtest: invalid selection and failed digest clear prior state
+ok 2 - invalid selection and failed digest clear prior state
+  ---
+  duration_ms: 8.510536
+  type: 'test'
+  ...
+# Subtest: out-of-order completion cannot replace latest selection
+ok 3 - out-of-order completion cannot replace latest selection
+  ---
+  duration_ms: 88.42395
+  type: 'test'
+  ...
+# Subtest: home links to inspector; fixture count bounded
+ok 4 - home links to inspector; fixture count bounded
+  ---
+  duration_ms: 3.749566
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216.048205
