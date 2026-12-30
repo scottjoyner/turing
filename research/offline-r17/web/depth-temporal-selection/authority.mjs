@@ -140,32 +140,63 @@ export async function openSelectionAuthority({control,minimumSelection,initializ
    return {selection:h,frame:f,catalogHead,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,work:r.work};
   });
  }
- async function mesh(spec,selection,frame,catalogHead,bounds){
+ function meshBounds(bounds){
+  const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
+  if(!bounds||!valid(bounds.min)||!valid(bounds.max)||bounds.min.some((v,i)=>v>=bounds.max[i]))throw Error('mesh bounds');
+  return {min:[...bounds.min],max:[...bounds.max],tileLimit:bounds.tileLimit,faceLimit:bounds.faceLimit,vertexLimit:bounds.vertexLimit};
+ }
+ async function withMesh(spec,selection,frame,catalogHead,strategy,consume){
   const cfg=catalogInput(spec),h=token(selection),f=token(frame,16),ch=token(catalogHead,1);
   if(ch.seq!==1)throw Error('catalog receipt');
-  const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isInteger(v[i])&&v[i]>=-2176&&v[i]<=2176);
-  if(!bounds||!valid(bounds.min)||!valid(bounds.max))throw Error('mesh bounds');
-  const strategy=bounds.strategy??'baseline';if(strategy!=='baseline'&&strategy!=='reuse')throw Error('mesh strategy');
-  const b={min:[...bounds.min],max:[...bounds.max],tileLimit:bounds.tileLimit,faceLimit:bounds.faceLimit,vertexLimit:bounds.vertexLimit};
+  if(strategy!=='baseline'&&strategy!=='reuse')throw Error('mesh strategy');
   return locked(async()=>{const r=await completedSnapshot(h,f),d=await catalogConfig(cfg,f,r.state),options={...d.options,expectedHead:ch};
    const catalog=await openLargeCatalog(options),m=catalog.manifest();
    if(m.cell!==r.state.cell||!eq(m.partitions,[d.partition]))throw Error('catalog selection mismatch');
-   let out;
-   if(strategy==='baseline')out=await (await openCatalogMesh(options)).mesh(b);
+   let engine;
+   if(strategy==='baseline')engine=await openCatalogMesh(options);
    else{
-    // The single origin partition's exact view was already restored and verified
-    // in completedSnapshot under this operation's selection lock. No view escapes.
     const local={manifest:()=>structuredClone(m),query:async({min,max,limit})=>{
      const lo=min.map(x=>Math.max(-128,x)),hi=max.map(x=>Math.min(128,x));
      if(lo.some((x,i)=>x>=hi[i]))return {head:{...ch},voxels:[],verifiedPartitions:0,scannedChunks:0,scannedCounters:0,projectedSamples:0};
      const q=r.view.query({min:lo,max:hi,limit});
      return {head:{...ch},voxels:q.voxels,verifiedPartitions:0,scannedChunks:q.scannedChunks,scannedCounters:q.scannedCounters,projectedSamples:0};
     }};
-    out=await meshFromSurface(surfaceFromView(local),ch).mesh(b);
+    engine=meshFromSurface(surfaceFromView(local),ch);
    }
+   const result=await consume(async b=>({...await engine.mesh(b),selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work,...(strategy==='reuse'?{reuse:{scope:'single-lock-operation',admissionRestorations:1,additionalMeshRestorations:0}}:{})}),r.work);
    if(!eq(await identity(d.id[0]),d.id))throw Error('catalog identity changed');await check();
-   return {...out,selection:h,frame:f,stateHash:r.state.stateHash,objectDigest:r.a.completed.objectDigest,admission:r.work,...(strategy==='reuse'?{reuse:{scope:'single-lock-operation',admissionRestorations:1,additionalMeshRestorations:0}}:{})};
+   return result;
   });
  }
- return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,meshArtifact:async(spec,h,f,ch,b)=>{const bounds={...b,min:[...b.min],max:[...b.max]};return encodeMesh(await mesh(spec,h,f,ch,bounds),bounds);},minimumSelection:()=>({...observed})});
+ async function mesh(spec,selection,frame,catalogHead,bounds){
+  const b=meshBounds(bounds);
+  return withMesh(spec,selection,frame,catalogHead,bounds.strategy??'baseline',read=>read(b));
+ }
+ // All regions are produced from a single authenticated view, under the existing
+ // writer lock. No partial batch escapes. Artifact digests remain historical pins.
+ async function meshRegionBatch(spec,selection,frame,catalogHead,regions){
+  if(!Array.isArray(regions)||regions.length<1||regions.length>8)throw Error('region batch capacity');
+  const seen=new Set(),requests=regions.map(r=>{
+   if(typeof r?.id!=='string'||!/^[A-Za-z0-9_-]{1,48}$/.test(r.id)||seen.has(r.id))throw Error('region id');
+   seen.add(r.id);return {id:r.id,b:meshBounds(r)};
+  }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  let tiles=0;for(let i=0;i<requests.length;i++){
+   const a=requests[i].b;tiles+=a.max.reduce((n,v,k)=>n*(Math.floor((v-1)/8)-Math.floor(a.min[k]/8)+1),1);
+   for(let j=0;j<i;j++){const b=requests[j].b;if(a.min.every((v,k)=>v<b.max[k]&&b.min[k]<a.max[k]))throw Error('overlapping regions');}
+  }
+  if(tiles>128)throw Error('batch tile capacity');
+  return withMesh(spec,selection,frame,catalogHead,'reuse',async(read,admission)=>{
+   const partitions=[],artifacts=[];let bytes=0,faces=0,vertices=0;
+   for(const {id,b} of requests){
+    const m=await read(b);faces+=m.metrics.faces;vertices+=m.metrics.vertices;
+    if(faces>32768||vertices>65536)throw Error('batch geometry capacity');
+    const artifact=await encodeMesh(m,b);bytes+=artifact.bytes.byteLength;
+    if(bytes>1500000)throw Error('batch byte capacity');
+    partitions.push({id,bytes:artifact.bytes.byteLength,pin:artifact.pin});artifacts.push({id,bytes:artifact.bytes});
+   }
+   const manifest={version:1,id:hash({version:1,partitions}),partitions};
+   return {manifest,artifacts,work:{...admission,admissionRestorations:1,regions:requests.length,tiles,bytes,faces,vertices}};
+  });
+ }
+ return Object.freeze({inspect,select,commit:(id,h)=>finish(id,h,false),recover:(id,h)=>finish(id,h,true),publishCatalog,mesh,meshRegionBatch,meshArtifact:async(spec,h,f,ch,b)=>{const bounds={...b,min:[...b.min],max:[...b.max]};return encodeMesh(await mesh(spec,h,f,ch,bounds),bounds);},minimumSelection:()=>({...observed})});
 }
