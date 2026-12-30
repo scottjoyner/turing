@@ -123,3 +123,5 @@ mod tests {
 
 // Filesystem adapter is native-only; the manifest codec remains portable.
 pub mod durable;
+
+pub mod block_render;
