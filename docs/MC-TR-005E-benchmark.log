@@ -1,0 +1,3 @@
+{"artifact_bytes": 1024, "comparison_median_ms": 0.04061, "frames": 30, "graph_bytes": 863, "projection_median_ms": 0.148208, "samples": 21}
+{"artifact_bytes": 1048576, "comparison_median_ms": 0.041321, "frames": 30, "graph_bytes": 863, "projection_median_ms": 1.443856, "samples": 21}
+{"artifact_bytes": 16777216, "comparison_median_ms": 0.041301, "frames": 30, "graph_bytes": 863, "projection_median_ms": 30.367378, "samples": 21}
