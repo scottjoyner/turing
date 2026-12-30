@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turing Studio</title><link rel="stylesheet" href="studio.css"></head>
+<body><main><header><div><small>TURING / STUDIO</small><h1>Audio workspace</h1></div><span id="status" role="status">Loading Rust engine…</span></header>
+<section class="transport"><button id="play" disabled>Play</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Stop</button><output id="clock">0.000 s</output><span>48 kHz · Stereo</span></section>
+<section class="panel"><h2>Timeline <small>Original synthetic audio · non-destructive edit</small></h2>
+<canvas id="waveform" width="1000" height="240" aria-label="Rendered audio waveform"></canvas>
+<label>Seek <input id="seek" type="range" min="0" max="95999" value="0" step="1"></label></section>
+<section class="panel"><h2>Replacement region</h2><div class="fields"><label>Start frame<input id="start" type="number" min="0" value="24000"></label><label>Length (frames)<input id="length" type="number" min="1" max="48000" value="24000"></label><label>Fade (frames)<input id="fade" type="number" min="0" value="960"></label></div><div class="actions"><button id="commit" disabled>Commit edit</button><button id="undo" disabled>Undo</button><button id="save" disabled>Save recipe</button><button id="reload" disabled>Reload recipe</button></div><p id="revision">Revision —</p></section>
+<section class="panel"><h2>Project recipe</h2><textarea id="recipe" rows="4" spellcheck="false" aria-label="Portable synthetic project recipe"></textarea><p class="hint">This prototype uses original generated tones only. The recipe stores edit parameters, not external audio. Playback is buffered Web Audio, not AudioWorklet.</p></section>
+</main><script src="studio.js"></script></body></html>
