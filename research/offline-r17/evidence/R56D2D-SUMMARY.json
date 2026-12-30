@@ -1,0 +1,204 @@
+{
+  "admission": "HOLD",
+  "independent_result_node_comparisons": 3456,
+  "matrix_sha256": "440b12f12669b0628eccc8b9ee14af6b41f9ce3901a3cfd63e4e6b426114ee96",
+  "native_evaluations": 1152,
+  "native_replays": 1152,
+  "negative_controls": 6,
+  "production_execution_authorized": false,
+  "profiles": [
+    {
+      "asset_bytes": 27181,
+      "catalog": "b17132d7f7c6395051c88bb2463b0104a08d7f40c9cbd2de7f7aa2f5dd7548f2",
+      "first_median_profitable": 3,
+      "first_range_profitable": 8,
+      "median_us": [
+        20135,
+        6839,
+        39390
+      ],
+      "observed_range_us": [
+        14215,
+        8954,
+        39390
+      ],
+      "profile": "a4c98606f050d29d4372b4afd87b9c69caeb14d8bf6ded27c86159808203467f",
+      "regions": 2,
+      "source": "80774ca5858b65fea663be50fe1498c23bb4e0a20c35eed04468606f48d2808b",
+      "storage": "localWarm",
+      "cases_sha256": "b4df1edb0d30ccd4499ec60b59a0cd0df25dfb1492b5112a1c1ee13143538997"
+    },
+    {
+      "asset_bytes": 27181,
+      "catalog": "b17132d7f7c6395051c88bb2463b0104a08d7f40c9cbd2de7f7aa2f5dd7548f2",
+      "first_median_profitable": 3,
+      "first_range_profitable": 8,
+      "median_us": [
+        20135,
+        6851,
+        39390
+      ],
+      "observed_range_us": [
+        14215,
+        8754,
+        39390
+      ],
+      "profile": "6aaa23e9b62457dff86364ae3a4dd3724f0a672cfb21c19f6f305390f8711bc1",
+      "regions": 2,
+      "source": "80774ca5858b65fea663be50fe1498c23bb4e0a20c35eed04468606f48d2808b",
+      "storage": "nasWarm",
+      "cases_sha256": "7308ffa53843add7ef326d325f83325e75677406032635779c0e19a3a2703d1e"
+    },
+    {
+      "asset_bytes": 27181,
+      "catalog": "b17132d7f7c6395051c88bb2463b0104a08d7f40c9cbd2de7f7aa2f5dd7548f2",
+      "first_median_profitable": 4,
+      "first_range_profitable": 8,
+      "median_us": [
+        20135,
+        7365,
+        39390
+      ],
+      "observed_range_us": [
+        14215,
+        9188,
+        39390
+      ],
+      "profile": "d8489e57042605d13e087ec7440c46c650965cfc8773cbd386414e67b6f3ddb9",
+      "regions": 2,
+      "source": "80774ca5858b65fea663be50fe1498c23bb4e0a20c35eed04468606f48d2808b",
+      "storage": "localEvictionAdvised",
+      "cases_sha256": "3f02ce7a36881448f48c9ef6492bdcea4fdeca156c8a4e04da07d739192b3b10"
+    },
+    {
+      "asset_bytes": 28992,
+      "catalog": "7751a28b726c6cdd314a4409d1dae97d79957f2491109d9134b4eb87a2c33a06",
+      "first_median_profitable": 4,
+      "first_range_profitable": 32,
+      "median_us": [
+        24531,
+        8205,
+        59907
+      ],
+      "observed_range_us": [
+        15082,
+        13185,
+        59907
+      ],
+      "profile": "a2d2b431398f57b7afb575795535af77c8e7f33e97798de321258f29c4e45ab7",
+      "regions": 4,
+      "source": "f245d848a45278dfb3c04c632241f5c3332feed61e6d2dc4f1b6a78b0ebc71fd",
+      "storage": "localWarm",
+      "cases_sha256": "e9c14d8d3be828fd265e9b48a5b2d13da26f4fce173bbadd482b0f95e52092af"
+    },
+    {
+      "asset_bytes": 28992,
+      "catalog": "7751a28b726c6cdd314a4409d1dae97d79957f2491109d9134b4eb87a2c33a06",
+      "first_median_profitable": 4,
+      "first_range_profitable": 14,
+      "median_us": [
+        24531,
+        8125,
+        59907
+      ],
+      "observed_range_us": [
+        15082,
+        10776,
+        59907
+      ],
+      "profile": "b4b0e3f39b77147db720f123d165be7d855e577682f560fb24585e91727b5b48",
+      "regions": 4,
+      "source": "f245d848a45278dfb3c04c632241f5c3332feed61e6d2dc4f1b6a78b0ebc71fd",
+      "storage": "nasWarm",
+      "cases_sha256": "3a73cd592a244fd5aaf65137c30f1f5b67ac62663073cc665fd2dfd0025d6b65"
+    },
+    {
+      "asset_bytes": 28992,
+      "catalog": "7751a28b726c6cdd314a4409d1dae97d79957f2491109d9134b4eb87a2c33a06",
+      "first_median_profitable": 4,
+      "first_range_profitable": 16,
+      "median_us": [
+        24531,
+        8567,
+        59907
+      ],
+      "observed_range_us": [
+        15082,
+        11098,
+        59907
+      ],
+      "profile": "9443351faa74e228fa99b672e629e795d939784aed50ce68d44da77540b5ec9a",
+      "regions": 4,
+      "source": "f245d848a45278dfb3c04c632241f5c3332feed61e6d2dc4f1b6a78b0ebc71fd",
+      "storage": "localEvictionAdvised",
+      "cases_sha256": "95c552f2c6064d0d9144ffb4b46c02e863ff9884ef7a57f43d3d1052ae1f1e04"
+    },
+    {
+      "asset_bytes": 31534,
+      "catalog": "c09261469cf0c89872dd4054ea76346963ddbb83f346f8889d059ddf97ec7f20",
+      "first_median_profitable": 5,
+      "first_range_profitable": null,
+      "median_us": [
+        26462,
+        10253,
+        75542
+      ],
+      "observed_range_us": [
+        18459,
+        20658,
+        75542
+      ],
+      "profile": "1d5fe2452c2781c2e6b14fc5ed676e5a244cc743e7a762b07748bcacf0baae96",
+      "regions": 8,
+      "source": "1ff6ae2d7923f36c85b08a951dbee6946d544153a603f3d5b2b50e7015bb3483",
+      "storage": "localWarm",
+      "cases_sha256": "44cb296c69fc716dda562a7179ea161597851848365d3e37e0e7cca5f084aced"
+    },
+    {
+      "asset_bytes": 31534,
+      "catalog": "c09261469cf0c89872dd4054ea76346963ddbb83f346f8889d059ddf97ec7f20",
+      "first_median_profitable": 5,
+      "first_range_profitable": 13,
+      "median_us": [
+        26462,
+        10366,
+        75542
+      ],
+      "observed_range_us": [
+        18459,
+        12500,
+        75542
+      ],
+      "profile": "80fe241df050bdb68d057331fcf71733e4699472969f17f87a4eccebe3ca6ed7",
+      "regions": 8,
+      "source": "1ff6ae2d7923f36c85b08a951dbee6946d544153a603f3d5b2b50e7015bb3483",
+      "storage": "nasWarm",
+      "cases_sha256": "aefff63f4ab9e20339870fb28b12055809cc607845a259d5954dc9264c5acabb"
+    },
+    {
+      "asset_bytes": 31534,
+      "catalog": "c09261469cf0c89872dd4054ea76346963ddbb83f346f8889d059ddf97ec7f20",
+      "first_median_profitable": 5,
+      "first_range_profitable": 12,
+      "median_us": [
+        26462,
+        10545,
+        75542
+      ],
+      "observed_range_us": [
+        18459,
+        12125,
+        75542
+      ],
+      "profile": "078fb9db6ab749c79093a7d454a40686e251a7c607104dd538e810357828919d",
+      "regions": 8,
+      "source": "1ff6ae2d7923f36c85b08a951dbee6946d544153a603f3d5b2b50e7015bb3483",
+      "storage": "localEvictionAdvised",
+      "cases_sha256": "18be29bba9d376c1117bd3fd4641af9b1cae10bc3c62a73cbc73b9b61617e6df"
+    }
+  ],
+  "range_note": "observed min regeneration versus max reuse, single measured combined setup; not a statistical or future bound",
+  "scope": "historical-synthetic-profile-advice-only",
+  "status": "PASS",
+  "full_output_sha256": "11ca534420739c2391c9a9243069633bcf61390fd80bd6ba9d930237551b9112"
+}
