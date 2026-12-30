@@ -1,0 +1,26 @@
+use sensorgraft::{Database,turing_blood_registry::{self as reg,atomic,Context}};
+use sha2::{Digest,Sha256};
+const SRC:&[u8]=include_bytes!("../research/mfck/atomic_source.json");const PART:&[u8]=include_bytes!("../research/mfck/atomic_partition.json");
+const S:&str="fa03614d0bc9ad5fd07718d37eaef70a99ad9a3b10e31366121158e97bfc9a17";const P:&str="c66be12691470672598f66e684cb5008d9cfcd48e5da7312e2cf8e8d19534312";
+const M:&str="8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397";
+fn seal(b:&[u8])->String{format!("{:x}",Sha256::digest(b))}
+fn manifests()->Vec<String>{vec!["6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d".into(),"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345".into()]}
+fn pins<'a>(session:&'a str,allowed:&'a [String])->atomic::Pins<'a>{atomic::Pins{session,module:M,source:S,partition:P,manifests:allowed}}
+#[test]
+fn atomic_initial_review_replay(){let d=tempfile::tempdir().unwrap();let path=d.path().join("g.json");let session="d".repeat(64);let allowed=manifests();let p=pins(&session,&allowed);let (applied,s)=atomic::publish(&path,SRC,PART,&p).unwrap();assert!(applied);assert_eq!((s.contexts,s.retained,s.committed,s.aborted,s.elapsed_us,s.dropped),(2,5,4,1,547,0));let db=Database::open(&path).unwrap();assert_eq!(db.state.namespaces.len(),3);assert_eq!(atomic::review(&db,SRC,PART,&p).unwrap(),s);let before=std::fs::read(&path).unwrap();assert_eq!(atomic::publish(&path,SRC,PART,&p).unwrap(),(false,s));assert_eq!(std::fs::read(&path).unwrap(),before);println!("one snapshot: two contexts + parent marker; exact replay unchanged");}
+#[test]
+fn invalid_parent_and_partial_publication(){let d=tempfile::tempdir().unwrap();let path=d.path().join("g.json");let session="d".repeat(64);let allowed=manifests();let mut p=pins(&session,&allowed);
+ let zero="0".repeat(64);p.partition=&zero;assert!(atomic::publish(&path,SRC,PART,&p).is_err());p.partition=P;
+ p.source=&zero;assert!(atomic::publish(&path,SRC,PART,&p).is_err());p.source=S;
+ let short=&allowed[..1];p.manifests=short;assert!(atomic::publish(&path,SRC,PART,&p).is_err());p.manifests=&allowed;
+ for (old,new) in [("\"execution_authorized\":false","\"execution_authorized\":true"),("\"sourceDropped\":0","\"sourceDropped\":1"),("\"retainedCount\":5","\"retainedCount\":4"),("\"observedElapsedUs\":547","\"observedElapsedUs\":548"),("\"safe_to_skip\":[]","\"safe_to_skip\":[\"a\"]")]{let a=std::str::from_utf8(PART).unwrap();assert!(a.contains(old));let v=a.replacen(old,new,1);let h=seal(v.as_bytes());let q=atomic::Pins{partition:&h,..pins(&session,&allowed)};assert!(atomic::publish(&path,SRC,v.as_bytes(),&q).is_err());}
+ assert!(!path.exists());let raw=include_bytes!("../research/mfck/mixed_context_a.json");let ctx=Context{session:session.clone(),module:M.into(),manifest:allowed[0].clone()};reg::ingest(&path,&ctx,&ctx.identity().unwrap(),raw,&seal(raw)).unwrap();let bytes=std::fs::read(&path).unwrap();assert!(atomic::publish(&path,SRC,PART,&p).is_err());assert_eq!(std::fs::read(&path).unwrap(),bytes);assert_eq!(Database::open(&path).unwrap().state.namespaces.len(),1);
+}
+#[test]
+fn inconsistent_saved_state_refused(){let d=tempfile::tempdir().unwrap();let path=d.path().join("g.json");let session="d".repeat(64);let allowed=manifests();let p=pins(&session,&allowed);atomic::publish(&path,SRC,PART,&p).unwrap();let mut db=Database::open(&path).unwrap();let ctx=Context{session:session.clone(),module:M.into(),manifest:allowed[0].clone()};let name=format!("turing_registry_{}",ctx.identity().unwrap());db.state.namespaces.get_mut(&name).unwrap().edges.clear();assert!(atomic::review(&db,SRC,PART,&p).is_err());db.save().unwrap();let bytes=std::fs::read(&path).unwrap();assert!(atomic::publish(&path,SRC,PART,&p).is_err());assert_eq!(std::fs::read(&path).unwrap(),bytes);}
+#[test]
+fn exact_source_union_and_single_revision(){let d=tempfile::tempdir().unwrap();let path=d.path().join("g.json");let session="d".repeat(64);let allowed=manifests();let p=pins(&session,&allowed);
+ let source=std::str::from_utf8(SRC).unwrap();let parent=std::str::from_utf8(PART).unwrap();
+ let changed=source.replacen("\"elapsedUs\":357","\"elapsedUs\":358",1);assert_ne!(source,changed);let changed_pin=seal(changed.as_bytes());let changed_parent=parent.replacen(S,&changed_pin,1);let changed_parent_pin=seal(changed_parent.as_bytes());let q=atomic::Pins{source:&changed_pin,partition:&changed_parent_pin,..pins(&session,&allowed)};assert!(atomic::publish(&path,changed.as_bytes(),changed_parent.as_bytes(),&q).is_err());assert!(!path.exists());
+ let child=parent.replacen("07ac2ee6ddffab6025dda722e0ba26d773e5fb8a57a43a4cd2bc009288fbf899",&"0".repeat(64),1);assert_ne!(child,parent);let child_pin=seal(child.as_bytes());let q=atomic::Pins{partition:&child_pin,..pins(&session,&allowed)};assert!(atomic::publish(&path,SRC,child.as_bytes(),&q).is_err());assert!(!path.exists());
+ let before=Database::open(&path).unwrap().state.revision;atomic::publish(&path,SRC,PART,&p).unwrap();let after=Database::open(&path).unwrap().state.revision;assert_eq!(after,before+1);atomic::publish(&path,SRC,PART,&p).unwrap();assert_eq!(Database::open(&path).unwrap().state.revision,after);println!("source union and child digest refusal; exactly one native revision for all contexts");}
