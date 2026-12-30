@@ -1,0 +1,9 @@
+namespace tileprobe
+@export("tile_x")
+pub fn tile_x(cx: i32, radius: i32, index: i32) -> i32 {
+    cx - radius + index % (radius * 2 + 1)
+}
+@export("tile_z")
+pub fn tile_z(cz: i32, radius: i32, index: i32) -> i32 {
+    cz - radius + index / (radius * 2 + 1)
+}
