@@ -47,6 +47,17 @@ export async function verifyManifest(input,expected){
  if(actual!==expected||m.id!==expected)throw Error('manifest digest mismatch');
  return m;
 }
+// Produce the exact native SensorGraft graph-journal input, with a separate
+// externally retained source receipt pin. No persistence authority in JS.
+export async function prepareSpatialGraphCatalog(input,expectedCatalog,expectedSource){
+ if(typeof expectedCatalog!=='string'||!hash.test(expectedCatalog)||typeof expectedSource!=='string'||!hash.test(expectedSource))throw Error('external graph pins required');
+ const m=await verifyManifest(input,expectedCatalog),raw=canonicalRaw(m),receipt=raw.partitions[0].pin.receipt;
+ const source=await sha(new TextEncoder().encode('turing/spatial-source/v1\0'+JSON.stringify(receipt)));
+ if(source!==expectedSource)throw Error('graph source receipt mismatch');
+ const bytes=new TextEncoder().encode(JSON.stringify({version:2,id:expectedCatalog,partitions:raw.partitions}));
+ if(bytes.length>65536)throw Error('graph catalog byte budget');
+ return {bytes,catalog:expectedCatalog,source,regions:raw.partitions.length,productionAdmission:false};
+}
 // Gzip is only a transport wrapper; the decoded TURMESH1 remains the authority-pinned object.
 export async function unwrapPartition(data,entry){
  const n=entry.transport?.bytes??entry.bytes;
