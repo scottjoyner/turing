@@ -44,6 +44,20 @@ impl AudioStore{
         Ok(Prepared{store:self,plan,source})
     }
 }
+/// Owns the verified immutable project. Preparation happens once, not per block.
+pub struct OwnedPrepared {store:AudioStore,plan:Plan}
+impl OwnedPrepared {
+    pub fn new(store:AudioStore,plan:Plan)->Result<Self,Error>{
+        store.prepare_blocks(&plan)?;
+        Ok(Self{store,plan})
+    }
+    pub fn frames(&self)->usize{self.plan.source_frames as usize}
+    pub fn sample_rate(&self)->u32{self.plan.sample_rate}
+    pub fn render(&self,start:usize,out:&mut [[f32;2]])->Result<(),Error>{
+        let source=&self.store.assets[&self.plan.source];
+        Prepared{store:&self.store,plan:&self.plan,source}.render(start,out)
+    }
+}
 impl Prepared<'_>{
     pub fn frames(&self)->usize{self.source.frames}
     /// Render a random-access window. No allocation, I/O or hashing after
