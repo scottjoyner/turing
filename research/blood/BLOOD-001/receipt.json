@@ -1,0 +1,20 @@
+{
+  "cases": 64,
+  "nodes_per_case": 1024,
+  "python_full_vs_incremental": 64,
+  "go_vs_python_full": 64,
+  "node_state_comparisons": 65536,
+  "omitted_invalidation_detected": 64,
+  "median_dirty_nodes": 3.5,
+  "median_python_full_ms": 0.200307,
+  "median_python_incremental_ms": 0.1238575,
+  "median_go_full_ms": 0.0024635,
+  "median_go_incremental_ms": 0.001497,
+  "go_build_ms": 8099.304199,
+  "fixture_sha256": "e76620beb0bf3e439db2d8f4dfa82852f111deb6ecfcb643035ee75c39c49219",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "go": "go version go1.23.2 linux/amd64",
+  "blood_status": "NOT_RUN: compiler unavailable",
+  "timing_scope": "In-process, single pass per generated fixture; no statistical speedup claim. Incremental scans all nodes."
+}
