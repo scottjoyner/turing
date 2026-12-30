@@ -58,7 +58,9 @@ pub mod native {
     /// and final object share a directory. On supported local filesystems,
     /// sync file before link and sync parent before returning success.
     /// Failed saves may leave unreachable chunks; never publish manifest first.
-    fn publish(dir:&Path,filename:&str,bytes:&[u8])->Result<(),Error>{
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    enum Stage { FileSynced, Linked, DirectorySynced }
+    fn publish(dir:&Path,filename:&str,bytes:&[u8],hook:&mut impl FnMut(Stage))->Result<(),Error>{
         let dst=dir.join(filename);
         let (temp,mut file)=loop {
             let temp=dir.join(format!(".tmp-{}-{}",std::process::id(),TEMP.fetch_add(1,Ordering::Relaxed)));
@@ -69,7 +71,7 @@ pub mod native {
             }
         };
         let result=(||{
-            file.write_all(bytes)?;file.sync_all()?;drop(file);
+            file.write_all(bytes)?;file.sync_all()?;drop(file);hook(Stage::FileSynced);
             match fs::hard_link(&temp,&dst){
                 Ok(())=>{},
                 Err(e) if e.kind()==io::ErrorKind::AlreadyExists=>{
@@ -77,7 +79,9 @@ pub mod native {
                 },
                 Err(e)=>return Err(e.into()),
             }
+            hook(Stage::Linked);
             File::open(dir)?.sync_all()?;
+            hook(Stage::DirectorySynced);
             Ok(())
         })();
         let cleanup=fs::remove_file(&temp);
@@ -97,6 +101,9 @@ pub mod native {
             Ok(Self{chunks,manifests})
         }
         pub fn save(&self,store:&AudioStore,id:&ContentId)->Result<(),Error>{
+            self.save_observed(store,id,|_,_|{})
+        }
+        fn save_observed(&self,store:&AudioStore,id:&ContentId,mut hook:impl FnMut(bool,Stage))->Result<(),Error>{
             let m=store.assets.get(id).ok_or(Error::Store(StoreError::Missing))?;
             let manifest=encode(id,m)?;
             // Verify original PCM identity before publishing any new objects.
@@ -104,9 +111,9 @@ pub mod native {
             for c in &m.chunks {
                 let bytes=store.bytes.get(c).ok_or(Error::Store(StoreError::Missing))?;
                 if ChunkStore::id(bytes)!=*c{return Err(Error::Identity);}
-                publish(&self.chunks,&name(c),bytes)?;
+                publish(&self.chunks,&name(c),bytes,&mut |stage|hook(false,stage))?;
             }
-            publish(&self.manifests,&name(id),&manifest)
+            publish(&self.manifests,&name(id),&manifest,&mut |stage|hook(true,stage))
         }
         pub fn load(&self,store:&mut AudioStore,id:&ContentId)->Result<ContentId,Error>{
             let b=bounded_read(&self.manifests.join(name(id)),HEADER+RECORD*(MAX_FRAMES/CHUNK_FRAMES))?;
@@ -141,6 +148,67 @@ pub mod native {
         }
         impl Drop for Temp {fn drop(&mut self){let _=fs::remove_dir_all(&self.0);}}
         fn store()->AudioStore{AudioStore::new(3*MAX_CHUNK,3,4,8)}
+        fn fixture()->(Vec<[f32;2]>,Vec<[f32;2]>){
+            let a:Vec<[f32;2]>=(0..2*CHUNK_FRAMES).map(|i|[i as f32/16384.,-0.25]).collect();
+            let mut b=a.clone();b[CHUNK_FRAMES+7]=[0.75,-0.5];(a,b)
+        }
+        // Test-only subprocess entry. Normal test runs are inert.
+        #[test] fn child_writer(){
+            let Some(root)=std::env::var_os("TURING_DAW007_CHILD_ROOT") else{return};
+            let point=std::env::var("TURING_DAW007_POINT").unwrap();
+            let repo=Repository::open(Path::new(&root)).unwrap();
+            let (_,b)=fixture();let mut s=store();let id=s.insert(48000,&b).unwrap();
+            repo.save_observed(&s,&id,|manifest,stage|{
+                let label=format!("{}:{:?}",if manifest{"manifest"}else{"chunk"},stage);
+                if label==point {
+                    // Parent observes rendezvous and kills only this fixture child.
+                    fs::write(Path::new(&root).join("rendezvous"),label.as_bytes()).unwrap();
+                    loop {std::thread::sleep(std::time::Duration::from_secs(1));}
+                }
+            }).unwrap();
+        }
+        #[test] fn actual_process_kill_and_recovery(){
+            use std::{process::{Command,Stdio},time::{Duration,Instant}};
+            for point in ["chunk:FileSynced","chunk:Linked","chunk:DirectorySynced",
+                          "manifest:FileSynced","manifest:Linked","manifest:DirectorySynced"] {
+                let t=Temp::new();let repo=Repository::open(&t.0).unwrap();
+                let (a,b)=fixture();let mut s=store();
+                let old=s.insert(48000,&a).unwrap();repo.save(&s,&old).unwrap();
+                let new=audio_id(48000,&b).unwrap();
+                let mut child=Command::new(std::env::current_exe().unwrap())
+                    .args(["--exact","asset_store::durable::native::tests::child_writer","--nocapture"])
+                    .env("TURING_DAW007_CHILD_ROOT",&t.0).env("TURING_DAW007_POINT",point)
+                    .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+                let until=Instant::now()+Duration::from_secs(10);
+                let marker=t.0.join("rendezvous");
+                let reached=loop {
+                    if fs::read_to_string(&marker).ok().as_deref()==Some(point){break true;}
+                    if child.try_wait().unwrap().is_some() || Instant::now()>=until {break false;}
+                    std::thread::sleep(Duration::from_millis(10));
+                };
+                if !reached {let _=child.kill();let _=child.wait();panic!("failpoint not reached: {point}");}
+                child.kill().unwrap();
+                let status=child.wait().unwrap();assert!(!status.success());
+                drop(repo);drop(s);
+                let repo=Repository::open(&t.0).unwrap();let mut recovered=store();
+                repo.load(&mut recovered,&old).unwrap();
+                assert_eq!(recovered.restore(&old).unwrap().1,a);
+                let visible=repo.manifests.join(name(&new)).exists();
+                assert_eq!(visible,point=="manifest:Linked" || point=="manifest:DirectorySynced");
+                if visible {
+                    repo.load(&mut recovered,&new).unwrap();assert_eq!(recovered.restore(&new).unwrap().1,b);
+                } else {
+                    assert!(repo.load(&mut recovered,&new).is_err());
+                    assert_eq!(recovered.asset_count(),1);
+                }
+                // Retry publishes or reuses valid objects; old state survives.
+                assert_eq!(recovered.insert(48000,&b).unwrap(),new);
+                repo.save(&recovered,&new).unwrap();
+                drop(recovered);let mut fresh=store();repo.load(&mut fresh,&new).unwrap();
+                assert_eq!(fresh.restore(&new).unwrap().1,b);
+                println!("process-kill recovery PASS: {point}, new_manifest_visible={visible}");
+            }
+        }
         #[test] fn restart_replay_and_dedup(){
             let t=Temp::new();let repo=Repository::open(&t.0).unwrap();
             let mut s=store();let mut a=vec![[0.25,-0.0];2*CHUNK_FRAMES];a[CHUNK_FRAMES]=[0.5,-0.5];
