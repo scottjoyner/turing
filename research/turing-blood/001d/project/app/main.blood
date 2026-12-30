@@ -1,0 +1,4 @@
+namespace app
+pub fn main() {}
+test "exact budget" { assert shared.eligible(0,0,100,1,100) == true }
+test "prefix budget" { assert shared.eligible(1,200,12,2,100) == false }
