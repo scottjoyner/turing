@@ -1,0 +1,4 @@
+import {createHash} from 'node:crypto';
+import {encodeMesh} from '../../offline-r17/web/selected-browser/artifact.mjs';
+const tag=x=>x.repeat(64);
+export async function fixture(shift=0){const all={};for(const [x,id] of [[-1+shift,'a'],[0+shift,'b'],[1+shift,'c']]){const a=await encodeMesh({selection:{seq:2,tag:tag('1')},frame:{seq:1,tag:tag('2')},head:{seq:1,tag:tag('3')},stateHash:tag('4'),objectDigest:tag('5'),cell:.125,vertices:Int16Array.of(x,0,3,x,1,3,x+1,1,3,x+1,0,3),triangles:Uint32Array.of(0,1,2,0,2,3),faceRows:Int16Array.of(x,0,3,4)},{min:[x,0,2],max:[x+1,2,5]});all[id]={entry:{id,bytes:a.bytes.length,pin:a.pin},data:a.bytes};}const partitions=Object.values(all).map(a=>a.entry);const id=createHash('sha256').update(JSON.stringify({version:2,partitions})).digest('hex');return {m:{version:2,id,partitions:[...partitions].reverse()},read:async id=>all[id].data};}
