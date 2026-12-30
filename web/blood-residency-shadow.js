@@ -22,3 +22,17 @@ export async function createBloodShadow(bytes,expectedDigest){
  };
  moduleDigests.set(select,expectedDigest);return select;
 }
+
+// Research-only prepared selector. The digest registry is private: callers cannot
+// label an arbitrary function as a Blood module. Preparation verifies v2 pins.
+export async function createPreparedBloodShadow(bytes,expectedDigest){
+ const {createPreparedEngine}=await import('../research/turing-blood/001n/prepared.mjs');
+ const engine=await createPreparedEngine(bytes,expectedDigest);let active=null,pending=null,preparing=false,closed=false;
+ const select=(manifest,camera,policy)=>{const current=pending??active;if(closed||!current||manifest.version!==2||manifest.id!==current.pin)throw Error('prepared context mismatch');return current.prepared.blood(camera,policy);};
+ moduleDigests.set(select,expectedDigest);
+ async function stage(manifest,pin){if(closed||preparing||pending)throw Error('prepared stage unavailable');preparing=true;try{const prepared=await engine.preparePinned(manifest,pin);if(closed)throw Error('prepared closed');pending={pin,prepared};}finally{preparing=false}}
+ function commit(){if(closed||!pending||preparing)throw Error('no prepared stage');active=pending;pending=null;}
+ function abort(){if(preparing)throw Error('preparing');pending=null;}
+ function close(){if(preparing)throw Error('preparing');closed=true;active=null;pending=null;}
+ return Object.freeze({select,stage,commit,abort,close,activePin:()=>active?.pin??null});
+}
