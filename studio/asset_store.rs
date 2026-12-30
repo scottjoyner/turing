@@ -120,3 +120,6 @@ mod tests {
         println!("synthetic revision: logical_bytes={} stored_bytes={} new_chunk_bytes={}",frames*8*2,s.stored_bytes(),MAX_CHUNK);
     }
 }
+
+// Filesystem adapter is native-only; the manifest codec remains portable.
+pub mod durable;
