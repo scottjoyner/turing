@@ -3,7 +3,15 @@ import {decodeMesh} from '../research/offline-r17/web/selected-browser/artifact.
 import {initial,move,render} from '../research/offline-r17/web/selected-navigation/perspective.mjs';
 import {stagePartitions,selectResident,validateManifest,verifyManifest} from './spatial-partitions.js';
 export const MAX_WORLD_BYTES=1500000;
-export function createSpatialRuntime(){
+export function createSpatialRuntime({shadowSelect}={}){
+ const shadow={matches:0,mismatches:0,errors:0};
+ function shadowStatus(){return {...shadow};}
+ function observe(config,next,ids){
+  if(typeof shadowSelect!=='function')return;
+  try{const out=shadowSelect(structuredClone(config.manifest),structuredClone(next),structuredClone(config.policy));
+   if(Array.isArray(out)&&out.length===ids.length&&out.every((id,i)=>id===ids[i]))shadow.matches++;else shadow.mismatches++;
+  }catch{shadow.errors++;}
+ }
  let world=null,camera=initial(),revision=0,request=0,partitionBusy=false,stream=null;
  function state(){return {loaded:!!world,revision,camera:{...camera},digest:world?.digest??null,triangles:world?.mesh.header.indices/3||0,...(world?.partition?{partitions:structuredClone(world.partition.metrics)}:{}),streaming:!!stream};}
  function draw(){if(!world)throw Error('no admitted world');return render(world.mesh,camera);}
@@ -32,6 +40,7 @@ export function createSpatialRuntime(){
   try{
    if(opening){config={...config,manifest:await verifyManifest(config.manifest,config.expectedManifestDigest)};if(ticket!==request)throw Error('superseded world load');}
    const ids=selectResident(config.manifest,next,config.policy),old=world?.partition;
+   observe(config,next,ids);
    const same=!opening&&old&&ids.length===old.parts.size&&ids.every(id=>old.parts.has(id));
    // A stationary resident set needs no decode or combined-array reconstruction.
    const staged=same?{...old,metrics:{...old.metrics,reads:0,reused:ids.length,transportReadBytes:0,canonicalReadBytes:0,expandedReads:0,newDecodedBytes:0,stagingDecodedBytes:old.metrics.retainedDecodedBytes,evicted:[],combinedReused:true}}:await stagePartitions(config.manifest,ids,config.read,old,config.expectedManifestDigest);
@@ -56,5 +65,5 @@ export function createSpatialRuntime(){
   const next=move(camera,action),frame=render(world.mesh,next);
   camera=next;return {state:state(),frame};
  }
- return Object.freeze({state,draw,load,loadPartitions,openStream,navigateStreamed,navigate});
+ return Object.freeze({state,shadowStatus,draw,load,loadPartitions,openStream,navigateStreamed,navigate});
 }
