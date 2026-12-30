@@ -3,14 +3,23 @@ import {decodeMesh} from '../research/offline-r17/web/selected-browser/artifact.
 export const LIMITS=Object.freeze({catalog:32,resident:8,bytes:1500000,vertices:65536,faces:32768});
 const hash=/^[0-9a-f]{64}$/,name=/^[a-zA-Z0-9_-]{1,48}$/;
 function vec(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&Math.abs(n)<=2176);}
+// Compare the existing historical receipt fields for every catalog member,
+// including regions not selected for residency. No new authority is minted.
+function receiptVector(r){
+ const token=(t,max)=>{if(!Number.isInteger(t?.seq)||t.seq<1||t.seq>max||typeof t.tag!=='string'||!hash.test(t.tag))throw Error('partition receipt');return [t.seq,t.tag];};
+ const selection=token(r?.selection,32),frame=token(r?.frame,16),catalog=token(r?.catalog,1);
+ if(selection[0]!==2*frame[0]||typeof r.stateHash!=='string'||!hash.test(r.stateHash)||typeof r.objectDigest!=='string'||!hash.test(r.objectDigest))throw Error('partition receipt');
+ return JSON.stringify([selection,frame,catalog,r.stateHash,r.objectDigest]);
+}
 function overlaps(a,b){return a.min.every((v,i)=>v<b.max[i]&&b.min[i]<a.max[i]);}
 export function validateManifest(input){
  const m=structuredClone(input);
  if(m?.version!==1||typeof m.id!=='string'||!hash.test(m.id)||!Array.isArray(m.partitions)||!m.partitions.length||m.partitions.length>LIMITS.catalog)throw Error('partition manifest');
- const seen=new Set(),p=m.partitions.map(e=>{
+ const seen=new Set();let commonReceipt;const p=m.partitions.map(e=>{
   if(!e||typeof e.id!=='string'||!name.test(e.id)||seen.has(e.id)||!Number.isInteger(e.bytes)||e.bytes<12||e.bytes>LIMITS.bytes||!hash.test(e.pin?.digest??''))throw Error('partition entry');
   if(e.transport!==undefined&&(!e.transport||e.transport.codec!=='gzip'||!Number.isInteger(e.transport.bytes)||e.transport.bytes<1||e.transport.bytes>=e.bytes))throw Error('partition transport');
   const b=e.pin.bounds;if(!vec(b?.min)||!vec(b?.max)||b.min.some((v,i)=>v>=b.max[i]))throw Error('partition bounds');
+  const vector=receiptVector(e.pin.receipt);if(commonReceipt!==undefined&&vector!==commonReceipt)throw Error('incoherent partition receipts');commonReceipt=vector;
   seen.add(e.id);return e;
  }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(overlaps(p[i].pin.bounds,p[j].pin.bounds))throw Error('overlapping partition bounds');

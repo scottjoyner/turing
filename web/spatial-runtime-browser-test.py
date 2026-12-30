@@ -55,7 +55,8 @@ try{
  const reset=state();check(reset.camera.x===0&&reset.partitions.resident.join()==='east','camera reset');
  cap.value='2';auto.click();await wait(()=>status.textContent.includes('"revision": 8')&&!auto.disabled);
  const both=state();check(both.triangles===1356&&snap()===full,'stream full parity');
- await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:10,userAgent:navigator.userAgent})});
+ const mixed=structuredClone(m);mixed.partitions.find(e=>e.id==='west').pin.receipt.stateHash='f'.repeat(64);manifest.value=JSON.stringify(mixed);cap.value='1';auto.click();await wait(()=>status.textContent.includes('incoherent partition receipts')&&!auto.disabled);check(snap()===full&&status.textContent.includes('Retained state:'),'mixed receipt preservation');
+ await fetch('/report',{method:'POST',body:JSON.stringify({status:'PASS',first,second,third,autoInitial,crossed,stay,reset,both,frames:[full,rightFrame,snap()],controls:11,userAgent:navigator.userAgent})});
 }catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({status:'FAIL',error:String(e)})});}
 """
 if len(sys.argv)>5:script='const COMPRESSED='+str(compressed).lower()+';\n'+script

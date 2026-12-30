@@ -66,3 +66,6 @@ Open the admitted spatial world page, select all catalog artifacts and choose Op
 
 ## Compressed partition transport (R56C.3)
 The same spatial application accepts raw ID.bin or gzip ID.bin.gz partition artifacts. Trusted manifest entries optionally declare transport: {codec: "gzip", bytes: N}; bytes still denotes the canonical uncompressed length. The fixture generator accepts a third argument gzip and retains raw transport when compression is not beneficial. The canonical TURMESH1 digest and receipt are checked after bounded expansion.
+
+## R56C.4A — coherent historical partition admission
+The existing spatial runtime checks the complete trusted manifest for one common completed selection, frame, catalog, state hash and object digest before reading any partition. Mixed or malformed receipts are refused even for nonresident regions; previously admitted frames remain intact.

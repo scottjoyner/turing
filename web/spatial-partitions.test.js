@@ -66,3 +66,18 @@ test('compressed expansion bound, short output and wrong canonical digest refuse
   await assert.rejects(r.loadPartitions(z,['a'],async()=>zip),reason);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,pixels);
  }
 });
+test('complete manifest receipt coherence is checked before any partition read',async()=>{
+ const {m,read}=await sample(),r=createSpatialRuntime();await r.openStream(m,read,{maxPartitions:1});const before=r.state(),pixels=r.draw().pixels;
+ for(const field of ['selection','frame','catalog','stateHash','objectDigest']){
+  const mixed=structuredClone(m),entry=mixed.partitions.find(e=>e.id==='c');
+  if(typeof entry.pin.receipt[field]==='object')entry.pin.receipt[field].tag=tag('e');else entry.pin.receipt[field]=tag('e');
+  let reads=0;await assert.rejects(r.openStream(mixed,async id=>{reads++;return read(id);},{maxPartitions:1}),/incoherent partition receipts/);
+  assert.equal(reads,0);assert.deepEqual(r.state(),before);assert.deepEqual(r.draw().pixels,pixels);
+ }
+});
+test('manifest receipt comparison tolerates property ordering, refuses malformed unselected members',async()=>{
+ const {m,read}=await sample(),r=createSpatialRuntime(),p=structuredClone(m),q=p.partitions[0].pin.receipt;
+ p.partitions[0].pin.receipt={objectDigest:q.objectDigest,stateHash:q.stateHash,catalog:q.catalog,frame:q.frame,selection:q.selection};
+ await r.openStream(p,read,{maxPartitions:1});const before=r.state();delete p.partitions[0].pin.receipt.frame;
+ await assert.rejects(r.openStream(p,()=>{throw Error('must not read');},{maxPartitions:1}),/partition receipt/);assert.deepEqual(r.state(),before);
+});

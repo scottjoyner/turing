@@ -43,3 +43,6 @@ Camera-directed automatic residency and transactional movement implemented in th
 
 ## R56C.3 integration gate
 Lossless compressed transport and staging economics implemented in the canonical browser runtime. Raw and gzip transport qualified against the same historical fixture and previous reference frames. Next R56C.4: coherent authority-issued catalog vector, then graph-native scene receipts and measured planning economics. Peak process memory, geometric compression, full visibility, real media and production remain unqualified.
+
+## R56C.4A checkpoint
+Consumer-side coherence integrated and qualified for raw and gzip transport. R56C.4B authority-issued batch region export remains outstanding; do not mark this milestone complete. Continue from the canonical implementation and qualify producer-to-browser parity before graph integration.
