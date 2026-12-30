@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: both profiles and bounded frame counts: exact shadow, immutable authority
+ok 1 - both profiles and bounded frame counts: exact shadow, immutable authority
+  ---
+  duration_ms: 230.853867
+  type: 'test'
+  ...
+# Subtest: unavailable and invalid advisory proposals cannot change verified output
+ok 2 - unavailable and invalid advisory proposals cannot change verified output
+  ---
+  duration_ms: 32.695628
+  type: 'test'
+  ...
+# Subtest: shadow match cannot rescue wrong native result or artifact
+ok 3 - shadow match cannot rescue wrong native result or artifact
+  ---
+  duration_ms: 4.347093
+  type: 'test'
+  ...
+# Subtest: all caller bytes may change after invocation without changing review
+ok 4 - all caller bytes may change after invocation without changing review
+  ---
+  duration_ms: 8.909885
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 745.675784
