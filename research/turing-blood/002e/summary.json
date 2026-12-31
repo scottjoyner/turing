@@ -1,0 +1,177 @@
+{
+  "frames": 936,
+  "processes": 24,
+  "reference_frames": 156,
+  "rows": [
+    {
+      "policy": 4,
+      "mode": "baseline",
+      "pressure": 0,
+      "transport": 49608,
+      "decodes": 12,
+      "triangles": 884,
+      "partial": 312532,
+      "rss": 67981312,
+      "work_ms": [
+        61.78602699999998,
+        40.72991599999993
+      ]
+    },
+    {
+      "policy": 4,
+      "mode": "baseline",
+      "pressure": 16777216,
+      "transport": 49608,
+      "decodes": 12,
+      "triangles": 884,
+      "partial": 312532,
+      "rss": 84688896,
+      "work_ms": [
+        64.62637699999996,
+        72.91475599999998
+      ]
+    },
+    {
+      "policy": 4,
+      "mode": "encoded",
+      "pressure": 0,
+      "transport": 24281,
+      "decodes": 18,
+      "triangles": 884,
+      "partial": 336813,
+      "rss": 68300800,
+      "work_ms": [
+        60.40430799999999,
+        85.67701000000004
+      ]
+    },
+    {
+      "policy": 4,
+      "mode": "encoded",
+      "pressure": 16777216,
+      "transport": 24281,
+      "decodes": 18,
+      "triangles": 884,
+      "partial": 336813,
+      "rss": 84525056,
+      "work_ms": [
+        48.148202000000055,
+        122.16108500000001
+      ]
+    },
+    {
+      "policy": 4,
+      "mode": "decoded",
+      "pressure": 0,
+      "transport": 24281,
+      "decodes": 6,
+      "triangles": 884,
+      "partial": 333362,
+      "rss": 67325952,
+      "work_ms": [
+        48.591999000000015,
+        73.43981400000003
+      ]
+    },
+    {
+      "policy": 4,
+      "mode": "decoded",
+      "pressure": 16777216,
+      "transport": 24281,
+      "decodes": 6,
+      "triangles": 884,
+      "partial": 333362,
+      "rss": 84914176,
+      "work_ms": [
+        62.226900000000036,
+        45.117834
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "baseline",
+      "pressure": 0,
+      "transport": 32200,
+      "decodes": 8,
+      "triangles": 1384,
+      "partial": 317340,
+      "rss": 69300224,
+      "work_ms": [
+        57.66989399999992,
+        48.340078
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "baseline",
+      "pressure": 16777216,
+      "transport": 32200,
+      "decodes": 8,
+      "triangles": 1384,
+      "partial": 317340,
+      "rss": 84066304,
+      "work_ms": [
+        64.02452000000005,
+        45.52110500000003
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "encoded",
+      "pressure": 0,
+      "transport": 32200,
+      "decodes": 16,
+      "triangles": 1384,
+      "partial": 349540,
+      "rss": 68280320,
+      "work_ms": [
+        45.22775399999999,
+        51.84676800000005
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "encoded",
+      "pressure": 16777216,
+      "transport": 32200,
+      "decodes": 16,
+      "triangles": 1384,
+      "partial": 349540,
+      "rss": 85004288,
+      "work_ms": [
+        51.108238000000064,
+        65.60195699999998
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "decoded",
+      "pressure": 0,
+      "transport": 32200,
+      "decodes": 8,
+      "triangles": 1384,
+      "partial": 344938,
+      "rss": 68866048,
+      "work_ms": [
+        63.939959000000016,
+        44.77127199999994
+      ]
+    },
+    {
+      "policy": 8,
+      "mode": "decoded",
+      "pressure": 16777216,
+      "transport": 32200,
+      "decodes": 8,
+      "triangles": 1384,
+      "partial": 344938,
+      "rss": 84119552,
+      "work_ms": [
+        65.96042800000001,
+        49.59988899999999
+      ]
+    }
+  ],
+  "observations": 936,
+  "policy_checks": 64
+}
