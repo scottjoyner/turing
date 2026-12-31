@@ -1,0 +1,181 @@
+{
+  "schema": "turing.fresh-cost-summary.v1",
+  "host": {
+    "hostname": "x1-370",
+    "arch": "x64",
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+    "logicalCpus": 24,
+    "node": "v22.23.4"
+  },
+  "hostDigest": "006f4b9d4ef29268b9f05063978427e6f8a2365efad256b1e82cfd696dbb8c5f",
+  "module": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+  "workload_sha256": "029f6f020594a7310c58bf8b53cee9c8aee72d4a068b4f66dda89d03e7448fec",
+  "runs": [
+    {
+      "descriptor": {
+        "schema": "turing.measurement-run.v1",
+        "hostDigest": "006f4b9d4ef29268b9f05063978427e6f8a2365efad256b1e82cfd696dbb8c5f",
+        "module": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifests": [
+          "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345"
+        ],
+        "run": "5c60eff7-8018-449b-a5e3-3f3ee68ec987",
+        "startedAt": "2026-12-31T00:13:01.642Z",
+        "sourceCommit": "76077dcd7055663e1c740b847979ee4087b60409",
+        "method": "prepared shadow 32 transactions per catalog; cold included; two overlapping snapshots"
+      },
+      "session": "cdb1be12944fdd1eff3766946287785e76886e30b8260423b22ce8c67c5ae3c7",
+      "summary": [
+        {
+          "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "count": 32,
+          "totalUs": 1342,
+          "maximumUs": 308,
+          "zero": 0
+        },
+        {
+          "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+          "count": 32,
+          "totalUs": 572,
+          "maximumUs": 36,
+          "zero": 0
+        }
+      ],
+      "sourcePins": [
+        "3c57131b44e87394c8d8c39227e107b1fb27eb7b5fc709543500211e2637a417",
+        "71de8e18a66a5896e12dfd38122a5cda2658d485d6bcc4c1264f4983f9952f7f"
+      ],
+      "partitionPins": [
+        "57ff37d6379cb9e35efc537424f7cd2415dae0e933d44ca4a3034b66bf79fb79",
+        "7ee5567a50393a657114cfdd341d6a17aa77aa8e2e9a7232eb8ead8f37f3f429"
+      ]
+    },
+    {
+      "descriptor": {
+        "schema": "turing.measurement-run.v1",
+        "hostDigest": "006f4b9d4ef29268b9f05063978427e6f8a2365efad256b1e82cfd696dbb8c5f",
+        "module": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifests": [
+          "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345"
+        ],
+        "run": "236c2230-bf05-4145-8205-a4a90372e1aa",
+        "startedAt": "2026-12-31T00:13:01.699Z",
+        "sourceCommit": "76077dcd7055663e1c740b847979ee4087b60409",
+        "method": "prepared shadow 32 transactions per catalog; cold included; two overlapping snapshots"
+      },
+      "session": "33b7f3063ce6ab5edb7e0d3d40ed78b3bf28810f1717704d099b6d2ada8de72d",
+      "summary": [
+        {
+          "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "count": 32,
+          "totalUs": 636,
+          "maximumUs": 36,
+          "zero": 0
+        },
+        {
+          "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+          "count": 32,
+          "totalUs": 554,
+          "maximumUs": 27,
+          "zero": 0
+        }
+      ],
+      "sourcePins": [
+        "ad6360020bfd8a0b1098631eabecb8644bd441eaecb97c19d5205a282c82c624",
+        "7c7f10075bdf3544c715726d87fa7cd7baed0b882609dc7e55141ebbf51da65c"
+      ],
+      "partitionPins": [
+        "ece397a0630ce34aad49052ef58f540b0c79e32f71325a2715a469279bd502f3",
+        "e66adfb494458004fc562f902b0c1003a9c27c10e5075bafa98d21e6af9f50de"
+      ]
+    },
+    {
+      "descriptor": {
+        "schema": "turing.measurement-run.v1",
+        "hostDigest": "006f4b9d4ef29268b9f05063978427e6f8a2365efad256b1e82cfd696dbb8c5f",
+        "module": "8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397",
+        "manifests": [
+          "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345"
+        ],
+        "run": "8563d1fa-30e0-4e6a-afac-1e40a3021d7c",
+        "startedAt": "2026-12-31T00:13:01.724Z",
+        "sourceCommit": "76077dcd7055663e1c740b847979ee4087b60409",
+        "method": "prepared shadow 32 transactions per catalog; cold included; two overlapping snapshots"
+      },
+      "session": "6b27e0dbc41cb9c4f09cb01a8ce93600279972ccbdd0f4280ef2cb23d48f013b",
+      "summary": [
+        {
+          "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+          "count": 32,
+          "totalUs": 491,
+          "maximumUs": 33,
+          "zero": 0
+        },
+        {
+          "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+          "count": 32,
+          "totalUs": 380,
+          "maximumUs": 19,
+          "zero": 0
+        }
+      ],
+      "sourcePins": [
+        "6f162d2863a8d9a88ddc94a98aec25fb97443e7fff43f3d989c72a95aedec114",
+        "33221145718a3603666de1d078628a6c6eb0169a245716690384f893b129e32e"
+      ],
+      "partitionPins": [
+        "c0b63a9147ef15f32db03cb54f7eeaf207dc046e4e1ba4668104eccaf73782f8",
+        "d7e92b6710d91b5207cf98e5f092fec9ae910b89545f8a81037b5ad4686a9ff1"
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "run": 0,
+      "identity": "374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23",
+      "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "estimated_us": 3080,
+      "advisory": "REVIEW"
+    },
+    {
+      "run": 0,
+      "identity": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793",
+      "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+      "estimated_us": 360,
+      "advisory": "REVIEW"
+    },
+    {
+      "run": 1,
+      "identity": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd",
+      "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "estimated_us": 360,
+      "advisory": "REVIEW"
+    },
+    {
+      "run": 1,
+      "identity": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535",
+      "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+      "estimated_us": 270,
+      "advisory": "REVIEW"
+    },
+    {
+      "run": 2,
+      "identity": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa",
+      "manifest": "6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d",
+      "estimated_us": 330,
+      "advisory": "REVIEW"
+    },
+    {
+      "run": 2,
+      "identity": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f",
+      "manifest": "bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345",
+      "estimated_us": 190,
+      "advisory": "REVIEW"
+    }
+  ]
+}

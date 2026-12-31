@@ -1,0 +1,120 @@
+{
+  "full": {
+    "admission": "HOLD",
+    "budget_ns": 2000000,
+    "candidates": [
+      {
+        "advisory": "REVIEW",
+        "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+        "id": "candidate-0",
+        "modeled_ns": 3080000,
+        "receipt": "374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+        "id": "candidate-1",
+        "modeled_ns": 360000,
+        "receipt": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+        "id": "candidate-2",
+        "modeled_ns": 360000,
+        "receipt": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+        "id": "candidate-3",
+        "modeled_ns": 270000,
+        "receipt": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+        "id": "candidate-4",
+        "modeled_ns": 330000,
+        "receipt": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+        "id": "candidate-5",
+        "modeled_ns": 190000,
+        "receipt": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f"
+      }
+    ],
+    "execution_authorized": false,
+    "modeled_ns": 1510000,
+    "schema": "magnitude.turing-review-portfolio.v1",
+    "selected_for_review": [
+      "candidate-1",
+      "candidate-2",
+      "candidate-3",
+      "candidate-4",
+      "candidate-5"
+    ],
+    "verdict_reuse_authorized": false
+  },
+  "negative_controls": 2,
+  "read_only": true,
+  "status": "PASS",
+  "tight": {
+    "admission": "HOLD",
+    "budget_ns": 500000,
+    "candidates": [
+      {
+        "advisory": "REVIEW",
+        "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+        "id": "candidate-0",
+        "modeled_ns": 3080000,
+        "receipt": "374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+        "id": "candidate-1",
+        "modeled_ns": 360000,
+        "receipt": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+        "id": "candidate-2",
+        "modeled_ns": 360000,
+        "receipt": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+        "id": "candidate-3",
+        "modeled_ns": 270000,
+        "receipt": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+        "id": "candidate-4",
+        "modeled_ns": 330000,
+        "receipt": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa"
+      },
+      {
+        "advisory": "REVIEW",
+        "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+        "id": "candidate-5",
+        "modeled_ns": 190000,
+        "receipt": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f"
+      }
+    ],
+    "execution_authorized": false,
+    "modeled_ns": 460000,
+    "schema": "magnitude.turing-review-portfolio.v1",
+    "selected_for_review": [
+      "candidate-3",
+      "candidate-5"
+    ],
+    "verdict_reuse_authorized": false
+  }
+}
