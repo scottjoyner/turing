@@ -10,3 +10,7 @@ The exact canonical artifact and pin are trusted historical fixture inputs. Brow
 ## R56 renderer allocation reduction
 
 The shared CPU perspective renderer now calculates screen bounds directly from three projected vertices and writes precomputed triangle colors into the clamped pixel array, avoiding temporary color arrays on every accepted fragment. Geometry, clipping, tie-breaks, raster work limits and depth arithmetic are unchanged. `allocation-bench.mjs` compares a retained reference renderer to this implementation on a pinned synthetic mesh. See ../../evidence/R56-RENDER-ALLOCATION.md for reproducibility and qualification limits.
+
+## R56 projected vertex reuse
+
+The shared renderer reuses per-frame projected vertices for triangles entirely in front of the near plane. Intersecting triangles retain the existing clipping algorithm. See ../../evidence/R56-RENDER-PROJECTION.md for differential timing, analytical tests and fresh Firefox qualification.

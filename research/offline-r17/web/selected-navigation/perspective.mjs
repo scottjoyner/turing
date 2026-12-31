@@ -15,11 +15,12 @@ export function render(mesh,c){
  if(v.length>65536*3||t.length>32768*6||f.length!==t.length/6*4)throw Error('geometry budget');
  const pixels=new Uint8ClampedArray(N*N*4),depth=new Float64Array(N*N),faces=new Int32Array(N*N).fill(-1);
  for(let i=0;i<N*N;i++){pixels[4*i]=18;pixels[4*i+1]=24;pixels[4*i+2]=34;pixels[4*i+3]=255;}
- const points=[];for(let i=0;i<v.length;i+=3){const x=v[i]-c.x,y=v[i+1]-c.y,z=v[i+2]-c.z;points.push([cos*x-sin*z,y,sin*x+cos*z]);}
+ const points=[],projected=[];
+ const project=([x,y,z])=>[N/2+FOCAL*x/z,N/2-FOCAL*y/z,1/z];
+ for(let i=0;i<v.length;i+=3){const x=v[i]-c.x,y=v[i+1]-c.y,z=v[i+2]-c.z,p=[cos*x-sin*z,y,sin*x+cos*z];points.push(p);projected.push(p[2]>=NEAR?project(p):null);}
  let visits=0,clipped=0;
  function clip(poly){const a=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],inside=p[2]>=NEAR,next=q[2]>=NEAR;if(inside)a.push(p);if(inside!==next){const k=(NEAR-p[2])/(q[2]-p[2]);a.push([p[0]+k*(q[0]-p[0]),p[1]+k*(q[1]-p[1]),NEAR]);}}return a;}
- function draw(a,b,d,id){
-  const p=[a,b,d].map(([x,y,z])=>[N/2+FOCAL*x/z,N/2-FOCAL*y/z,1/z]),[A,B,C]=p;
+ function draw(A,B,C,id){
   const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
   const area=edge(A,B,C[0],C[1]);if(Math.abs(area)<1e-10)return;
   const lo=[Math.max(0,Math.floor(Math.min(A[0],B[0],C[0]))),Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])))],hi=[Math.min(N-1,Math.ceil(Math.max(A[0],B[0],C[0]))),Math.min(N-1,Math.ceil(Math.max(A[1],B[1],C[1])))];
@@ -32,6 +33,10 @@ export function render(mesh,c){
    depth[i]=inv;faces[i]=id;const offset=4*i;pixels[offset]=red;pixels[offset+1]=green;pixels[offset+2]=blue;pixels[offset+3]=255;
   }
  }
- for(let i=0;i<t.length;i+=3){const a=[points[t[i]],points[t[i+1]],points[t[i+2]]];if(a.some(p=>p[2]<NEAR))clipped++;const b=clip(a);for(let k=1;k+1<b.length;k++)draw(b[0],b[k],b[k+1],Math.floor(i/6));}
+ for(let i=0;i<t.length;i+=3){
+  const u=t[i],v=t[i+1],w=t[i+2],id=Math.floor(i/6),A=projected[u],B=projected[v],C=projected[w];
+  if(A&&B&&C){draw(A,B,C,id);continue;}
+  clipped++;const b=clip([points[u],points[v],points[w]]).map(project);for(let k=1;k+1<b.length;k++)draw(b[0],b[k],b[k+1],id);
+ }
  return {pixels,depth,faces,visits,clipped,size:N};
 }

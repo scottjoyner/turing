@@ -1,0 +1,102 @@
+{
+  "node": "v22.23.4",
+  "triangles": 1356,
+  "cameras": 45,
+  "pixelParity": 737280,
+  "depthParity": 737280,
+  "faceParity": 737280,
+  "visits": 2319772,
+  "clipped": 0,
+  "framesPerArm": 9,
+  "warmupsPerArm": 4,
+  "pairs": [
+    {
+      "referenceMs": 3.7095620000000054,
+      "optimizedMs": 2.9363019999999977
+    },
+    {
+      "referenceMs": 5.752998999999988,
+      "optimizedMs": 3.7067359999999923
+    },
+    {
+      "referenceMs": 5.344166000000001,
+      "optimizedMs": 5.059169000000026
+    },
+    {
+      "referenceMs": 5.440367999999978,
+      "optimizedMs": 4.271582999999993
+    },
+    {
+      "referenceMs": 5.128049000000004,
+      "optimizedMs": 4.53439800000001
+    },
+    {
+      "referenceMs": 4.564834999999988,
+      "optimizedMs": 4.256182999999993
+    },
+    {
+      "referenceMs": 4.437284999999974,
+      "optimizedMs": 4.912922999999978
+    },
+    {
+      "referenceMs": 5.312758000000002,
+      "optimizedMs": 4.514039999999994
+    },
+    {
+      "referenceMs": 5.1350419999999986,
+      "optimizedMs": 4.382101000000006
+    },
+    {
+      "referenceMs": 5.255227999999988,
+      "optimizedMs": 4.674403000000012
+    },
+    {
+      "referenceMs": 5.062905999999998,
+      "optimizedMs": 4.391046999999986
+    },
+    {
+      "referenceMs": 5.428405999999995,
+      "optimizedMs": 4.731289000000004
+    },
+    {
+      "referenceMs": 4.280269000000004,
+      "optimizedMs": 3.618569999999977
+    },
+    {
+      "referenceMs": 4.297611000000018,
+      "optimizedMs": 3.3838059999999928
+    },
+    {
+      "referenceMs": 3.8804039999999986,
+      "optimizedMs": 3.0822980000000086
+    },
+    {
+      "referenceMs": 3.614050999999961,
+      "optimizedMs": 3.049857000000003
+    },
+    {
+      "referenceMs": 3.4818819999999846,
+      "optimizedMs": 3.2060410000000275
+    },
+    {
+      "referenceMs": 4.036329000000023,
+      "optimizedMs": 2.8158240000000205
+    },
+    {
+      "referenceMs": 4.574514000000022,
+      "optimizedMs": 3.101563999999996
+    },
+    {
+      "referenceMs": 3.8046810000000164,
+      "optimizedMs": 3.2722760000000335
+    },
+    {
+      "referenceMs": 3.474357999999995,
+      "optimizedMs": 3.1479509999999777
+    }
+  ],
+  "medianReferenceMs": 4.564834999999988,
+  "medianOptimizedMs": 3.7067359999999923,
+  "medianRatio": 1.2314971986135503,
+  "pairedWins": 20
+}
