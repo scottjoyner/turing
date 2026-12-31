@@ -1,0 +1,2 @@
+# Next gate
+Reconcile the advanced canonical Turing branch and Blood/Rattle candidates at the source and evidence level. Do not treat offline evidence registry recovery as native execution recovery. Actual worker admission/restart tests remain blocked pending a supported, authorized coordinator environment and real independent admission/resource reservation. Preserve prior NAS checkpoint and exact evidence source; no production promotion.
