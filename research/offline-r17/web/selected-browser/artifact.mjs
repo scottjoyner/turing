@@ -9,11 +9,31 @@ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export async function sha(b){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');}
 function sizes(h){const {vertices,faces,indices}=h;if(!Number.isInteger(vertices)||vertices<0||vertices>65536||!Number.isInteger(faces)||faces<0||faces>32768||indices!==faces*6||(!faces)!==(!vertices))throw Error('geometry counts');return vertices*6+indices*4+faces*8;}
 const corners=[[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]];
+// Bounds guarantee coordinates in [-2176,2176]. Base 8192 packed keys are exact
+// integers below 2^53, injective over this domain; no string allocation per vertex.
+const pattern=[0,1,2,0,2,3];
 function geometry(h,v,t,f){
- const used=new Set(),seen=new Set();for(let i=0;i<v.length;i+=3){const p=Array.from(v.subarray(i,i+3));if(p.some((n,k)=>n<h.bounds.min[k]||n>h.bounds.max[k])||seen.has(p.join(',')))throw Error('vertex bounds or duplicate');seen.add(p.join(','));}
- let prev=null;for(let i=0;i<f.length;i+=4){const row=Array.from(f.subarray(i,i+4)),[x,y,z,d]=row;if(d<0||d>5||row.slice(0,3).some((n,k)=>n<h.bounds.min[k]||n>=h.bounds.max[k]))throw Error('face bounds');if(prev&&(row[2]-prev[2]||row[1]-prev[1]||row[0]-prev[0]||row[3]-prev[3])<=0)throw Error('face order');prev=row;
-  const at=i/4*6,pattern=[0,1,2,0,2,3];for(let j=0;j<6;j++){const n=t[at+j];if(n>=h.vertices)throw Error('index range');used.add(n);const q=corners[d][pattern[j]];if(v[3*n]!==x+q[0]||v[3*n+1]!==y+q[1]||v[3*n+2]!==z+q[2])throw Error('triangle geometry');}
- }if(used.size!==h.vertices)throw Error('unused vertex');
+ const lo=h.bounds.min,hi=h.bounds.max,used=new Uint8Array(h.vertices),seen=new Set();
+ for(let i=0;i<v.length;i+=3){
+  const x=v[i],y=v[i+1],z=v[i+2];
+  if(x<lo[0]||x>hi[0]||y<lo[1]||y>hi[1]||z<lo[2]||z>hi[2])throw Error('vertex bounds or duplicate');
+  const key=((x+2176)*8192+y+2176)*8192+z+2176;
+  if(seen.has(key))throw Error('vertex bounds or duplicate');seen.add(key);
+ }
+ let px=0,py=0,pz=0,pd=0,count=0;
+ for(let i=0;i<f.length;i+=4){
+  const x=f[i],y=f[i+1],z=f[i+2],d=f[i+3];
+  if(d<0||d>5||x<lo[0]||x>=hi[0]||y<lo[1]||y>=hi[1]||z<lo[2]||z>=hi[2])throw Error('face bounds');
+  if(i&&(z-pz||y-py||x-px||d-pd)<=0)throw Error('face order');px=x;py=y;pz=z;pd=d;
+  const at=i/4*6,cs=corners[d];
+  for(let j=0;j<6;j++){
+   const n=t[at+j];if(n>=h.vertices)throw Error('index range');
+   if(!used[n]){used[n]=1;count++;}
+   const q=cs[pattern[j]],k=3*n;
+   if(v[k]!==x+q[0]||v[k+1]!==y+q[1]||v[k+2]!==z+q[2])throw Error('triangle geometry');
+  }
+ }
+ if(count!==h.vertices)throw Error('unused vertex');
 }
 export async function encodeMesh(mesh,region){
  const r=receipt({selection:mesh.selection,frame:mesh.frame,catalog:mesh.head,stateHash:mesh.stateHash,objectDigest:mesh.objectDigest}),b=bounds(region);
