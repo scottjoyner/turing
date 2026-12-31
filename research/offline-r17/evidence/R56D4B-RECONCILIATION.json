@@ -1,0 +1,57 @@
+{
+  "schema": "turing.r56d4b.reconciliation.v1",
+  "scope": "isolated-container-synthetic",
+  "node": "v22.16.0",
+  "parent": "55307a600919d4df139a4f50d9fe14576dae1882",
+  "decoder": {
+    "prior": "34ced05ef32b77f5a33a2f41ea5058ff830eac50",
+    "candidate": "401d14d24871c7f09eb7c86679dc0b643bf87ebf",
+    "disposition": "candidate-default"
+  },
+  "renderer": {
+    "prior": "6094de731c7ca97229d39ad2b94ec254169ab7ea",
+    "candidate": "4205a19ee025e4ade96500bc44946c98c5c5f550",
+    "disposition": "alternate-only-inconsistent-performance"
+  },
+  "test_blob": "2fbdf94e1a9a92a8c930f1a7c9dab4630641201b",
+  "per_run": {
+    "assets": 6,
+    "faces": 10312,
+    "decoder_refusal_cases": 10,
+    "frames": 267,
+    "pixelPositions": 4374528,
+    "depthPositions": 4374528,
+    "facePositions": 4374528,
+    "clipped": 518,
+    "visits": 6682210,
+    "rendererRefusalChecks": 4
+  },
+  "runs": [
+    {
+      "elapsed_s": 2.85,
+      "peak_rss_kib": 89836,
+      "decode_before_ms": 32.037710999999945,
+      "decode_after_ms": 5.139316000000235,
+      "raster_before_ms": 19.135455999999976,
+      "raster_after_ms": 23.043924999999945,
+      "decode_wins": 11,
+      "raster_wins": 5
+    },
+    {
+      "elapsed_s": 2.87,
+      "peak_rss_kib": 90288,
+      "decode_before_ms": 34.257268999999724,
+      "decode_after_ms": 6.804693000000043,
+      "raster_before_ms": 27.696214000000055,
+      "raster_after_ms": 14.989968999999746,
+      "decode_wins": 11,
+      "raster_wins": 7,
+      "raw_result_sha256": "5ad88ca7c1172292a914d51fb14b297e4821361e2afc2f0c037950e210ea0a0f"
+    }
+  ],
+  "pairs_per_run": 11,
+  "decode_cases_per_batch": 6,
+  "raster_cases_per_batch": 27,
+  "production_admission": "HOLD",
+  "full_regression": "NOT_RUN"
+}
