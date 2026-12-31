@@ -1,0 +1,16 @@
+test_altered_or_missing_receipts (test_seismic_evidence_ledger.LedgerTests.test_altered_or_missing_receipts) ... ok
+test_concurrent_publication (test_seismic_evidence_ledger.LedgerTests.test_concurrent_publication) ... ok
+test_concurrent_registration (test_seismic_evidence_ledger.LedgerTests.test_concurrent_registration) ... ok
+test_copied_evidence_path_replay (test_seismic_evidence_ledger.LedgerTests.test_copied_evidence_path_replay) ... ok
+test_corrupt_stored_evidence_refused (test_seismic_evidence_ledger.LedgerTests.test_corrupt_stored_evidence_refused) ... ok
+test_exact_historical_bundle (test_seismic_evidence_ledger.LedgerTests.test_exact_historical_bundle) ... ok
+test_hold_is_terminal (test_seismic_evidence_ledger.LedgerTests.test_hold_is_terminal) ... ok
+test_no_implicit_registry_recreation (test_seismic_evidence_ledger.LedgerTests.test_no_implicit_registry_recreation) ... ok
+test_single_registration (test_seismic_evidence_ledger.LedgerTests.test_single_registration) ... ok
+test_uncommitted_update_rolls_back (test_seismic_evidence_ledger.LedgerTests.test_uncommitted_update_rolls_back) ... ok
+test_unregistered_refusal (test_seismic_evidence_ledger.LedgerTests.test_unregistered_refusal) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.262s
+
+OK

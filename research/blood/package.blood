@@ -1,0 +1,1 @@
+Package { name: "tileprobe", ffi: Ffi { symbols: ["tile_x", "tile_z"] } }

@@ -1,0 +1,16 @@
+Canonical remote SensorGraft main: 914fea0326968d0ca40769a39cdc09a8f6ef03e7
+Local clean detached base: 104ef3945c0c3201f6759290ab235dcea1abda5d
+Five identical Git blob identities fetched at remote main and compared with local base:
+Cargo.toml 49099aa227d69da63506baffcea56d722f44aeca
+Cargo.lock d84bf59904480da096c367bbe1eba78883d5dcec
+src/lib.rs b750d32dba89940c6a1e2684609a37dae5b92314
+src/model.rs a519918e3a6606f11694f690b6cbfcb69e3a65a7
+src/store.rs 3ff75555b522dff8191651f473ba6eb52d67648b
+Local integration commit f37920858b1e093a931017b298359ca4de322dd5
+Local integration tree f286da512bcf664300f42e9c43a3028dc135a63e
+Patch 134073 bytes; SHA256 b1ad5d16657df319629ee0f76d32b27c03479fb8695146eb468f228cfea3346b
+Remote staging branch research/turing-blood-001y-20261230
+Remote staging commit 808f92feefffbb921f6c5b25c47ad799c886052d
+Remote staged patch blob e1e49cb10fb3f766b12a4753c3b4fd9b2f69d437 identical to local patch Git blob.
+Remote main full checkout unavailable (HTTPS credential missing on Fleet host); authenticated GitHub connector available for SensorGraft. Local base commit not found remotely (422). Full remote tree equivalence not established. Staged patch only; canonical remote code not applied.
+Magnitude fork discovered https://github.com/scottjoyner/magnitude.git; connector returns 404, inaccessible or absent, no canonical write attempted.

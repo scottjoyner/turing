@@ -1,0 +1,15 @@
+{
+  "receipt_parity": 24,
+  "request_and_result_domain_hashes": 8,
+  "portfolio_subsets": 256,
+  "economic_check_parity": 64,
+  "independent_process_replays": 2,
+  "external_index_pin_refusal": true,
+  "graph_and_coordinator_state_unchanged": true,
+  "failed_candidate_checks": {
+    "transport": 10,
+    "waste": 10,
+    "not_ready": 11,
+    "cost": 7
+  }
+}

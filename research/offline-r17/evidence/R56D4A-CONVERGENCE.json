@@ -1,0 +1,555 @@
+{
+  "schema": "turing.source-convergence.v1",
+  "status": "CANDIDATE_ONLY",
+  "canonical": "bbbd36bfee762405eef8e05bbe432af7c2904e4b",
+  "spatial": "2c6246eaf95d295a2d4ca0486de1274a2272de9b",
+  "rattle": "5681526329bec495d1154f779f487161e4c2df3e",
+  "blood": "ec18663c607d4ea7312001e00e247552c4b1576e",
+  "merge_parents": [
+    "bbbd36bfee762405eef8e05bbe432af7c2904e4b",
+    "2c6246eaf95d295a2d4ca0486de1274a2272de9b",
+    "5681526329bec495d1154f779f487161e4c2df3e"
+  ],
+  "imported": [
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3A-STRATA-REVIEW.md",
+      "sha": "96948cb597e2975e6af12ec55e6c134e506d9d38",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3B-STRATA-REVALIDATION.md",
+      "sha": "6db898925d20a8bafd8bda16bc9fdad69da21a8b",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-EXECUTION.json",
+      "sha": "5ac974546c06ef34137a9297736389db33e82a82",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-INDEPENDENT.json",
+      "sha": "f4a7f037de8be522d02143d25f27b28629308996",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-NEXT-STEPS.md",
+      "sha": "b5e7340f8677ccea600256ade2195a3059f062d9",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-OUTCOME.json",
+      "sha": "69605bbd917473005c444ae2ec96801c737cdd93",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-REFUSALS.json",
+      "sha": "049f4bfddb1c9881e86f05fea7db4f133a1690e9",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-RESERVATION.json",
+      "sha": "60b7862c2dea6850197de7b9cbe4d57048dc7452",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-SEISMIC-AUDIT.md",
+      "sha": "5dd71c6af839f09d44517564ee544d289b6525d0",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-SOURCE.sha256",
+      "sha": "2fc987c998bd83919908abe7875ffed81367482c",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3C-TEST-POLICY.json",
+      "sha": "f0f8b1ec56fd92c8de8ae1dd92981f8bc7c09fc6",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3D-OFFLINE-EVIDENCE.md",
+      "sha": "5744c887622eb3151b4d1e7f60eb5de69e27d438",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3D-OFFLINE-TESTS.txt",
+      "sha": "7f43ffec496c6f2c78e213400fbf4adc19cd2b05",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3E-NEXT-STEPS.md",
+      "sha": "26ab39a2afc65444802366592b6fcd4509be07ce",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3E-PROCESS-LOSS.md",
+      "sha": "cda04649e3737efc84eff055c60b9c90507f8873",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/evidence/R56D3E-TESTS.txt",
+      "sha": "eee01c5a24013c63cf3fb86740ea6d858b028208",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/native/qualify_seismic_refusals.py",
+      "sha": "6d336ef26c422a99d1909b083b837dbd3b260397",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/native/seismic_evidence_ledger.py",
+      "sha": "e47d0b000db21719b97567e350b344cd805716b8",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/native/test_seismic_evidence_crash.py",
+      "sha": "17d11fb4559b0fa80ecade4b3b29e4f0c909a9b7",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/native/test_seismic_evidence_ledger.py",
+      "sha": "446bf32fc511bc11bfe8aa369c9bdce9eada7305",
+      "mode": "100644"
+    },
+    {
+      "origin": "spatial",
+      "path": "research/offline-r17/native/turing_seismic_audit.rs",
+      "sha": "66c0dc6fd263531b3e22faaf1308e4546e9d14b7",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/README.md",
+      "sha": "dc87b8fab4fa9bff02503b111238942af2ccdf20",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/SHA256SUMS.original",
+      "sha": "4beec0c9008b90ef809ae891abc5405034e0d84e",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/baseline.py",
+      "sha": "3915c99899597cce787711d119d9ab6b673a0b51",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/main.go",
+      "sha": "51158f61b7debe8ca6c3d28732f0610575e7f4c7",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/receipt-replay.json",
+      "sha": "b18743aa608bdbba096e7e3d9e99b70ab0c0b730",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/BLOOD-001/receipt.json",
+      "sha": "9cf611fe6a0301d6b6908243b467d75a531efe33",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/MFCK-046.md",
+      "sha": "4fe527258bd0f0e4bb59c372fdfeca56145eee87",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/MFCK-048.md",
+      "sha": "c7444451938373b2a60386dcb49b69ff4cd0ee6a",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/export-tile-replay.mjs",
+      "sha": "abd93e4134a6b78d0400a3de4fb67e867ade11ed",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/main.blood",
+      "sha": "a34bc2a02c03606ca65a1b99f1d87df4ab437017",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "research/blood/package.blood",
+      "sha": "6de448fa593a247fb59eed6590a5612c6dc0c418",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "web/blood-tile-shadow.js",
+      "sha": "ef0a8fd2e040a6da81196dad36bbbc96f5d8973c",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "web/blood-tile-shadow.test.js",
+      "sha": "f0f2f4c18f6cb3bb18ea642a196f85cbee8cf0b4",
+      "mode": "100644"
+    },
+    {
+      "origin": "rattle",
+      "path": "web/fixtures/blood-tileprobe.wasm",
+      "sha": "90c85821091aa2b814398a3d7847512a2eb57fea",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/offline-r17/web/selected-browser/artifact-reference.mjs",
+      "sha": "34ced05ef32b77f5a33a2f41ea5058ff830eac50",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/offline-r17/web/selected-browser/region-scale32.mjs",
+      "sha": "dd7b2127ebc7c12ed03a462bf9ae88fbd99cdf04",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/offline-r17/web/selected-navigation/perspective-reference.mjs",
+      "sha": "ab369b1b9cb098b803da8f472c803ba4a6821d81",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/001y/README.md",
+      "sha": "53c66100e0b9cd5a09a1404144cf92fe25481122",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/001y/canonical-compatibility.txt",
+      "sha": "25022a0d7c498b72fca1168adb4a57238446dc31",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/001z/README.md",
+      "sha": "6b40f74ae8ca5317c082f00c13c3004c685ab3c1",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/001z/native-publication.txt",
+      "sha": "c86820eedfc403f4b155feb29127a396795dfa2a",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002a/README.md",
+      "sha": "f0c872369629f73f7849e00b66f91fa47b36f36c",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002a/mfck-sources.sha256",
+      "sha": "4ab2af4456981b1ec038d86edc24ea9f1166f9ee",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002a/publication.txt",
+      "sha": "4227f8cf82e1dc0cc42a0ce6ac92aa6a4693c14a",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002b/README.md",
+      "sha": "4e7fe96266f615e3c02a9a9973d235bda00ab1ad",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002b/publication.txt",
+      "sha": "4384358ae22943a3a7ba6aa841ac4171e683aaba",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002c/README.md",
+      "sha": "97a00754de727954025d9b274d91a0e9e496e23e",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002c/magnitude-baseline.sha256",
+      "sha": "dd52aef02db67b1091529d27e902638bdc1066b4",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002c/qualification.json",
+      "sha": "7cbcca5bd9b09a1548a2dfb78436e932adaacb92",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002c/summary.json",
+      "sha": "2f12f155006d6e85204b1839c04d568f61e71c49",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/README.md",
+      "sha": "09c5a2752efa1f559108ffa46f12c178d88757f1",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/index.json",
+      "sha": "08bc19322eb64e3cbb9eb29359f5dd990757e1eb",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/policy-300000.json",
+      "sha": "46c98dcf823211ebef66642dea8e3e0daa5cd865",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/policy-400000.json",
+      "sha": "2b1f1dcc0ed17f1d0016ab7e6abb5fca5b6d9ea6",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/policy-500000.json",
+      "sha": "788bbfd3390813f5fe73a16327f1f7c00d0a309b",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/002d/turing_scale_memory.rs",
+      "sha": "e6aab90af9930b3602d577a86c431e353345c2a0",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/README.md",
+      "sha": "4fa445f8baf8786252a898781b4319fdd4af8060",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/confidence.test.mjs",
+      "sha": "eb86fd7c09699c3f1b2124a6fbf0fb0d850a26c8",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/decode-bench.mjs",
+      "sha": "fcd5925f541261aa4a22204ce22388780e0b0146",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/raster-bench.mjs",
+      "sha": "0a5e718c82a8997715af9d760ee35143a4667509",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/read-ahead.test.mjs",
+      "sha": "a598d1465987319d8e28574770f03a3fd213f31d",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/turing_holdout_coordinator.rs",
+      "sha": "f3252500a4f07a59fb0e14507fab063b0456c584",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/026/turing_multicatalog_coordinator.rs",
+      "sha": "cecd80c49d04c93dad94ad05dae0932ea8f6fba9",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/028/README.md",
+      "sha": "c4ad0c38e45923755a28c9243c1c35f17bd2df28",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/028/fresh-review-bench.mjs",
+      "sha": "7da15422cceeb5510e42a11a725a53da92d5c42c",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/028/prepare.py",
+      "sha": "b982070a3daec7e3d0d1e8a4311967f73b23136c",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/028/qualify-fresh-native.py",
+      "sha": "8a1f53aba9e3f87b2be33df73db34f1620abe6f3",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/028/qualify.py",
+      "sha": "b8b2a095adea6457ab80383ebdc263cd01336d7c",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/README.md",
+      "sha": "f1177db3a23e67ce4c62c1de89839db647b1fe2e",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/encoded-retention.mjs",
+      "sha": "85f263fc54d0cd20472b2df76565ce04025c0b01",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/limits.test.mjs",
+      "sha": "f1be9c17e18f2e5c8be15f7f5c9accd24d4737d4",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/qualify-scale32-native.py",
+      "sha": "81aed35c5127a51b94429cfcc0e7107e2ef88f1d",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/run-scale.py",
+      "sha": "61ba004e4bb9d1406adc6f4ffe5c96493ea2ec3b",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/scale32-bench.mjs",
+      "sha": "d40388d8ec5169dc060e7405943d0ae870241579",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/029/summarize-scale.py",
+      "sha": "72be4f97642aea99ad02ca33925f1fb3d3be507a",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/030b/README.md",
+      "sha": "07078e8b06a85c5c5cc39c7e6a7ba6f4bad6ceae",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/030b/normalize.py",
+      "sha": "311704efa493374d46bfd85f00fb7a01a50e1dcc",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/030b/qualify.py",
+      "sha": "cf4db03f0f1258ddfc86614b7735f2b73288c1c2",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "research/turing-blood/030b/turing_memory_policy.rs",
+      "sha": "71860dc425f92ddc2a982542c737820fbd29a339",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "web/directional-confidence.js",
+      "sha": "b02dbf435030bbeef0dde0f6deced2eb5aa04283",
+      "mode": "100644"
+    },
+    {
+      "origin": "blood",
+      "path": "web/spatial-read-ahead.js",
+      "sha": "d43f385208a1aa464719d7bb7b47a2e2ac7d9499",
+      "mode": "100644"
+    }
+  ],
+  "deferred": [
+    {
+      "path": "research/offline-r17/web/selected-browser/artifact.mjs",
+      "base": "34ced05ef32b77f5a33a2f41ea5058ff830eac50",
+      "canonical": "34ced05ef32b77f5a33a2f41ea5058ff830eac50",
+      "blood": "401d14d24871c7f09eb7c86679dc0b643bf87ebf",
+      "reason": "behavior-changing decoder optimization requires integrated parity"
+    },
+    {
+      "path": "research/offline-r17/web/selected-navigation/perspective.mjs",
+      "base": "ab369b1b9cb098b803da8f472c803ba4a6821d81",
+      "canonical": "6094de731c7ca97229d39ad2b94ec254169ab7ea",
+      "blood": "481de236387ed104c3282650f61921389f837575",
+      "reason": "divergent shared runtime; semantic reconciliation required"
+    },
+    {
+      "path": "web/spatial-partitions.js",
+      "base": "7e7d70e80df4cce4b33663a682af683d18e0aa10",
+      "canonical": "1c7416705fb8ac0fe52192736f596a77c4200c63",
+      "blood": "a0bfde7d673e2e96f4f6d55009efd3cb59fbdf79",
+      "reason": "divergent shared runtime; semantic reconciliation required"
+    },
+    {
+      "path": "web/spatial-runtime.js",
+      "base": "3e065717107cb76d9662d643a902ab133edaaabe",
+      "canonical": "7795407adc16b065dfa22503aa1176528215affc",
+      "blood": "d65fe06370790f6ed78d6c332c2d400d3c2ee893",
+      "reason": "divergent shared runtime; semantic reconciliation required"
+    }
+  ],
+  "focus_test": {
+    "environment": "isolated ChatGPT container",
+    "node": "22.16.0",
+    "source_blobs": {
+      "web/world.js": "48a71fa28022686620c01bc95c7c7b08e6ee2eff",
+      "web/blood-tile-shadow.js": "ef0a8fd2e040a6da81196dad36bbbc96f5d8973c",
+      "web/blood-tile-shadow.test.js": "f0f2f4c18f6cb3bb18ea642a196f85cbee8cf0b4",
+      "web/fixtures/blood-tileprobe.wasm": "90c85821091aa2b814398a3d7847512a2eb57fea"
+    },
+    "tests_passed": 3,
+    "tests_failed": 0,
+    "cases": 150,
+    "keys": 141550,
+    "duration_ms": 275.537117,
+    "wasm_sha256": "48db634ec54915728f7779b0d973cd46cbc9b37ccb578aee7e028e0ceb0bbdd1"
+  },
+  "full_regression": "NOT_RUN",
+  "production_admission": "HOLD"
+}

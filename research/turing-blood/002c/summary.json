@@ -1,0 +1,22 @@
+{
+  "contexts": 24,
+  "snapshots": 48,
+  "supplied_records": 1440,
+  "unique_records": 936,
+  "historical_retries": 24,
+  "node_comparisons": 192,
+  "cache_hits": 4,
+  "request_controls": 8,
+  "graph_sha256": "25fa5cc7a8a0e64c5955c9985c6948d77a2f4297e5370f36c7a0e4c605b41c11",
+  "choices": {
+    "demand": 4
+  },
+  "execution_authorized": false,
+  "admission": "HOLD",
+  "native_commit": "123354dae26714642929917a428c30d8aae00d57",
+  "native_tree": "f4e45aa1d6c7028188a0a6899a41332f97573775",
+  "exact_report_parity": true,
+  "exact_graph_parity": true,
+  "original_report_sha256": "23e91a71f8781c82e681f09bbbbc50aa69b2d23c2b3c3d367b3ab328823bfdad",
+  "rebuilt_report_sha256": "23e91a71f8781c82e681f09bbbbc50aa69b2d23c2b3c3d367b3ab328823bfdad"
+}

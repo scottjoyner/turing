@@ -1,0 +1,56 @@
+[
+  {
+    "case": "wrong-policy-pin",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"external pin mismatch\""
+  },
+  {
+    "case": "wrong-host",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"host mismatch\""
+  },
+  {
+    "case": "production-scope",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"test policy scope\""
+  },
+  {
+    "case": "wrong-advice-pin",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"external pin mismatch\""
+  },
+  {
+    "case": "wrong-review-pin",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"external pin mismatch\""
+  },
+  {
+    "case": "wrong-anchor",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"external pin mismatch\""
+  },
+  {
+    "case": "corrupt-asset",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: \"external pin mismatch\""
+  },
+  {
+    "case": "missing-asset",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: Os { code: 2, kind: NotFound, message: \"No such file or directory\" }"
+  },
+  {
+    "case": "duplicate-reservation",
+    "exit": 1,
+    "receipt_state_unchanged": true,
+    "error": "Error: Os { code: 17, kind: AlreadyExists, message: \"File exists\" }"
+  }
+]
