@@ -74,3 +74,6 @@ Partition transport optionally uses gzip without changing canonical geometry or 
 
 ## R56C.4A — consumer-side receipt coherence
 All manifest members must describe one completed selection/frame/catalog receipt and one state/object digest. This extends the existing browser residency manager; the original authority and canonical per-artifact verification remain unchanged. The manifest is still independently trusted input, not an authority-issued multi-region export, signature, or live freshness assertion. Next gate is actual authority-side batch region export under a single verified snapshot, followed by graph receipts.
+
+## Canonical convergence decision — 2026-12-30
+The [convergence inventory](CONVERGENCE-20261230.md) reconciles the actual Git lineage and the separately qualified R56C.4B/C through D.2F and Blood 001T research candidates. Keep one engine: the reconstruction producer, pinned historical catalog, bounded browser residency and transport, native graph metadata, measured Magnitude advice, and separately authorized Strata execution are explicit linked layers. Do not mark candidate capabilities merged before merged-tree qualification. R56C.5 staging-budget local work must be recovered and reconciled, not silently lost. The verified canonical executable baseline remains R56C.4A; this update is documentation only.

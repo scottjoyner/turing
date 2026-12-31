@@ -46,3 +46,6 @@ Lossless compressed transport and staging economics implemented in the canonical
 
 ## R56C.4A checkpoint
 Consumer-side coherence integrated and qualified for raw and gzip transport. R56C.4B authority-issued batch region export remains outstanding; do not mark this milestone complete. Continue from the canonical implementation and qualify producer-to-browser parity before graph integration.
+
+## Convergence checkpoint — 2026-12-30
+See [verified branch inventory](CONVERGENCE-20261230.md). R56C.4B/C and D.1–D.2F are no longer missing research implementations: published cumulative candidate lineage exists, but canonical integration is pending. Blood 001T diverges and requires explicit reconciliation. Recover local R56C.5 and preserve its regression evidence. Merge only after actual merged-tree qualification; no production promotion or new qualification is implied by this documentation update.
