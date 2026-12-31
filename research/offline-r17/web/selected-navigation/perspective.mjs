@@ -19,18 +19,23 @@ export function render(mesh,c){
  let visits=0,clipped=0;
  function clip(poly){const a=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],inside=p[2]>=NEAR,next=q[2]>=NEAR;if(inside)a.push(p);if(inside!==next){const k=(NEAR-p[2])/(q[2]-p[2]);a.push([p[0]+k*(q[0]-p[0]),p[1]+k*(q[1]-p[1]),NEAR]);}}return a;}
  function draw(a,b,d,id){
-  const p=[a,b,d].map(([x,y,z])=>[N/2+FOCAL*x/z,N/2-FOCAL*y/z,1/z]),[A,B,C]=p;
-  const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
-  const area=edge(A,B,C[0],C[1]);if(Math.abs(area)<1e-10)return;
-  const lo=[Math.max(0,Math.floor(Math.min(...p.map(x=>x[0])))),Math.max(0,Math.floor(Math.min(...p.map(x=>x[1]))))],hi=[Math.min(N-1,Math.ceil(Math.max(...p.map(x=>x[0])))),Math.min(N-1,Math.ceil(Math.max(...p.map(x=>x[1]))))];
-  for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
+  // Keep reference operation order; hoist triangle invariants and avoid per-pixel arrays.
+  const ax=N/2+FOCAL*a[0]/a[2],ay=N/2-FOCAL*a[1]/a[2],az=1/a[2];
+  const bx=N/2+FOCAL*b[0]/b[2],by=N/2-FOCAL*b[1]/b[2],bz=1/b[2];
+  const cx=N/2+FOCAL*d[0]/d[2],cy=N/2-FOCAL*d[1]/d[2],cz=1/d[2];
+  const abx=bx-ax,aby=by-ay,bcx=cx-bx,bcy=cy-by,cax=ax-cx,cay=ay-cy;
+  const area=abx*(cy-ay)-aby*(cx-ax);if(Math.abs(area)<1e-10)return;
+  const lx=Math.max(0,Math.floor(Math.min(ax,bx,cx))),ly=Math.max(0,Math.floor(Math.min(ay,by,cy)));
+  const hx=Math.min(N-1,Math.ceil(Math.max(ax,bx,cx))),hy=Math.min(N-1,Math.ceil(Math.max(ay,by,cy)));
+  const k=f[4*id+3],red=55+25*k,green=180-15*k,blue=230-20*k;
+  for(let y=ly;y<=hy;y++)for(let x=lx;x<=hx;x++){
    if(++visits>4000000)throw Error('raster work budget');
-   const u=edge(B,C,x+.5,y+.5)/area,w=edge(C,A,x+.5,y+.5)/area,r=1-u-w;if(Math.min(u,w,r)<-1e-10)continue;
-   const inv=u*A[2]+w*B[2]+r*C[2],i=y*N+x;
+   const u=(bcx*(y+.5-by)-bcy*(x+.5-bx))/area,w=(cax*(y+.5-cy)-cay*(x+.5-cx))/area,r=1-u-w;if(Math.min(u,w,r)<-1e-10)continue;
+   const inv=u*az+w*bz+r*cz,i=y*N+x;
    if(inv<depth[i]-1e-12||(Math.abs(inv-depth[i])<=1e-12&&faces[i]>=0&&id>=faces[i]))continue;
-   depth[i]=inv;faces[i]=id;const k=f[4*id+3];pixels.set([55+25*k,180-15*k,230-20*k,255],4*i);
+   depth[i]=inv;faces[i]=id;const j=4*i;pixels[j]=red;pixels[j+1]=green;pixels[j+2]=blue;pixels[j+3]=255;
   }
  }
- for(let i=0;i<t.length;i+=3){const a=[points[t[i]],points[t[i+1]],points[t[i+2]]];if(a.some(p=>p[2]<NEAR))clipped++;const b=clip(a);for(let k=1;k+1<b.length;k++)draw(b[0],b[k],b[k+1],Math.floor(i/6));}
+ for(let i=0;i<t.length;i+=3){const a=points[t[i]],b=points[t[i+1]],d=points[t[i+2]],id=Math.floor(i/6);if(a[2]<NEAR||b[2]<NEAR||d[2]<NEAR){clipped++;const poly=clip([a,b,d]);for(let k=1;k+1<poly.length;k++)draw(poly[0],poly[k],poly[k+1],id);}else draw(a,b,d,id);}
  return {pixels,depth,faces,visits,clipped,size:N};
 }

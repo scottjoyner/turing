@@ -47,6 +47,17 @@ export async function verifyManifest(input,expected){
  if(actual!==expected||m.id!==expected)throw Error('manifest digest mismatch');
  return m;
 }
+// Produce the exact native SensorGraft graph-journal input, with a separate
+// externally retained source receipt pin. No persistence authority in JS.
+export async function prepareSpatialGraphCatalog(input,expectedCatalog,expectedSource){
+ if(typeof expectedCatalog!=='string'||!hash.test(expectedCatalog)||typeof expectedSource!=='string'||!hash.test(expectedSource))throw Error('external graph pins required');
+ const m=await verifyManifest(input,expectedCatalog),raw=canonicalRaw(m),receipt=raw.partitions[0].pin.receipt;
+ const source=await sha(new TextEncoder().encode('turing/spatial-source/v1\0'+JSON.stringify(receipt)));
+ if(source!==expectedSource)throw Error('graph source receipt mismatch');
+ const bytes=new TextEncoder().encode(JSON.stringify({version:2,id:expectedCatalog,partitions:raw.partitions}));
+ if(bytes.length>65536)throw Error('graph catalog byte budget');
+ return {bytes,catalog:expectedCatalog,source,regions:raw.partitions.length,productionAdmission:false};
+}
 // Gzip is only a transport wrapper; the decoded TURMESH1 remains the authority-pinned object.
 export async function unwrapPartition(data,entry){
  const n=entry.transport?.bytes??entry.bytes;
@@ -60,9 +71,10 @@ export async function unwrapPartition(data,entry){
  if(at!==output.length)throw Error('expanded partition length');
  return output;
 }
-export async function stagePartitions(manifest,ids,read,previous,expectedManifestDigest){
+async function stageWithCache(manifest,ids,read,previous,expectedManifestDigest,cache){
+ const startStage=performance.now(),profile={manifestMs:0,fetchMs:0,decodeMs:0,cacheMs:0,combineMs:0};
  const wanted=Array.isArray(ids)?[...ids]:ids;
- const m=await verifyManifest(manifest,expectedManifestDigest);ids=wanted;
+ const m=await verifyManifest(manifest,expectedManifestDigest);ids=wanted;profile.manifestMs=performance.now()-startStage;
  if(!Array.isArray(ids)||!ids.length||ids.length>LIMITS.resident||new Set(ids).size!==ids.length)throw Error('resident partition budget');
  const want=new Set(ids),entries=m.partitions.filter(e=>want.has(e.id));
  if(entries.length!==ids.length)throw Error('unknown partition');
@@ -73,15 +85,23 @@ export async function stagePartitions(manifest,ids,read,previous,expectedManifes
  for(const e of entries){
   let mesh=old.get(e.id);
   if(mesh)reused++;else{
-   const data=await read(e.id,e.transport?.bytes??e.bytes);
-   mesh=await decodeMesh(await unwrapPartition(data,e),e.pin);reads++;transportReadBytes+=data.byteLength;canonicalReadBytes+=e.bytes;if(e.transport)expandedReads++;newDecodedBytes+=mesh.vertices.byteLength+mesh.triangles.byteLength+mesh.faceRows.byteLength;
+   const cacheStart=performance.now(),hit=cache?.get(e.id);profile.cacheMs+=performance.now()-cacheStart;
+   if(hit){mesh=hit;reads++;canonicalReadBytes+=e.bytes;newDecodedBytes+=mesh.vertices.byteLength+mesh.triangles.byteLength+mesh.faceRows.byteLength;}
+   else{
+    const t=performance.now(),data=await read(e.id,e.transport?.bytes??e.bytes);
+    const fetchMs=performance.now()-t;profile.fetchMs+=fetchMs;cache?.fetched(data.byteLength,fetchMs);
+    const start=performance.now();
+    mesh=await decodeMesh(await unwrapPartition(data,e),e.pin);
+    const decodeMs=performance.now()-start;profile.decodeMs+=decodeMs;const admitStart=performance.now();cache?.admit(e.id,mesh,decodeMs);profile.cacheMs+=performance.now()-admitStart;
+    reads++;transportReadBytes+=data.byteLength;canonicalReadBytes+=e.bytes;if(e.transport)expandedReads++;newDecodedBytes+=mesh.vertices.byteLength+mesh.triangles.byteLength+mesh.faceRows.byteLength;
+   }
   }
   if(cell!==undefined&&cell!==mesh.header.cell)throw Error('partition cell mismatch');cell=mesh.header.cell;
   vertices+=mesh.vertices.length/3;faces+=mesh.faceRows.length/4;
   if(vertices>LIMITS.vertices||faces>LIMITS.faces)throw Error('combined geometry budget');
   parts.set(e.id,mesh);
  }
- const combinedBytes=vertices*6+faces*32;
+ const combineStart=performance.now(),combinedBytes=vertices*6+faces*32;
  const previousBytes=previous?.metrics.retainedDecodedBytes??0;
  const stagingDecodedBytes=previousBytes+newDecodedBytes+combinedBytes;
  const v=new Int16Array(vertices*3),t=new Uint32Array(faces*6),f=new Int16Array(faces*4);let vi=0,ti=0,fi=0;
@@ -89,7 +109,8 @@ export async function stagePartitions(manifest,ids,read,previous,expectedManifes
   v.set(mesh.vertices,vi);f.set(mesh.faceRows,fi);for(const index of mesh.triangles)t[ti++]=index+vi/3;
   vi+=mesh.vertices.length;fi+=mesh.faceRows.length;
  }
- return {identity,manifest:m,parts,mesh:{vertices:v,triangles:t,faceRows:f,header:{indices:t.length,cell}},metrics:{resident:[...parts.keys()],encodedBytes:bytes,combinedDecodedBytes:v.byteLength+t.byteLength+f.byteLength,retainedDecodedBytes:2*(v.byteLength+t.byteLength+f.byteLength),reads,reused,transportReadBytes,canonicalReadBytes,expandedReads,newDecodedBytes,stagingDecodedBytes,evicted:[...(previous?.parts??new Map()).keys()].filter(id=>!old.has(id)||!parts.has(id))}};
+ profile.combineMs=performance.now()-combineStart;profile.totalMs=performance.now()-startStage;
+ return {profile,identity,manifest:m,parts,mesh:{vertices:v,triangles:t,faceRows:f,header:{indices:t.length,cell}},metrics:{resident:[...parts.keys()],encodedBytes:bytes,combinedDecodedBytes:v.byteLength+t.byteLength+f.byteLength,retainedDecodedBytes:2*(v.byteLength+t.byteLength+f.byteLength),reads,reused,transportReadBytes,canonicalReadBytes,expandedReads,newDecodedBytes,stagingDecodedBytes,evicted:[...(previous?.parts??new Map()).keys()].filter(id=>!old.has(id)||!parts.has(id))}};
 }
 
 // Deterministic nearest XZ-region policy, not a visibility or live catalog guarantee.
@@ -107,3 +128,33 @@ export function selectResident(manifest,camera,{maxPartitions=4,maxBytes=LIMITS.
  if(!ids.length)throw Error('nearest partition exceeds streaming budget');
  return ids.sort();
 }
+
+
+// Private, revision-bound decoded mesh retention. Stage results never alias cache-owned buffers.
+const meshBytes=m=>m.vertices.byteLength+m.triangles.byteLength+m.faceRows.byteLength;
+const copyMesh=m=>({header:structuredClone(m.header),vertices:m.vertices.slice(),triangles:m.triangles.slice(),faceRows:m.faceRows.slice()});
+export async function createDecodedStage(manifest,binding,budget){
+ if(!Number.isSafeInteger(budget)||budget<0||budget>1500000)throw Error('decoded budget');
+ const keys=["catalog","source","anchorDigest","revision","kernel"];
+ const pin=Object.freeze(Object.fromEntries(keys.map(k=>[k,binding?.[k]])));
+ if(!['catalog','source','anchorDigest','revision','kernel'].every(k=>typeof pin[k]==='string'&&/^[a-f0-9]{64}$/.test(pin[k])))throw Error('decoded binding');
+ const snapshot=structuredClone(manifest);await prepareSpatialGraphCatalog(snapshot,pin.catalog,pin.source);
+ if(snapshot.partitions.some(e=>e.transport))throw Error('raw assets only');
+ const identity=JSON.stringify(await verifyManifest(snapshot,pin.catalog));
+ const entries=new Map();let held=0,peak=0,hits=0,misses=0,reads=0,transport=0,evictions=0,decodes=0,fetchMs=0,decodeMs=0,peakCopyPayload=0,busy=false,closed=false;
+ function check(current){if(closed)throw Error('decoded closed');if(!current||Object.keys(pin).some(k=>current[k]!==pin[k]))throw Error('stale decoded binding')}
+ return Object.freeze({async stage(m,ids,reader,previous,expected,current){
+  check(current);if(busy)throw Error('decoded busy');busy=true;
+  try{
+   if(expected!==pin.catalog||JSON.stringify(await verifyManifest(m,expected))!==identity)throw Error('decoded manifest mismatch');
+   const cache={
+    get(id){check(current);if(!entries.has(id)){misses++;return null}const item=entries.get(id);entries.delete(id);entries.set(id,item);hits++;peakCopyPayload=Math.max(peakCopyPayload,held+meshBytes(item));return copyMesh(item)},
+    fetched(n,ms){reads++;transport+=n;fetchMs+=ms},
+    admit(id,mesh,ms){check(current);decodes++;decodeMs+=ms;const n=meshBytes(mesh);if(n>budget)return;while(held+n>budget){const k=entries.keys().next().value;held-=meshBytes(entries.get(k));entries.delete(k);evictions++}peakCopyPayload=Math.max(peakCopyPayload,held+2*n);entries.set(id,copyMesh(mesh));held+=n;peak=Math.max(peak,held)}
+   };
+   const result=await stageWithCache(snapshot,ids,reader,previous,expected,cache);check(current);return result;
+  }finally{busy=false}
+ },metrics(){return {held,peak,hits,misses,reads,transport,evictions,decodes,fetchMs,decodeMs,peakCopyPayload}},close(){closed=true;entries.clear();held=0}});
+}
+
+export const stagePartitions=(manifest,ids,read,previous,expected)=>stageWithCache(manifest,ids,read,previous,expected);
