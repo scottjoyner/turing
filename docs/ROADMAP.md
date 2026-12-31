@@ -49,3 +49,6 @@ Consumer-side coherence integrated and qualified for raw and gzip transport. R56
 
 ## Convergence checkpoint — 2026-12-30
 See [verified branch inventory](CONVERGENCE-20261230.md). R56C.4B/C and D.1–D.2F are no longer missing research implementations: published cumulative candidate lineage exists, but canonical integration is pending. Blood 001T diverges and requires explicit reconciliation. Recover local R56C.5 and preserve its regression evidence. Merge only after actual merged-tree qualification; no production promotion or new qualification is implied by this documentation update.
+
+## R56 source convergence checkpoint
+Merged R56C.4B/C, R56D.1–D.2F, Blood through 001T and recovered R56C.5 into a single research tree. Fresh 47/47 root, 14/14 authority, three actual browser runs (39 controls; 147456 exact pixel comparisons), fresh region-batch oracle (678 faces, 16384 pixels, seven refusals). Next: native cross-repository merged-tree regression, Blood WASM adapter qualification, Rattle/Strata/Seismic admission reconciliation, real footage, independent host and full cumulative qualification. Production HOLD.

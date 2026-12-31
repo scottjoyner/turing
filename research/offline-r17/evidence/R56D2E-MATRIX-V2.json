@@ -1,0 +1,266 @@
+[
+  {
+    "status": "PASS",
+    "schema": "turing.spatial-storage-profile.v2",
+    "scope": "synthetic-single-host-local-journal-storage-matrix",
+    "host": {
+      "name": "x1-370",
+      "arch": "x64",
+      "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+      "node": "v22.23.4"
+    },
+    "scene": "small",
+    "frames": 3,
+    "oracleFaces": 678,
+    "tiles": 32,
+    "catalog": "02f67a3fd6512b0adb01e4916ca8770b1e4e97710664bf08b8668e0edc06e03f",
+    "source": "316eda8922cafa3ded09f66480092e0b1c189e8f8e6a71007c0981d6f2887931",
+    "regions": 4,
+    "triangles": 1356,
+    "pairs": [
+      {
+        "regenerate": 18.427519000000075,
+        "localWarm": 18.06755099999998,
+        "nasWarm": 9.605848000000037,
+        "localEvictionAdvised": 7.6455949999999575
+      },
+      {
+        "localWarm": 9.18718899999999,
+        "nasWarm": 8.952056000000084,
+        "localEvictionAdvised": 8.098338999999896,
+        "regenerate": 18.497431000000006
+      },
+      {
+        "nasWarm": 7.9440880000001926,
+        "localEvictionAdvised": 7.789035000000013,
+        "regenerate": 21.076530000000048,
+        "localWarm": 8.09372899999994
+      },
+      {
+        "localEvictionAdvised": 8.190532000000076,
+        "regenerate": 15.081605000000081,
+        "localWarm": 7.952442999999903,
+        "nasWarm": 7.928558000000066
+      },
+      {
+        "regenerate": 19.34292400000004,
+        "localWarm": 7.801949999999806,
+        "nasWarm": 8.114358999999922,
+        "localEvictionAdvised": 7.7159670000000915
+      },
+      {
+        "localWarm": 6.959743000000117,
+        "nasWarm": 7.032901000000038,
+        "localEvictionAdvised": 7.853948000000173,
+        "regenerate": 17.65975299999991
+      },
+      {
+        "nasWarm": 17.347774999999956,
+        "localEvictionAdvised": 8.97524999999996,
+        "regenerate": 28.23405600000001,
+        "localWarm": 7.6851500000000215
+      },
+      {
+        "localEvictionAdvised": 7.682805000000144,
+        "regenerate": 20.15342099999998,
+        "localWarm": 8.492341000000124,
+        "nasWarm": 7.302518999999847
+      },
+      {
+        "regenerate": 19.466687000000093,
+        "localWarm": 7.31551300000001,
+        "nasWarm": 6.7811360000000604,
+        "localEvictionAdvised": 7.654672000000119
+      },
+      {
+        "localWarm": 7.01644999999985,
+        "nasWarm": 6.855176000000029,
+        "localEvictionAdvised": 7.776982999999973,
+        "regenerate": 20.27077199999985
+      },
+      {
+        "nasWarm": 8.41016599999989,
+        "localEvictionAdvised": 7.555325000000039,
+        "regenerate": 21.730060999999978,
+        "localWarm": 8.218394999999873
+      },
+      {
+        "localEvictionAdvised": 7.514547999999877,
+        "regenerate": 41.36602700000003,
+        "localWarm": 7.439656999999897,
+        "nasWarm": 7.983821999999918
+      }
+    ],
+    "warmupsPerArm": 2,
+    "pixelComparisons": 786432,
+    "baselinePixelComparisons": 16384,
+    "pixelSha": "f9c241b81b1b3feb6f79d4c8f98701708077b9aa346f4fdcb0c3c3dd85e60f26",
+    "negativeControls": 4,
+    "journalUnchanged": true,
+    "summary": {
+      "regenerate": {
+        "medianMs": 19.810054000000036,
+        "minMs": 15.081605000000081,
+        "maxMs": 41.36602700000003
+      },
+      "localWarm": {
+        "medianMs": 7.8771964999998545,
+        "minMs": 6.959743000000117,
+        "maxMs": 18.06755099999998
+      },
+      "nasWarm": {
+        "medianMs": 7.963955000000055,
+        "minMs": 6.7811360000000604,
+        "maxMs": 17.347774999999956
+      },
+      "localEvictionAdvised": {
+        "medianMs": 7.746475000000032,
+        "minMs": 7.514547999999877,
+        "maxMs": 8.97524999999996
+      }
+    },
+    "initialGenerationMs": 24.919441000000006,
+    "localWriteMs": 0.1768730000000005,
+    "graphPublicationMs": 28.472105,
+    "localSetupMs": 29.475704999999948,
+    "nasCopyVerifyMs": 31.405160999999907,
+    "combinedSetupMs": 60.880865999999855,
+    "canonicalBytes": 28555,
+    "nativeJournalBytes": 6121,
+    "productionAdmission": false,
+    "eviction": "POSIX_FADV_DONTNEED advisory only; not verified cold; excludes advice process time; local graph journal warm for every reuse arm",
+    "nas": "CIFS assets; local native graph journal; no remote compute"
+  },
+  {
+    "status": "PASS",
+    "schema": "turing.spatial-storage-profile.v2",
+    "scope": "synthetic-single-host-local-journal-storage-matrix",
+    "host": {
+      "name": "x1-370",
+      "arch": "x64",
+      "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+      "node": "v22.23.4"
+    },
+    "scene": "large",
+    "frames": 9,
+    "oracleFaces": 1846,
+    "tiles": 72,
+    "catalog": "60248f23fdfa8b097ce3e97cc81fdeec3fdcf10588aab6b5d3a09ae2343f3e76",
+    "source": "b15a301692d3eac2b3c78a5628694893ed131867b3677e7205d5b847bbb82c5f",
+    "regions": 4,
+    "triangles": 3692,
+    "pairs": [
+      {
+        "regenerate": 60.6979809999998,
+        "localWarm": 14.60286300000007,
+        "nasWarm": 15.517496999999821,
+        "localEvictionAdvised": 17.32197700000006
+      },
+      {
+        "localWarm": 13.031022000000121,
+        "nasWarm": 13.517938999999842,
+        "localEvictionAdvised": 15.011512999999923,
+        "regenerate": 68.3884109999999
+      },
+      {
+        "nasWarm": 13.566280000000006,
+        "localEvictionAdvised": 9.815273000000161,
+        "regenerate": 54.09897799999999,
+        "localWarm": 12.964155000000119
+      },
+      {
+        "localEvictionAdvised": 17.869317000000137,
+        "regenerate": 57.90677199999982,
+        "localWarm": 12.285227000000305,
+        "nasWarm": 12.88328300000012
+      },
+      {
+        "regenerate": 59.62186400000019,
+        "localWarm": 12.005870999999843,
+        "nasWarm": 12.228029000000333,
+        "localEvictionAdvised": 10.866603999999825
+      },
+      {
+        "localWarm": 12.496654999999919,
+        "nasWarm": 12.938898000000336,
+        "localEvictionAdvised": 11.728697999999895,
+        "regenerate": 82.4017530000001
+      },
+      {
+        "nasWarm": 11.74673199999961,
+        "localEvictionAdvised": 16.307205000000067,
+        "regenerate": 60.774945999999545,
+        "localWarm": 12.094356999999945
+      },
+      {
+        "localEvictionAdvised": 13.470690000000104,
+        "regenerate": 56.7744789999997,
+        "localWarm": 11.688492000000224,
+        "nasWarm": 13.97084200000063
+      },
+      {
+        "regenerate": 53.82625499999995,
+        "localWarm": 11.229287000000113,
+        "nasWarm": 10.949780000000828,
+        "localEvictionAdvised": 12.56624600000032
+      },
+      {
+        "localWarm": 11.146931999999651,
+        "nasWarm": 11.300610999999662,
+        "localEvictionAdvised": 14.182832000000417,
+        "regenerate": 46.02317199999925
+      },
+      {
+        "nasWarm": 11.220770999999331,
+        "localEvictionAdvised": 12.292550999999548,
+        "regenerate": 50.10766799999965,
+        "localWarm": 11.973219000000427
+      },
+      {
+        "localEvictionAdvised": 11.879281999999876,
+        "regenerate": 34.556737999999314,
+        "localWarm": 11.62678599999981,
+        "nasWarm": 10.048121999999239
+      }
+    ],
+    "warmupsPerArm": 2,
+    "pixelComparisons": 786432,
+    "baselinePixelComparisons": 16384,
+    "pixelSha": "85ee81b998331ab0e939acf92b37ecd16ded03c9c998b3e85980aa953e90d450",
+    "negativeControls": 4,
+    "journalUnchanged": true,
+    "summary": {
+      "regenerate": {
+        "medianMs": 57.34062549999976,
+        "minMs": 34.556737999999314,
+        "maxMs": 82.4017530000001
+      },
+      "localWarm": {
+        "medianMs": 12.050113999999894,
+        "minMs": 11.146931999999651,
+        "maxMs": 14.60286300000007
+      },
+      "nasWarm": {
+        "medianMs": 12.555656000000226,
+        "minMs": 10.048121999999239,
+        "maxMs": 15.517496999999821
+      },
+      "localEvictionAdvised": {
+        "medianMs": 13.018468000000212,
+        "minMs": 9.815273000000161,
+        "maxMs": 17.869317000000137
+      }
+    },
+    "initialGenerationMs": 61.634986000000026,
+    "localWriteMs": 0.45190099999990707,
+    "graphPublicationMs": 30.26869899999997,
+    "localSetupMs": 32.77985100000001,
+    "nasCopyVerifyMs": 30.869021000000203,
+    "combinedSetupMs": 63.64887200000021,
+    "canonicalBytes": 73208,
+    "nativeJournalBytes": 6133,
+    "productionAdmission": false,
+    "eviction": "POSIX_FADV_DONTNEED advisory only; not verified cold; excludes advice process time; local graph journal warm for every reuse arm",
+    "nas": "CIFS assets; local native graph journal; no remote compute"
+  }
+]

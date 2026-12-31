@@ -1,0 +1,99 @@
+TAP version 13
+# {"observations":7200,"occupied":528,"faces":678,"triangles":1356,"vertices":680,"payloadBytes":25776,"evidenceBytes":38600,"journalBytes":67941,"tiles":32,"partitionVerifications":32,"projectedSamples":0,"meshMs":[201.66886599999998,155.60422799999992,142.45544299999995],"replayMs":9.340163999999959}
+# Subtest: selected stereo and pose -> persistent catalog -> exact indexed mesh; repeated queries and full-replay reference
+ok 1 - selected stereo and pose -> persistent catalog -> exact indexed mesh; repeated queries and full-replay reference
+  ---
+  duration_ms: 1179.386889
+  type: 'test'
+  ...
+# Subtest: genesis, unrelated catalog, aliased directory and missing selected evidence refuse
+ok 2 - genesis, unrelated catalog, aliased directory and missing selected evidence refuse
+  ---
+  duration_ms: 193.6889
+  type: 'test'
+  ...
+# {"pairedCases":[{"name":"broad","faces":678,"baselineRestorations":33,"reuseRestorations":1,"baseline":[174.1892150000001,151.50141000000008,158.7719259999999],"reuse":[13.874254000000064,12.979133999999931,12.457629999999881]},{"name":"single-core","faces":170,"baselineRestorations":2,"reuseRestorations":1,"baseline":[16.82605700000022,10.81765299999961,9.901444000000083],"reuse":[10.849213000000418,6.732911999999942,10.591456999999991]},{"name":"crop","faces":56,"baselineRestorations":5,"reuseRestorations":1,"baseline":[23.529062000000067,39.59674700000005,47.65485099999978],"reuse":[6.0349340000002485,15.22217899999987,15.956244999999853]},{"name":"empty-local","faces":0,"baselineRestorations":5,"reuseRestorations":1,"baseline":[31.86691299999984,24.36675299999979,21.15680300000031],"reuse":[6.59713499999998,6.434899000000314,6.224220999999943]},{"name":"partition-edge","faces":0,"baselineRestorations":5,"reuseRestorations":1,"baseline":[22.948365000000194,22.04988900000035,25.314573999999993],"reuse":[7.102709000000232,10.53052099999968,8.865608000000066]},{"name":"outside","faces":0,"baselineRestorations":2,"reuseRestorations":1,"baseline":[19.760909000000083,14.82156299999997,20.7342450000001],"reuse":[12.545054000000164,7.187721000000238,11.401025000000118]}]}
+# Subtest: operation-scoped view reuse: paired exact geometry, admission work, budgets and corruption
+ok 3 - operation-scoped view reuse: paired exact geometry, admission work, budgets and corruption
+  ---
+  duration_ms: 1851.465309
+  type: 'test'
+  ...
+# {"artifactBytes":26354,"typedBytes":25776,"overhead":578,"digest":"837c0b2ac75a1c6d9b0340d9f1c680fabeb889f9bbf8704aa7e39c757456cf4e","faces":678,"vertices":680}
+# Subtest: R56A portable artifact: actual selected mesh, detached typed parity and refusal controls
+ok 4 - R56A portable artifact: actual selected mesh, detached typed parity and refusal controls
+  ---
+  duration_ms: 786.458322
+  type: 'test'
+  ...
+# {"artifactBytes":12216,"vertices":408,"triangles":812,"expectedLitPixels":2816,"receiptPin":"1e14160085a1cb6ed3490f94c3ad461d850ae0027df6db55d7563ccb1fee57e3"}
+# Subtest: authority-admitted mesh exports exact browser artifact and independent silhouette oracle
+ok 5 - authority-admitted mesh exports exact browser artifact and independent silhouette oracle
+  ---
+  duration_ms: 189.844217
+  type: 'test'
+  ...
+# {"frames":3,"observations":7200,"selectionRecords":6,"sameFrameAlternatesRefused":3}
+# Subtest: three cold selected frames, exact same-frame alternate refused, authenticated monotonic completion
+ok 6 - three cold selected frames, exact same-frame alternate refused, authenticated monotonic completion
+  ---
+  duration_ms: 601.935066
+  type: 'test'
+  ...
+# Subtest: legacy frame, control corruption and trusted floor refusal
+ok 7 - legacy frame, control corruption and trusted floor refusal
+  ---
+  duration_ms: 173.143567
+  type: 'test'
+  ...
+# Subtest: preexisting unselected journal is not retroactively certified
+ok 8 - preexisting unselected journal is not retroactively certified
+  ---
+  duration_ms: 118.709297
+  type: 'test'
+  ...
+# Subtest: bounded inputs and cooperative lock exclusion
+ok 9 - bounded inputs and cooperative lock exclusion
+  ---
+  duration_ms: 84.974267
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL intent-before-link
+ok 10 - actual SIGKILL intent-before-link
+  ---
+  duration_ms: 233.940527
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL intent-after-link
+ok 11 - actual SIGKILL intent-after-link
+  ---
+  duration_ms: 241.545436
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL before-link
+ok 12 - actual SIGKILL before-link
+  ---
+  duration_ms: 265.057024
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL after-link
+ok 13 - actual SIGKILL after-link
+  ---
+  duration_ms: 220.356351
+  type: 'test'
+  ...
+# Subtest: actual SIGKILL completion-after-link
+ok 14 - actual SIGKILL completion-after-link
+  ---
+  duration_ms: 210.967113
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6450.998617

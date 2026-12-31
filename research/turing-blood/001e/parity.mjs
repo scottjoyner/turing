@@ -1,0 +1,4 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const mod=new WebAssembly.Module(fs.readFileSync(new URL('./kernel.wasm',import.meta.url)));assert.deepEqual(WebAssembly.Module.imports(mod),[]);const {exports:e}=new WebAssembly.Instance(mod,{});e.__wasm_call_ctors();let count=0;const a=e.blood_alloc(256,16)>>>0,b=e.blood_alloc(256,16)>>>0;assert.ok(a&&b&&a!==b);
+for(const v of JSON.parse(fs.readFileSync(new URL('./vectors.json',import.meta.url)))){const n=v.ds.length;new BigUint64Array(e.memory.buffer,a,n).set(v.ds.map(BigInt));new BigUint64Array(e.memory.buffer,b,n).set(v.ids.map(BigInt));for(let i=0;i<n;i++){assert.equal(e.turing_rank(a,n,b,n,BigInt(i)),BigInt(v.ranks[i]));count++;}assert.equal(e.turing_rank(a,n,b,n,BigInt(n)),33n);assert.equal(e.turing_rank(a,n,b,n-1,0n),33n);}
+e.blood_free(a,256);e.blood_free(b,256);console.log(JSON.stringify({wasm:count,invalid:1284,imports:0}));

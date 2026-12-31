@@ -1,0 +1,4 @@
+import fs from 'node:fs';import {createHash} from 'node:crypto';import {partitionEvidence} from '../001q/partition.mjs';
+const d=JSON.parse(fs.readFileSync(new URL('../001q/mixed.json',import.meta.url)));const hash=p=>createHash('sha256').update(JSON.stringify(p)).digest('hex');
+function build(records){const payload={...d.source.payload,records};const source={payload,sha256:hash(payload)};const partition=partitionEvidence(source,{...d.opts,expectedDigest:source.sha256});return {source,partition};}
+const first=build(d.source.payload.records.slice(0,3)),next=build(d.source.payload.records);const conflict=structuredClone(d.source.payload.records);conflict[0].elapsedUs++;const bad=build(conflict);const fixture={first,next,bad,manifests:d.opts.allowedManifests,module:d.opts.expectedModule};fs.writeFileSync(process.env.OUTPUT,JSON.stringify(fixture,null,2)+'\n');

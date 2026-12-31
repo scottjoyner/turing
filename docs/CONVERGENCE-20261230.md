@@ -43,3 +43,6 @@ Blood branch research/turing-blood-001d-20261230 is 20 ahead/0 behind canonical 
 4. Run complete merged-tree Node, native offline, browser raw/gzip, negative controls, geometry/pixel parity and cross-repository regressions. Verify actual head/tree after non-force canonical publication; record NAS source bundle, logs, hashes, exact archive path and trace freshness. No production change. Full regression, strict INT8, private media, GPU, physical power loss, and cross-host performance remain open.
 
 No source merge, new tests, or NAS preservation is asserted by this reconciliation.
+
+## Subsequent actual source convergence
+Fleet recovered. Local staging changes preserved at 1ba7125fd7066ad69281e269b33e72576f43d00a. Cumulative graph and Blood tips merged locally without mutual source conflicts; three staging conflicts resolved to retain V2 pins, advisory Blood and budget preflight. Merged source checkpoint 53ded2e5ffb0b99b6aca8565e35fcfcadbea80be. Fresh qualification recorded below; see R56-CONVERGENCE-QUALIFICATION.md in research/offline-r17/evidence. Earlier inventory above describes the prior state. Independent R55 alternatives and coherent-vector alternate remain separate, not blindly merged; Rattle and live Strata admission remain outstanding.

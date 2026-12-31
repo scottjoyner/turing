@@ -1,6 +1,6 @@
 // Trusted historical partition manifest; no assertion of live federation or authority.
-import {decodeMesh} from '../research/offline-r17/web/selected-browser/artifact.mjs';
-export const LIMITS=Object.freeze({catalog:32,resident:8,bytes:1500000,vertices:65536,faces:32768});
+import {decodeMesh,sha} from '../research/offline-r17/web/selected-browser/artifact.mjs';
+export const LIMITS=Object.freeze({catalog:32,resident:8,bytes:1500000,vertices:65536,faces:32768,staging:6000000});
 const hash=/^[0-9a-f]{64}$/,name=/^[a-zA-Z0-9_-]{1,48}$/;
 function vec(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&Math.abs(n)<=2176);}
 // Compare the existing historical receipt fields for every catalog member,
@@ -14,7 +14,7 @@ function receiptVector(r){
 function overlaps(a,b){return a.min.every((v,i)=>v<b.max[i]&&b.min[i]<a.max[i]);}
 export function validateManifest(input){
  const m=structuredClone(input);
- if(m?.version!==1||typeof m.id!=='string'||!hash.test(m.id)||!Array.isArray(m.partitions)||!m.partitions.length||m.partitions.length>LIMITS.catalog)throw Error('partition manifest');
+ if(![1,2].includes(m?.version)||typeof m.id!=='string'||!hash.test(m.id)||!Array.isArray(m.partitions)||!m.partitions.length||m.partitions.length>LIMITS.catalog)throw Error('partition manifest');
  const seen=new Set();let commonReceipt;const p=m.partitions.map(e=>{
   if(!e||typeof e.id!=='string'||!name.test(e.id)||seen.has(e.id)||!Number.isInteger(e.bytes)||e.bytes<12||e.bytes>LIMITS.bytes||!hash.test(e.pin?.digest??''))throw Error('partition entry');
   if(e.transport!==undefined&&(!e.transport||e.transport.codec!=='gzip'||!Number.isInteger(e.transport.bytes)||e.transport.bytes<1||e.transport.bytes>=e.bytes))throw Error('partition transport');
@@ -23,7 +23,40 @@ export function validateManifest(input){
   seen.add(e.id);return e;
  }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(overlaps(p[i].pin.bounds,p[j].pin.bounds))throw Error('overlapping partition bounds');
- return {version:1,id:m.id,partitions:p};
+ return {version:m.version,id:m.id,partitions:p};
+}
+// Canonical raw-asset commitment. Transport is deliberately excluded: the
+// decompressed artifact must still match its exact committed digest and length.
+function canonicalRaw(m){
+ const partitions=m.partitions.map(e=>{
+  const r=e.pin.receipt,t=x=>({seq:x.seq,tag:x.tag});
+  return {id:e.id,bytes:e.bytes,pin:{digest:e.pin.digest,receipt:{selection:t(r.selection),frame:t(r.frame),catalog:t(r.catalog),stateHash:r.stateHash,objectDigest:r.objectDigest},bounds:{min:[...e.pin.bounds.min],max:[...e.pin.bounds.max]}}};
+ });
+ return {version:2,partitions};
+}
+export async function verifyManifest(input,expected){
+ const m=validateManifest(input);
+ if(m.version===1){if(expected!==undefined)throw Error('manifest version downgrade');return m;}
+ if(typeof expected!=='string'||!hash.test(expected))throw Error('external manifest digest required');
+ const exact=(v,required,optional=[])=>v&&typeof v==='object'&&!Array.isArray(v)&&required.every(k=>Object.hasOwn(v,k))&&Object.keys(v).every(k=>required.includes(k)||optional.includes(k));
+ if(!exact(input,['version','id','partitions']))throw Error('manifest fields');
+ for(const e of m.partitions){
+  if(!exact(e,['id','bytes','pin'],['transport'])||!exact(e.pin,['digest','receipt','bounds'])||!exact(e.pin.bounds,['min','max'])||!exact(e.pin.receipt,['selection','frame','catalog','stateHash','objectDigest'])||!['selection','frame','catalog'].every(k=>exact(e.pin.receipt[k],['seq','tag']))||(e.transport!==undefined&&!exact(e.transport,['codec','bytes'])))throw Error('manifest fields');
+ }
+ const actual=await sha(new TextEncoder().encode(JSON.stringify(canonicalRaw(m))));
+ if(actual!==expected||m.id!==expected)throw Error('manifest digest mismatch');
+ return m;
+}
+// Produce the exact native SensorGraft graph-journal input, with a separate
+// externally retained source receipt pin. No persistence authority in JS.
+export async function prepareSpatialGraphCatalog(input,expectedCatalog,expectedSource){
+ if(typeof expectedCatalog!=='string'||!hash.test(expectedCatalog)||typeof expectedSource!=='string'||!hash.test(expectedSource))throw Error('external graph pins required');
+ const m=await verifyManifest(input,expectedCatalog),raw=canonicalRaw(m),receipt=raw.partitions[0].pin.receipt;
+ const source=await sha(new TextEncoder().encode('turing/spatial-source/v1\0'+JSON.stringify(receipt)));
+ if(source!==expectedSource)throw Error('graph source receipt mismatch');
+ const bytes=new TextEncoder().encode(JSON.stringify({version:2,id:expectedCatalog,partitions:raw.partitions}));
+ if(bytes.length>65536)throw Error('graph catalog byte budget');
+ return {bytes,catalog:expectedCatalog,source,regions:raw.partitions.length,productionAdmission:false};
 }
 // Gzip is only a transport wrapper; the decoded TURMESH1 remains the authority-pinned object.
 export async function unwrapPartition(data,entry){
@@ -38,14 +71,22 @@ export async function unwrapPartition(data,entry){
  if(at!==output.length)throw Error('expanded partition length');
  return output;
 }
-export async function stagePartitions(manifest,ids,read,previous){
- const m=validateManifest(manifest);
+function payload(m){return m.vertices.byteLength+m.triangles.byteLength+m.faceRows.byteLength;}
+export async function stagePartitions(manifest,ids,read,previous,expectedManifestDigest,{maxStagingBytes=LIMITS.staging,priorSingleBytes=0}={}){
+ if(!Number.isSafeInteger(maxStagingBytes)||maxStagingBytes<1||maxStagingBytes>LIMITS.staging||!Number.isSafeInteger(priorSingleBytes)||priorSingleBytes<0)throw Error("staging budget policy");
+ const wanted=Array.isArray(ids)?[...ids]:ids;
+ const m=await verifyManifest(manifest,expectedManifestDigest);ids=wanted;
  if(!Array.isArray(ids)||!ids.length||ids.length>LIMITS.resident||new Set(ids).size!==ids.length)throw Error('resident partition budget');
  const want=new Set(ids),entries=m.partitions.filter(e=>want.has(e.id));
  if(entries.length!==ids.length)throw Error('unknown partition');
  const bytes=entries.reduce((n,e)=>n+e.bytes,0);if(bytes>LIMITS.bytes)throw Error('resident byte budget');
  // Exact manifest identity includes all per-partition pins, not only the caller's id.
  const identity=JSON.stringify(m),old=previous?.identity===identity?previous.parts:new Map();
+ const previousBytes=(previous?.metrics.retainedDecodedBytes??0)+priorSingleBytes;
+ const combinedBound=entries.reduce((n,e)=>n+(old.has(e.id)?payload(old.get(e.id)):e.bytes),0);
+ const newBound=entries.reduce((n,e)=>n+(old.has(e.id)?0:e.bytes),0);
+ const stagingUpperBound=previousBytes+newBound+combinedBound;
+ if(stagingUpperBound>maxStagingBytes)throw Error("staging decoded budget");
  const parts=new Map();let reads=0,reused=0,vertices=0,faces=0,cell,transportReadBytes=0,canonicalReadBytes=0,expandedReads=0,newDecodedBytes=0;
  for(const e of entries){
   let mesh=old.get(e.id);
@@ -59,14 +100,14 @@ export async function stagePartitions(manifest,ids,read,previous){
   parts.set(e.id,mesh);
  }
  const combinedBytes=vertices*6+faces*32;
- const previousBytes=previous?.metrics.retainedDecodedBytes??0;
  const stagingDecodedBytes=previousBytes+newDecodedBytes+combinedBytes;
+ if(stagingDecodedBytes>maxStagingBytes)throw Error("staging decoded budget");
  const v=new Int16Array(vertices*3),t=new Uint32Array(faces*6),f=new Int16Array(faces*4);let vi=0,ti=0,fi=0;
  for(const mesh of parts.values()){
   v.set(mesh.vertices,vi);f.set(mesh.faceRows,fi);for(const index of mesh.triangles)t[ti++]=index+vi/3;
   vi+=mesh.vertices.length;fi+=mesh.faceRows.length;
  }
- return {identity,manifest:m,parts,mesh:{vertices:v,triangles:t,faceRows:f,header:{indices:t.length,cell}},metrics:{resident:[...parts.keys()],encodedBytes:bytes,combinedDecodedBytes:v.byteLength+t.byteLength+f.byteLength,retainedDecodedBytes:2*(v.byteLength+t.byteLength+f.byteLength),reads,reused,transportReadBytes,canonicalReadBytes,expandedReads,newDecodedBytes,stagingDecodedBytes,evicted:[...(previous?.parts??new Map()).keys()].filter(id=>!old.has(id)||!parts.has(id))}};
+ return {identity,manifest:m,parts,mesh:{vertices:v,triangles:t,faceRows:f,header:{indices:t.length,cell}},metrics:{resident:[...parts.keys()],encodedBytes:bytes,combinedDecodedBytes:v.byteLength+t.byteLength+f.byteLength,retainedDecodedBytes:2*(v.byteLength+t.byteLength+f.byteLength),reads,reused,transportReadBytes,canonicalReadBytes,expandedReads,newDecodedBytes,stagingDecodedBytes,stagingUpperBound,maxStagingBytes,evicted:[...(previous?.parts??new Map()).keys()].filter(id=>!old.has(id)||!parts.has(id))}};
 }
 
 // Deterministic nearest XZ-region policy, not a visibility or live catalog guarantee.

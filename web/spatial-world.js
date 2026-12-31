@@ -16,9 +16,9 @@ async function openPartitions(auto){
  try{const raw=document.querySelector('#partition-manifest').value,files=[...document.querySelector('#partition-files').files];
  if(raw.length>65536||files.length>(auto?32:8))throw Error('partition selection budget');
  const map=new Map();for(const file of files){const match=/^([a-zA-Z0-9_-]{1,48})\.bin(?:\.gz)?$/.exec(file.name);if(!match)throw Error('partition filename');const id=match[1];if(map.has(id))throw Error('duplicate partition file');map.set(id,file);}
- const manifest=JSON.parse(raw),read=async(id,n)=>{const f=map.get(id);if(!f||f.size!==n)throw Error('partition file size');return new Uint8Array(await f.arrayBuffer());};
- if(auto){if(!Array.isArray(manifest.partitions)||manifest.partitions.length!==map.size||manifest.partitions.some(e=>!map.has(e.id)))throw Error('select every catalog artifact');show(await runtime.openStream(manifest,read,{maxPartitions:Number(document.querySelector('#stream-cap').value)}));}
- else show(await runtime.loadPartitions(manifest,[...map.keys()],read));
+ const manifest=JSON.parse(raw),expected=document.querySelector('#manifest-pin').value.trim()||undefined,read=async(id,n)=>{const f=map.get(id);if(!f||f.size!==n)throw Error('partition file size');return new Uint8Array(await f.arrayBuffer());};
+ if(auto){if(!Array.isArray(manifest.partitions)||manifest.partitions.length!==map.size||manifest.partitions.some(e=>!map.has(e.id)))throw Error('select every catalog artifact');show(await runtime.openStream(manifest,read,{maxPartitions:Number(document.querySelector('#stream-cap').value)},expected));}
+ else show(await runtime.loadPartitions(manifest,[...map.keys()],read,expected));
  }catch(e){error(e);}finally{loading=false;partitionButton.disabled=false;streamButton.disabled=false;}
 }
 partitionButton.addEventListener('click',()=>openPartitions(false));streamButton.addEventListener('click',()=>openPartitions(true));

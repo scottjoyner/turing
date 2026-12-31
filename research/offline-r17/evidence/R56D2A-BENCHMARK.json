@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "scope": "synthetic-local-warm-filesystem",
+  "catalog": "038f84189dc023e12c19e2b52d9969d6aa5fab641b0fd2bc4e3006553369059d",
+  "source": "f121b462dddf0bdc4ca971971d3eba786d5ee91cfc53750396e23e90e92154e2",
+  "regions": 2,
+  "triangles": 1356,
+  "pairs": [
+    {
+      "regenerateMs": 23.262047000000052,
+      "reuseMs": 7.646799999999985
+    },
+    {
+      "regenerateMs": 19.079979999999978,
+      "reuseMs": 8.418157000000065
+    },
+    {
+      "regenerateMs": 40.70875199999989,
+      "reuseMs": 7.911429999999996
+    },
+    {
+      "regenerateMs": 13.735236999999984,
+      "reuseMs": 7.465296999999964
+    },
+    {
+      "regenerateMs": 27.450245999999993,
+      "reuseMs": 8.917107999999985
+    },
+    {
+      "regenerateMs": 24.585115000000087,
+      "reuseMs": 8.283231999999998
+    },
+    {
+      "regenerateMs": 21.061019999999985,
+      "reuseMs": 7.669263000000001
+    },
+    {
+      "regenerateMs": 32.978133999999955,
+      "reuseMs": 8.050401999999963
+    },
+    {
+      "regenerateMs": 20.81092799999999,
+      "reuseMs": 7.308581000000004
+    },
+    {
+      "regenerateMs": 20.96677199999999,
+      "reuseMs": 9.289451999999983
+    },
+    {
+      "regenerateMs": 19.88267499999995,
+      "reuseMs": 10.882920999999897
+    }
+  ],
+  "warmupsPerArm": 2,
+  "pixelComparisons": 360448,
+  "negativeControls": 4,
+  "journalUnchanged": true,
+  "regenerationMedianMs": 21.061019999999985,
+  "reuseMedianMs": 8.050401999999963,
+  "regenerationRangeMs": [
+    13.735236999999984,
+    40.70875199999989
+  ],
+  "reuseRangeMs": [
+    7.308581000000004,
+    10.882920999999897
+  ],
+  "speedup": 2.6161451316344304,
+  "initialGenerationMs": 28.225017999999977,
+  "publicationAndAssetWriteMs": 22.92335700000001,
+  "canonicalBytes": 27181,
+  "nativeJournalBytes": 3433,
+  "productionAdmission": false
+}
