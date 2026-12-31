@@ -1,0 +1,145 @@
+{
+  "schema": "turing.blood-additive-reconciliation.v1",
+  "parent": "8d1390cae15d841ff78b31c52f0cea53660600f6",
+  "source": "530d05c40e283379d3b138605be2c0ebec788f97",
+  "sourceBase": "ec18663c607d4ea7312001e00e247552c4b1576e",
+  "imports": [
+    {
+      "path": "research/offline-r17/web/selected-browser/region-holdout-a-xy.mjs",
+      "sha": "90bd33f403cedbf8271e17635c5b81b3750cfd6a",
+      "mode": "100644",
+      "bytes": 3655,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/offline-r17/web/selected-browser/region-holdout-a-xz.mjs",
+      "sha": "022cfbb083d4343b0fe92451195de655d4ebdf0a",
+      "mode": "100644",
+      "bytes": 3657,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/offline-r17/web/selected-browser/region-scale-xz.mjs",
+      "sha": "33ccd3ec63aa4f4ea638965f45952df8ca836fc8",
+      "mode": "100644",
+      "bytes": 3634,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/031/README.md",
+      "sha": "b0d601d3511eb04de5bc38e6c57a1781a7d814d1",
+      "mode": "100644",
+      "bytes": 1828,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/031/layout-compare.mjs",
+      "sha": "767ca6b4983caddffd80a837994e2a3fa02ffe1c",
+      "mode": "100644",
+      "bytes": 6003,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/031/qualify-native.py",
+      "sha": "6e31bb9b6250c1fc4e3cc896d82dd47da8b21b59",
+      "mode": "100644",
+      "bytes": 1737,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/032b/README.md",
+      "sha": "9410cd7b6b5770aa027553cb73bbe48f31b8e4f9",
+      "mode": "100644",
+      "bytes": 2599,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/032b/bind.py",
+      "sha": "2613951516584053cca7b935987deb4f574c4eee",
+      "mode": "100644",
+      "bytes": 3028,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/032b/qualify.py",
+      "sha": "f1a72955af03647af8fffe797435c2a0c56a0877",
+      "mode": "100644",
+      "bytes": 2924,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/032b/run.py",
+      "sha": "a406d74e064eb4e59ce5274093bf6721803f5a6b",
+      "mode": "100644",
+      "bytes": 702,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/032b/turing_quality_policy.rs",
+      "sha": "b40b9ed2744aa6e1a0958ac9f1dc6a381125a43f",
+      "mode": "100644",
+      "bytes": 6221,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/README.md",
+      "sha": "3f299e83b4d94e53be788d98cd990ce4429dd8b8",
+      "mode": "100644",
+      "bytes": 2372,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/bind.py",
+      "sha": "e533b4a4540b26d128f8236dd0ba0c6bdfc9503b",
+      "mode": "100644",
+      "bytes": 3028,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/holdout-a.mjs",
+      "sha": "a12d26d66366777c4d91043306e12094f8c87631",
+      "mode": "100644",
+      "bytes": 7633,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/layout-compare.mjs",
+      "sha": "9bc124d4f20400c96715e3eb20ceb810752aa328",
+      "mode": "100644",
+      "bytes": 6019,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/qualify.py",
+      "sha": "f1a72955af03647af8fffe797435c2a0c56a0877",
+      "mode": "100644",
+      "bytes": 2924,
+      "prior": null,
+      "candidate": null
+    },
+    {
+      "path": "research/turing-blood/033/run.py",
+      "sha": "56314ad0830f51746c5cf82beec484b8fd426df8",
+      "mode": "100644",
+      "bytes": 698,
+      "prior": null,
+      "candidate": null
+    }
+  ],
+  "scope": "research source preservation, no runtime or policy admission changes"
+}

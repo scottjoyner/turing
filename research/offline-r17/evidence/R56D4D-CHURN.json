@@ -1,0 +1,718 @@
+{
+  "status": "PASS",
+  "scope": "synthetic-32-catalog-multi-resident",
+  "node": "v22.23.4",
+  "catalog": "c60a63601616e24da41c70a518ea1cbd1ecd3bf73131d0af4c5b0ebaba9ff068",
+  "partitions": 32,
+  "faces": 96,
+  "actions": 100,
+  "profiles": [
+    {
+      "transport": "raw",
+      "resident": 1,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        37
+      ],
+      "transportBytes": [
+        27197,
+        27197
+      ],
+      "newDecodedBytes": [
+        6216,
+        6216
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 1808,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "raw",
+      "resident": 1,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        29
+      ],
+      "transportBytes": [
+        27197,
+        21317
+      ],
+      "newDecodedBytes": [
+        6216,
+        4872
+      ],
+      "cacheHits": 8,
+      "peakStagingUpperBound": 2144,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "raw",
+      "resident": 1,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        8
+      ],
+      "transportBytes": [
+        27197,
+        5879
+      ],
+      "newDecodedBytes": [
+        6216,
+        1344
+      ],
+      "cacheHits": 29,
+      "peakStagingUpperBound": 2812,
+      "peakCacheBytes": 1176
+    },
+    {
+      "transport": "raw",
+      "resident": 1,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        8
+      ],
+      "transportBytes": [
+        27197,
+        5879
+      ],
+      "newDecodedBytes": [
+        6216,
+        1344
+      ],
+      "cacheHits": 29,
+      "peakStagingUpperBound": 2812,
+      "peakCacheBytes": 1176
+    },
+    {
+      "transport": "raw",
+      "resident": 2,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        36
+      ],
+      "transportBytes": [
+        26459,
+        26459
+      ],
+      "newDecodedBytes": [
+        6048,
+        6048
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 3610,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "raw",
+      "resident": 2,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        25
+      ],
+      "transportBytes": [
+        26459,
+        18375
+      ],
+      "newDecodedBytes": [
+        6048,
+        4200
+      ],
+      "cacheHits": 11,
+      "peakStagingUpperBound": 2938,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "raw",
+      "resident": 2,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        8
+      ],
+      "transportBytes": [
+        26459,
+        5879
+      ],
+      "newDecodedBytes": [
+        6048,
+        1344
+      ],
+      "cacheHits": 28,
+      "peakStagingUpperBound": 3148,
+      "peakCacheBytes": 1008
+    },
+    {
+      "transport": "raw",
+      "resident": 2,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        8
+      ],
+      "transportBytes": [
+        26459,
+        5879
+      ],
+      "newDecodedBytes": [
+        6048,
+        1344
+      ],
+      "cacheHits": 28,
+      "peakStagingUpperBound": 3148,
+      "peakCacheBytes": 1008
+    },
+    {
+      "transport": "raw",
+      "resident": 4,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        60
+      ],
+      "transportBytes": [
+        44095,
+        44095
+      ],
+      "newDecodedBytes": [
+        10080,
+        10080
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 5918,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "raw",
+      "resident": 4,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        43
+      ],
+      "transportBytes": [
+        44095,
+        31603
+      ],
+      "newDecodedBytes": [
+        10080,
+        7224
+      ],
+      "cacheHits": 17,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "raw",
+      "resident": 4,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        28
+      ],
+      "transportBytes": [
+        44095,
+        20579
+      ],
+      "newDecodedBytes": [
+        10080,
+        4704
+      ],
+      "cacheHits": 32,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 1344
+    },
+    {
+      "transport": "raw",
+      "resident": 4,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        16
+      ],
+      "transportBytes": [
+        44095,
+        11758
+      ],
+      "newDecodedBytes": [
+        10080,
+        2688
+      ],
+      "cacheHits": 44,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 2016
+    },
+    {
+      "transport": "raw",
+      "resident": 8,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        80
+      ],
+      "transportBytes": [
+        58792,
+        58792
+      ],
+      "newDecodedBytes": [
+        13440,
+        13440
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "raw",
+      "resident": 8,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        63
+      ],
+      "transportBytes": [
+        58792,
+        46302
+      ],
+      "newDecodedBytes": [
+        13440,
+        10584
+      ],
+      "cacheHits": 17,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "raw",
+      "resident": 8,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        34
+      ],
+      "transportBytes": [
+        58792,
+        24992
+      ],
+      "newDecodedBytes": [
+        13440,
+        5712
+      ],
+      "cacheHits": 46,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 1344
+    },
+    {
+      "transport": "raw",
+      "resident": 8,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        20
+      ],
+      "transportBytes": [
+        58792,
+        14698
+      ],
+      "newDecodedBytes": [
+        13440,
+        3360
+      ],
+      "cacheHits": 60,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 2016
+    },
+    {
+      "transport": "gzip",
+      "resident": 1,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        37
+      ],
+      "transportBytes": [
+        10362,
+        10362
+      ],
+      "newDecodedBytes": [
+        6216,
+        6216
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 1808,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "gzip",
+      "resident": 1,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        29
+      ],
+      "transportBytes": [
+        10362,
+        8128
+      ],
+      "newDecodedBytes": [
+        6216,
+        4872
+      ],
+      "cacheHits": 8,
+      "peakStagingUpperBound": 2144,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "gzip",
+      "resident": 1,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        8
+      ],
+      "transportBytes": [
+        10362,
+        2237
+      ],
+      "newDecodedBytes": [
+        6216,
+        1344
+      ],
+      "cacheHits": 29,
+      "peakStagingUpperBound": 2812,
+      "peakCacheBytes": 1176
+    },
+    {
+      "transport": "gzip",
+      "resident": 1,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        37,
+        8
+      ],
+      "transportBytes": [
+        10362,
+        2237
+      ],
+      "newDecodedBytes": [
+        6216,
+        1344
+      ],
+      "cacheHits": 29,
+      "peakStagingUpperBound": 2812,
+      "peakCacheBytes": 1176
+    },
+    {
+      "transport": "gzip",
+      "resident": 2,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        36
+      ],
+      "transportBytes": [
+        10074,
+        10074
+      ],
+      "newDecodedBytes": [
+        6048,
+        6048
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 3610,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "gzip",
+      "resident": 2,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        25
+      ],
+      "transportBytes": [
+        10074,
+        6994
+      ],
+      "newDecodedBytes": [
+        6048,
+        4200
+      ],
+      "cacheHits": 11,
+      "peakStagingUpperBound": 2938,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "gzip",
+      "resident": 2,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        8
+      ],
+      "transportBytes": [
+        10074,
+        2237
+      ],
+      "newDecodedBytes": [
+        6048,
+        1344
+      ],
+      "cacheHits": 28,
+      "peakStagingUpperBound": 3148,
+      "peakCacheBytes": 1008
+    },
+    {
+      "transport": "gzip",
+      "resident": 2,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 8,
+      "reads": [
+        36,
+        8
+      ],
+      "transportBytes": [
+        10074,
+        2237
+      ],
+      "newDecodedBytes": [
+        6048,
+        1344
+      ],
+      "cacheHits": 28,
+      "peakStagingUpperBound": 3148,
+      "peakCacheBytes": 1008
+    },
+    {
+      "transport": "gzip",
+      "resident": 4,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        60
+      ],
+      "transportBytes": [
+        16785,
+        16785
+      ],
+      "newDecodedBytes": [
+        10080,
+        10080
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 5918,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "gzip",
+      "resident": 4,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        43
+      ],
+      "transportBytes": [
+        16785,
+        12031
+      ],
+      "newDecodedBytes": [
+        10080,
+        7224
+      ],
+      "cacheHits": 17,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "gzip",
+      "resident": 4,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        28
+      ],
+      "transportBytes": [
+        16785,
+        7839
+      ],
+      "newDecodedBytes": [
+        10080,
+        4704
+      ],
+      "cacheHits": 32,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 1344
+    },
+    {
+      "transport": "gzip",
+      "resident": 4,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 16,
+      "reads": [
+        60,
+        16
+      ],
+      "transportBytes": [
+        16785,
+        4475
+      ],
+      "newDecodedBytes": [
+        10080,
+        2688
+      ],
+      "cacheHits": 44,
+      "peakStagingUpperBound": 5878,
+      "peakCacheBytes": 2016
+    },
+    {
+      "transport": "gzip",
+      "resident": 8,
+      "capacity": 0,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        80
+      ],
+      "transportBytes": [
+        22388,
+        22388
+      ],
+      "newDecodedBytes": [
+        13440,
+        13440
+      ],
+      "cacheHits": 0,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 0
+    },
+    {
+      "transport": "gzip",
+      "resident": 8,
+      "capacity": 336,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        63
+      ],
+      "transportBytes": [
+        22388,
+        17633
+      ],
+      "newDecodedBytes": [
+        13440,
+        10584
+      ],
+      "cacheHits": 17,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 336
+    },
+    {
+      "transport": "gzip",
+      "resident": 8,
+      "capacity": 1344,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        34
+      ],
+      "transportBytes": [
+        22388,
+        9542
+      ],
+      "newDecodedBytes": [
+        13440,
+        5712
+      ],
+      "cacheHits": 46,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 1344
+    },
+    {
+      "transport": "gzip",
+      "resident": 8,
+      "capacity": 1500000,
+      "frames": 101,
+      "uniqueResidentIds": 20,
+      "reads": [
+        80,
+        20
+      ],
+      "transportBytes": [
+        22388,
+        5601
+      ],
+      "newDecodedBytes": [
+        13440,
+        3360
+      ],
+      "cacheHits": 60,
+      "peakStagingUpperBound": 11756,
+      "peakCacheBytes": 2016
+    }
+  ],
+  "frames": 3232,
+  "pixelPositions": 52953088,
+  "productionAdmission": false
+}
