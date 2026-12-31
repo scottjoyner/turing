@@ -1,0 +1,187 @@
+{
+  "bound": {
+    "portfolio": {
+      "admission": "HOLD",
+      "budget_ns": 2000000,
+      "candidates": [
+        {
+          "advisory": "REVIEW",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-0",
+          "modeled_ns": 3080000,
+          "receipt": "374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-1",
+          "modeled_ns": 360000,
+          "receipt": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-2",
+          "modeled_ns": 360000,
+          "receipt": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-3",
+          "modeled_ns": 270000,
+          "receipt": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-4",
+          "modeled_ns": 330000,
+          "receipt": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-5",
+          "modeled_ns": 190000,
+          "receipt": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f"
+        }
+      ],
+      "execution_authorized": false,
+      "modeled_ns": 1510000,
+      "schema": "magnitude.turing-review-portfolio.v1",
+      "selected_for_review": [
+        "candidate-1",
+        "candidate-2",
+        "candidate-3",
+        "candidate-4",
+        "candidate-5"
+      ],
+      "verdict_reuse_authorized": false
+    },
+    "request": "3a308b8c08830e237a4d9809edd4ad8b81c93acdba01050f07d178eede1927eb"
+  },
+  "defer": {
+    "portfolio": {
+      "admission": "HOLD",
+      "budget_ns": 2000000,
+      "candidates": [
+        {
+          "advisory": "DEFER",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-0",
+          "modeled_ns": 3080000,
+          "receipt": "3872da9e69b844f4c02137d3044b5ed99f2deeeb26a19608553efd636970434c"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-1",
+          "modeled_ns": 360000,
+          "receipt": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-2",
+          "modeled_ns": 360000,
+          "receipt": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-3",
+          "modeled_ns": 270000,
+          "receipt": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-4",
+          "modeled_ns": 330000,
+          "receipt": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-5",
+          "modeled_ns": 190000,
+          "receipt": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f"
+        }
+      ],
+      "execution_authorized": false,
+      "modeled_ns": 1510000,
+      "schema": "magnitude.turing-review-portfolio.v1",
+      "selected_for_review": [
+        "candidate-1",
+        "candidate-2",
+        "candidate-3",
+        "candidate-4",
+        "candidate-5"
+      ],
+      "verdict_reuse_authorized": false
+    },
+    "request": "21db176dc52cbd891dcedf62fd44e869d12e82ce6b115ee336421c1ad276562a"
+  },
+  "hold": {
+    "portfolio": {
+      "admission": "HOLD",
+      "budget_ns": 2000000,
+      "candidates": [
+        {
+          "advisory": "HOLD",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-0",
+          "modeled_ns": 3080000,
+          "receipt": "1f14cd7ee854ba947680bd69af0a2fcd05def4c83718bb69420205e48887e0a4"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6",
+          "id": "candidate-1",
+          "modeled_ns": 360000,
+          "receipt": "32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-2",
+          "modeled_ns": 360000,
+          "receipt": "a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5",
+          "id": "candidate-3",
+          "modeled_ns": 270000,
+          "receipt": "2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-4",
+          "modeled_ns": 330000,
+          "receipt": "6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa"
+        },
+        {
+          "advisory": "REVIEW",
+          "head": "311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019",
+          "id": "candidate-5",
+          "modeled_ns": 190000,
+          "receipt": "f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f"
+        }
+      ],
+      "execution_authorized": false,
+      "modeled_ns": 0,
+      "schema": "magnitude.turing-review-portfolio.v1",
+      "selected_for_review": [],
+      "verdict_reuse_authorized": false
+    },
+    "request": "3020a8d40fb8490b2f34b47e7f42e12d29385d956a7575bdd585df342386e49e"
+  },
+  "read_only": true,
+  "request_raw": "{\"schema\":\"magnitude.turing-review-request.v1\",\"budget_ns\":2000000,\"candidates\":[{\"id\":\"candidate-0\",\"session\":\"cdb1be12944fdd1eff3766946287785e76886e30b8260423b22ce8c67c5ae3c7\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"history_head\":\"99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6\",\"receipt\":\"374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23\",\"policy\":{\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}},{\"id\":\"candidate-1\",\"session\":\"cdb1be12944fdd1eff3766946287785e76886e30b8260423b22ce8c67c5ae3c7\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"history_head\":\"99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6\",\"receipt\":\"32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793\",\"policy\":{\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}},{\"id\":\"candidate-2\",\"session\":\"33b7f3063ce6ab5edb7e0d3d40ed78b3bf28810f1717704d099b6d2ada8de72d\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"history_head\":\"c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5\",\"receipt\":\"a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd\",\"policy\":{\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}},{\"id\":\"candidate-3\",\"session\":\"33b7f3063ce6ab5edb7e0d3d40ed78b3bf28810f1717704d099b6d2ada8de72d\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"history_head\":\"c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5\",\"receipt\":\"2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535\",\"policy\":{\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}},{\"id\":\"candidate-4\",\"session\":\"6b27e0dbc41cb9c4f09cb01a8ce93600279972ccbdd0f4280ef2cb23d48f013b\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"history_head\":\"311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019\",\"receipt\":\"6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa\",\"policy\":{\"manifest\":\"6faf5b027f1a1e9184bb6d4fc4cfd917eefd1fe2adf1b084ad0f35fb04b8bb1d\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}},{\"id\":\"candidate-5\",\"session\":\"6b27e0dbc41cb9c4f09cb01a8ce93600279972ccbdd0f4280ef2cb23d48f013b\",\"module\":\"8ae319454be4c921a4b526b6ecbf250b03140852cf7ab592fb0b9a170f725397\",\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"history_head\":\"311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019\",\"receipt\":\"f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f\",\"policy\":{\"manifest\":\"bcb1cf325b501a67aeca98552889c3c2b8530f57669f244f56f4ab15e3117345\",\"requested_comparisons\":10,\"budget_us\":5000,\"minimum_samples\":30}}]}",
+  "result": "fe7e575f28127f2ea15c8499930e430c07c9b420b4e1cc0d2897d340db4fd062",
+  "result_raw": "{\"request\":\"3a308b8c08830e237a4d9809edd4ad8b81c93acdba01050f07d178eede1927eb\",\"portfolio\":{\"schema\":\"magnitude.turing-review-portfolio.v1\",\"budget_ns\":2000000,\"modeled_ns\":1510000,\"candidates\":[{\"id\":\"candidate-0\",\"receipt\":\"374601a961d9f213315369e2e7027f1dd21bbcba63c1e79d98675547f808aa23\",\"head\":\"99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6\",\"modeled_ns\":3080000,\"advisory\":\"REVIEW\"},{\"id\":\"candidate-1\",\"receipt\":\"32aa0604c1765ba78ecc377a74f684e39ac8e4e5492f48291c7328358e4ea793\",\"head\":\"99a1b3f8572e6051a64233c080bee3e0236590ed283aa6b68e2b61ef7e3cf7b6\",\"modeled_ns\":360000,\"advisory\":\"REVIEW\"},{\"id\":\"candidate-2\",\"receipt\":\"a83c89adfa83dd999e8d67a2b318cc8daa7a6d2c452a6dbb88efc648e93fa8bd\",\"head\":\"c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5\",\"modeled_ns\":360000,\"advisory\":\"REVIEW\"},{\"id\":\"candidate-3\",\"receipt\":\"2258c8f4644c4244df341765fab8f34063de295c9f4b5b28bdf14a9fc3f05535\",\"head\":\"c6eec16e0812454c409fd84d633305f7c31ce2245b5586c5f809145a74dbbed5\",\"modeled_ns\":270000,\"advisory\":\"REVIEW\"},{\"id\":\"candidate-4\",\"receipt\":\"6b6413bf0a46e7d49d5d1b423e34c520b55379ec1c8d517a84d5e427b8170ffa\",\"head\":\"311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019\",\"modeled_ns\":330000,\"advisory\":\"REVIEW\"},{\"id\":\"candidate-5\",\"receipt\":\"f6b7fb6d7f753b3476d26e1e924af83733ea4d23c939b946549b240bf3754d1f\",\"head\":\"311dc7746892ec7da1760435e23d621ca17b7849ccd304d1b62cf361a51e6019\",\"modeled_ns\":190000,\"advisory\":\"REVIEW\"}],\"selected_for_review\":[\"candidate-1\",\"candidate-2\",\"candidate-3\",\"candidate-4\",\"candidate-5\"],\"admission\":\"HOLD\",\"execution_authorized\":false,\"verdict_reuse_authorized\":false}}",
+  "status": "PASS"
+}
