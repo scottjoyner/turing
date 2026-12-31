@@ -22,13 +22,14 @@ export function render(mesh,c){
   const p=[a,b,d].map(([x,y,z])=>[N/2+FOCAL*x/z,N/2-FOCAL*y/z,1/z]),[A,B,C]=p;
   const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
   const area=edge(A,B,C[0],C[1]);if(Math.abs(area)<1e-10)return;
-  const lo=[Math.max(0,Math.floor(Math.min(...p.map(x=>x[0])))),Math.max(0,Math.floor(Math.min(...p.map(x=>x[1]))))],hi=[Math.min(N-1,Math.ceil(Math.max(...p.map(x=>x[0])))),Math.min(N-1,Math.ceil(Math.max(...p.map(x=>x[1]))))];
+  const lo=[Math.max(0,Math.floor(Math.min(A[0],B[0],C[0]))),Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])))],hi=[Math.min(N-1,Math.ceil(Math.max(A[0],B[0],C[0]))),Math.min(N-1,Math.ceil(Math.max(A[1],B[1],C[1])))];
+  const k=f[4*id+3],red=55+25*k,green=180-15*k,blue=230-20*k;
   for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
    if(++visits>4000000)throw Error('raster work budget');
    const u=edge(B,C,x+.5,y+.5)/area,w=edge(C,A,x+.5,y+.5)/area,r=1-u-w;if(Math.min(u,w,r)<-1e-10)continue;
    const inv=u*A[2]+w*B[2]+r*C[2],i=y*N+x;
    if(inv<depth[i]-1e-12||(Math.abs(inv-depth[i])<=1e-12&&faces[i]>=0&&id>=faces[i]))continue;
-   depth[i]=inv;faces[i]=id;const k=f[4*id+3];pixels.set([55+25*k,180-15*k,230-20*k,255],4*i);
+   depth[i]=inv;faces[i]=id;const offset=4*i;pixels[offset]=red;pixels[offset+1]=green;pixels[offset+2]=blue;pixels[offset+3]=255;
   }
  }
  for(let i=0;i<t.length;i+=3){const a=[points[t[i]],points[t[i+1]],points[t[i+2]]];if(a.some(p=>p[2]<NEAR))clipped++;const b=clip(a);for(let k=1;k+1<b.length;k++)draw(b[0],b[k],b[k+1],Math.floor(i/6));}
