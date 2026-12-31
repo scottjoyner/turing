@@ -1,0 +1,1 @@
+{"asset_bytes":73208,"assets":4,"available_ram_kib":57488956,"fleet_capacity_reserved":false,"host":"x1-370","max_threads":2,"policy_sha256":"bcf2a603d42907d641ab29a006d4d2b34d289518cb3f0d5869bd04b7d911e20e","production_execution_authorized":false,"schema":"turing.test-local-reservation.v1","scope":"isolated-local-test-only","swap_free_kib":2368}
