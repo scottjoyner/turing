@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: canonical partition residency, deterministic order, reuse and eviction
+ok 1 - canonical partition residency, deterministic order, reuse and eviction
+  ---
+  duration_ms: 21.80022
+  type: 'test'
+  ...
+# Subtest: failed update is atomic; manifest pin changes cannot reuse old geometry
+ok 2 - failed update is atomic; manifest pin changes cannot reuse old geometry
+  ---
+  duration_ms: 6.771222
+  type: 'test'
+  ...
+# Subtest: overlap, unknown ids, duplicate ids and declared byte budget refused
+ok 3 - overlap, unknown ids, duplicate ids and declared byte budget refused
+  ---
+  duration_ms: 1.55858
+  type: 'test'
+  ...
+# Subtest: single world replacement supersedes a pending partition transaction
+ok 4 - single world replacement supersedes a pending partition transaction
+  ---
+  duration_ms: 3.184628
+  type: 'test'
+  ...
+# Subtest: camera-directed transactions reuse combined scene, switch residency, and reset deterministically
+ok 5 - camera-directed transactions reuse combined scene, switch residency, and reset deterministically
+  ---
+  duration_ms: 6.851362
+  type: 'test'
+  ...
+# Subtest: stream refusal preserves camera and world; concurrent navigation is fenced
+ok 6 - stream refusal preserves camera and world; concurrent navigation is fenced
+  ---
+  duration_ms: 2.107683
+  type: 'test'
+  ...
+# Subtest: compressed transport uses canonical pins and preserves exact rendered frame
+ok 7 - compressed transport uses canonical pins and preserves exact rendered frame
+  ---
+  duration_ms: 13.628385
+  type: 'test'
+  ...
+# Subtest: compressed expansion bound, short output and wrong canonical digest refuse transactionally
+ok 8 - compressed expansion bound, short output and wrong canonical digest refuse transactionally
+  ---
+  duration_ms: 6.442664
+  type: 'test'
+  ...
+# Subtest: complete manifest receipt coherence is checked before any partition read
+ok 9 - complete manifest receipt coherence is checked before any partition read
+  ---
+  duration_ms: 1.8665
+  type: 'test'
+  ...
+# Subtest: manifest receipt comparison tolerates property ordering, refuses malformed unselected members
+ok 10 - manifest receipt comparison tolerates property ordering, refuses malformed unselected members
+  ---
+  duration_ms: 1.022022
+  type: 'test'
+  ...
+# Subtest: external producer commitment permits raw and gzip with identical historical geometry
+ok 11 - external producer commitment permits raw and gzip with identical historical geometry
+  ---
+  duration_ms: 8.89793
+  type: 'test'
+  ...
+# Subtest: external commitment refuses changed nonresident pin, changed id, downgrade, missing pin and extra fields before read
+ok 12 - external commitment refuses changed nonresident pin, changed id, downgrade, missing pin and extra fields before read
+  ---
+  duration_ms: 1.205667
+  type: 'test'
+  ...
+# Subtest: external commitment snapshots candidate and selection before asynchronous digest verification
+ok 13 - external commitment snapshots candidate and selection before asynchronous digest verification
+  ---
+  duration_ms: 0.64349
+  type: 'test'
+  ...
+# Subtest: pinned manifest staging budget refuses before reads and preserves the scene
+ok 14 - pinned manifest staging budget refuses before reads and preserves the scene
+  ---
+  duration_ms: 1.042039
+  type: 'test'
+  ...
+# Subtest: pinned stream retains budget and advisory shadow cannot override residency
+ok 15 - pinned stream retains budget and advisory shadow cannot override residency
+  ---
+  duration_ms: 2.289765
+  type: 'test'
+  ...
+# Subtest: perspective depth, occlusion and coplanar tie-break match analytic rectangle rays
+ok 16 - perspective depth, occlusion and coplanar tie-break match analytic rectangle rays
+  ---
+  duration_ms: 85.214182
+  type: 'test'
+  ...
+# Subtest: near-plane clipping of side rectangles matches independent rays
+ok 17 - near-plane clipping of side rectangles matches independent rays
+  ---
+  duration_ms: 40.667976
+  type: 'test'
+  ...
+# Subtest: camera navigation clamps each axis and resets independently of prior camera
+ok 18 - camera navigation clamps each axis and resets independently of prior camera
+  ---
+  duration_ms: 0.992636
+  type: 'test'
+  ...
+# Subtest: retention hits reuse private verified geometry without reads or new decoded arrays
+ok 19 - retention hits reuse private verified geometry without reads or new decoded arrays
+  ---
+  duration_ms: 35.931699
+  type: 'test'
+  ...
+# Subtest: retained bytes are included in preflight; rejection happens before read with old cache and world unchanged
+ok 20 - retained bytes are included in preflight; rejection happens before read with old cache and world unchanged
+  ---
+  duration_ms: 6.932254
+  type: 'test'
+  ...
+# Subtest: bounded deterministic eviction and zero budget do not retain excess payload
+ok 21 - bounded deterministic eviction and zero budget do not retain excess payload
+  ---
+  duration_ms: 5.418428
+  type: 'test'
+  ...
+# Subtest: external graph source and caller binding checked before reads, including stationary transitions
+ok 22 - external graph source and caller binding checked before reads, including stationary transitions
+  ---
+  duration_ms: 2.795426
+  type: 'test'
+  ...
+# Subtest: corrupt next asset and failed replacement preserve retained arrays for subsequent replay
+ok 23 - corrupt next asset and failed replacement preserve retained arrays for subsequent replay
+  ---
+  duration_ms: 4.455948
+  type: 'test'
+  ...
+# Subtest: replacement binding starts a fresh cache and single world replacement clears cache
+ok 24 - replacement binding starts a fresh cache and single world replacement clears cache
+  ---
+  duration_ms: 4.728922
+  type: 'test'
+  ...
+# Subtest: gzip transport retains exact canonical geometry and avoids a second expansion on hit
+ok 25 - gzip transport retains exact canonical geometry and avoids a second expansion on hit
+  ---
+  duration_ms: 18.434371
+  type: 'test'
+  ...
+# Subtest: retention transaction fences overlapping single replacement; successful commit remains coherent
+ok 26 - retention transaction fences overlapping single replacement; successful commit remains coherent
+  ---
+  duration_ms: 2.464283
+  type: 'test'
+  ...
+# Subtest: top-level runtime verifies canonical bytes, navigates and resets
+ok 27 - top-level runtime verifies canonical bytes, navigates and resets
+  ---
+  duration_ms: 17.472092
+  type: 'test'
+  ...
+# Subtest: rejected replacement and invalid action preserve admitted world and camera
+ok 28 - rejected replacement and invalid action preserve admitted world and camera
+  ---
+  duration_ms: 9.198234
+  type: 'test'
+  ...
+# Subtest: concurrent replacement is latest-request-wins; detached bytes and pins
+ok 29 - concurrent replacement is latest-request-wins; detached bytes and pins
+  ---
+  duration_ms: 3.903319
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179.681583

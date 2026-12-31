@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "scope": "historical-local-fixture-in-memory-transport",
+  "node": "v22.23.4",
+  "profiles": [
+    {
+      "scene": "small",
+      "transport": "raw",
+      "frames": 9,
+      "cacheHits": 7,
+      "baseline": {
+        "reads": 9,
+        "bytes": 68924
+      },
+      "retained": {
+        "reads": 2,
+        "bytes": 15431
+      },
+      "newDecodedBytes": [
+        63744,
+        14280
+      ],
+      "peakStagingUpperBound": 29710,
+      "peakRetainedCacheBytes": 7656
+    },
+    {
+      "scene": "small",
+      "transport": "gzip",
+      "frames": 9,
+      "cacheHits": 7,
+      "baseline": {
+        "reads": 9,
+        "bytes": 24769
+      },
+      "retained": {
+        "reads": 2,
+        "bytes": 5551
+      },
+      "newDecodedBytes": [
+        63744,
+        14280
+      ],
+      "peakStagingUpperBound": 29710,
+      "peakRetainedCacheBytes": 7656
+    },
+    {
+      "scene": "large",
+      "transport": "raw",
+      "frames": 9,
+      "cacheHits": 7,
+      "baseline": {
+        "reads": 9,
+        "bytes": 164093
+      },
+      "retained": {
+        "reads": 2,
+        "bytes": 36605
+      },
+      "newDecodedBytes": [
+        158904,
+        35452
+      ],
+      "peakStagingUpperBound": 72056,
+      "peakRetainedCacheBytes": 18356
+    },
+    {
+      "scene": "large",
+      "transport": "gzip",
+      "frames": 9,
+      "cacheHits": 7,
+      "baseline": {
+        "reads": 9,
+        "bytes": 54241
+      },
+      "retained": {
+        "reads": 2,
+        "bytes": 12109
+      },
+      "newDecodedBytes": [
+        158904,
+        35452
+      ],
+      "peakStagingUpperBound": 72056,
+      "peakRetainedCacheBytes": 18356
+    }
+  ],
+  "frames": 36,
+  "positions": 589824,
+  "productionAdmission": false
+}

@@ -72,8 +72,8 @@ export async function unwrapPartition(data,entry){
  return output;
 }
 function payload(m){return m.vertices.byteLength+m.triangles.byteLength+m.faceRows.byteLength;}
-export async function stagePartitions(manifest,ids,read,previous,expectedManifestDigest,{maxStagingBytes=LIMITS.staging,priorSingleBytes=0}={}){
- if(!Number.isSafeInteger(maxStagingBytes)||maxStagingBytes<1||maxStagingBytes>LIMITS.staging||!Number.isSafeInteger(priorSingleBytes)||priorSingleBytes<0)throw Error("staging budget policy");
+export async function stagePartitions(manifest,ids,read,previous,expectedManifestDigest,{maxStagingBytes=LIMITS.staging,priorSingleBytes=0,priorCacheBytes=0}={}){
+ if(!Number.isSafeInteger(maxStagingBytes)||maxStagingBytes<1||maxStagingBytes>LIMITS.staging||!Number.isSafeInteger(priorSingleBytes)||priorSingleBytes<0||priorSingleBytes>LIMITS.staging||!Number.isSafeInteger(priorCacheBytes)||priorCacheBytes<0||priorCacheBytes>LIMITS.bytes)throw Error("staging budget policy");
  const wanted=Array.isArray(ids)?[...ids]:ids;
  const m=await verifyManifest(manifest,expectedManifestDigest);ids=wanted;
  if(!Array.isArray(ids)||!ids.length||ids.length>LIMITS.resident||new Set(ids).size!==ids.length)throw Error('resident partition budget');
@@ -82,7 +82,7 @@ export async function stagePartitions(manifest,ids,read,previous,expectedManifes
  const bytes=entries.reduce((n,e)=>n+e.bytes,0);if(bytes>LIMITS.bytes)throw Error('resident byte budget');
  // Exact manifest identity includes all per-partition pins, not only the caller's id.
  const identity=JSON.stringify(m),old=previous?.identity===identity?previous.parts:new Map();
- const previousBytes=(previous?.metrics.retainedDecodedBytes??0)+priorSingleBytes;
+ const previousBytes=(previous?.metrics.retainedDecodedBytes??0)+priorSingleBytes+priorCacheBytes;
  const combinedBound=entries.reduce((n,e)=>n+(old.has(e.id)?payload(old.get(e.id)):e.bytes),0);
  const newBound=entries.reduce((n,e)=>n+(old.has(e.id)?0:e.bytes),0);
  const stagingUpperBound=previousBytes+newBound+combinedBound;
