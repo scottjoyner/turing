@@ -1,0 +1,542 @@
+{
+  "schema": "turing.adaptive-historical-review.v1",
+  "source_pins": {
+    "032B": "cb88131e6a2ced37953086401900d731feb7d125a13126d8775a0ae1e6c956e9",
+    "033": "760900cf178231edad869fd7eccd9e45790c96ad8d74b92ef9543c7d2808cf31",
+    "033A": "83fc72218700c255b2886f60b28951c259ed24430c1dff58d278dec8961697f3",
+    "034-TWO-DEPTH": "bfa1221069a394828004bb39a8818a30d98289f038498d0e0303a853e0749040"
+  },
+  "decisions": [
+    {
+      "policy": 2,
+      "limits": [
+        50000,
+        16,
+        350000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:decoded",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            32200,
+            8,
+            334076,
+            68255744,
+            7802,
+            10000
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:decoded",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            30658,
+            6,
+            325642,
+            68509696,
+            7991,
+            8750
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            13975,
+            3,
+            302964,
+            68222976,
+            7819,
+            8065
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:decoded",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            40463,
+            10,
+            323016,
+            67432448,
+            8992,
+            10000
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 2,
+      "limits": [
+        50000,
+        16,
+        500000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:decoded",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            32200,
+            8,
+            334076,
+            68255744,
+            7802,
+            10000
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:decoded",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            30658,
+            6,
+            325642,
+            68509696,
+            7991,
+            8750
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            13975,
+            3,
+            302964,
+            68222976,
+            7819,
+            8065
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:decoded",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            40463,
+            10,
+            323016,
+            67432448,
+            8992,
+            10000
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 2,
+      "limits": [
+        50000,
+        64,
+        350000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:decoded",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            32200,
+            8,
+            334076,
+            68255744,
+            7802,
+            10000
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:decoded",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            30658,
+            6,
+            325642,
+            68509696,
+            7991,
+            8750
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            13975,
+            3,
+            302964,
+            68222976,
+            7819,
+            8065
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:decoded",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            40463,
+            10,
+            323016,
+            67432448,
+            8992,
+            10000
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 2,
+      "limits": [
+        50000,
+        64,
+        500000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:decoded",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            32200,
+            8,
+            334076,
+            68255744,
+            7802,
+            10000
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:decoded",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            30658,
+            6,
+            325642,
+            68509696,
+            7991,
+            8750
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            13975,
+            3,
+            302964,
+            68222976,
+            7819,
+            8065
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:decoded",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            40463,
+            10,
+            323016,
+            67432448,
+            8992,
+            10000
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 4,
+      "limits": [
+        150000,
+        64,
+        350000,
+        83886080,
+        9000,
+        9000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:baseline",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            46286,
+            12,
+            326852,
+            68063232,
+            5695,
+            7784
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:baseline",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            97148,
+            18,
+            326116,
+            68546560,
+            5840,
+            6931
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            24090,
+            5,
+            338014,
+            67903488,
+            5759,
+            6296
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:baseline",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            124496,
+            34,
+            321330,
+            67137536,
+            7612,
+            8805
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 4,
+      "limits": [
+        150000,
+        64,
+        350000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:baseline",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            46286,
+            12,
+            326852,
+            68063232,
+            5695,
+            7784
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:baseline",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            97148,
+            18,
+            326116,
+            68546560,
+            5840,
+            6931
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xy:decoded",
+          "catalog": "3d995d88c555826b5dc197ee497f87dcf74ecb7464be3bb733b6d5450a46b90b",
+          "values": [
+            20461,
+            8,
+            306304,
+            67321856,
+            8941,
+            9049
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:baseline",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            124496,
+            34,
+            321330,
+            67137536,
+            7612,
+            8805
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 4,
+      "limits": [
+        250000,
+        64,
+        350000,
+        83886080,
+        9000,
+        9000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:baseline",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            46286,
+            12,
+            326852,
+            68063232,
+            5695,
+            7784
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:baseline",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            97148,
+            18,
+            326116,
+            68546560,
+            5840,
+            6931
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xz:decoded",
+          "catalog": "083586edce0231d0e6cad81b1f43f2948a07da8544222516f34a96d52e9ba513",
+          "values": [
+            24090,
+            5,
+            338014,
+            67903488,
+            5759,
+            6296
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:baseline",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            124496,
+            34,
+            321330,
+            67137536,
+            7612,
+            8805
+          ]
+        }
+      ],
+      "execution_authorized": false
+    },
+    {
+      "policy": 4,
+      "limits": [
+        250000,
+        64,
+        350000,
+        83886080,
+        9000,
+        10000
+      ],
+      "world_bound_reviews": [
+        {
+          "world": "032B",
+          "review": "xz:baseline",
+          "catalog": "08065ca71a254e6f2df75636c0b4bbfe8a0011be93925ab68e1a46a6826429bd",
+          "values": [
+            46286,
+            12,
+            326852,
+            68063232,
+            5695,
+            7784
+          ]
+        },
+        {
+          "world": "033",
+          "review": "xz:baseline",
+          "catalog": "1d3f9e0b180f4547b9a56e2cc69bd2691edbfbbc872a099fcd83881eede17f03",
+          "values": [
+            97148,
+            18,
+            326116,
+            68546560,
+            5840,
+            6931
+          ]
+        },
+        {
+          "world": "033A",
+          "review": "xy:decoded",
+          "catalog": "3d995d88c555826b5dc197ee497f87dcf74ecb7464be3bb733b6d5450a46b90b",
+          "values": [
+            20461,
+            8,
+            306304,
+            67321856,
+            8941,
+            9049
+          ]
+        },
+        {
+          "world": "034-TWO-DEPTH",
+          "review": "xy:baseline",
+          "catalog": "0aff013d2b3678395fa8884e2052f1a6d71609f0c803e44ee481b1b27f5f4bc2",
+          "values": [
+            124496,
+            34,
+            321330,
+            67137536,
+            7612,
+            8805
+          ]
+        }
+      ],
+      "execution_authorized": false
+    }
+  ],
+  "execution_authorized": false,
+  "source_authenticated": false,
+  "admission": "HOLD"
+}

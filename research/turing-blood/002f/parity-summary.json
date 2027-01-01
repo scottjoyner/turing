@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "fixed_decisions": 864,
+  "candidate_parity": 3456,
+  "component_parity": 20736,
+  "world_failure_vectors": 13824,
+  "world_review_parity": 3456,
+  "fixed_counts": {
+    "hold": 792,
+    "xz:decoded": 32,
+    "xz:baseline": 40
+  },
+  "adaptive_all_world": 80,
+  "adaptive_only": 8,
+  "input_sha256": "0497e129a4701f6d4be6e299589341ad7c6c8734a882e4f20c0a59d9f0b266ba",
+  "native_sha256": "257137b3a069f61275430bbde7b872abbba5faa5a246053b2ae395af36ce5f55",
+  "blood_reference_sha256": "853a836e9f9cc72b428016ea80ef575f333abb58812c69028d9d99ecbd677f51",
+  "execution_authorized": false,
+  "source_authenticated": false,
+  "admission": "HOLD"
+}
