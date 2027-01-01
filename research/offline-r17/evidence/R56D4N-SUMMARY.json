@@ -1,0 +1,33 @@
+{
+  "admission": "HOLD",
+  "arms": 16,
+  "certReads": 16,
+  "controls": [
+    "wrong metadata pin",
+    "wrong plan pin",
+    "repinned invalid payload arithmetic",
+    "repinned incomplete metadata",
+    "invalid trajectory",
+    "tight staging budget",
+    "corrupt asset certification",
+    "unsupported compressed transport"
+  ],
+  "exact_replay": true,
+  "executionAuthorized": false,
+  "frames": 336,
+  "parity": 168,
+  "peak_staging": 18220,
+  "peak_upper": 26900,
+  "qualification_sha256": "c01defee26b3632fc53f9f6b5875100fa304762db79cb6521c25cc45e813b5e6",
+  "quality": null,
+  "scope": "two-nonrectangular-synthetic-voxel-worlds",
+  "status": "PASS",
+  "total_reads": {
+    "baseline": 38,
+    "retained": 32
+  },
+  "total_requested_bytes": {
+    "baseline": 72880,
+    "retained": 62718
+  }
+}
