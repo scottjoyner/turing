@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "entries": 32,
+  "transitions": 96,
+  "inventory_hashes": 97,
+  "actual_process_exit_recoveries": 2,
+  "refusals": 101,
+  "recorded": 21,
+  "interrupted": 11,
+  "admission": "HOLD",
+  "execution_authorized": false
+}
