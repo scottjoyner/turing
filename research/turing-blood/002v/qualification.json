@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "planning_reports": 3,
+  "independent_domain_hashes": 6,
+  "reason_checks": 18,
+  "refusals": 33,
+  "admission": "HOLD",
+  "capacity_assessed": false,
+  "capacity_reserved": false,
+  "execution_authorized": false,
+  "dispatch_created": false
+}
