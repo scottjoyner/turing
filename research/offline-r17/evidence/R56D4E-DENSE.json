@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "scope": "dense-synthetic-accounted-decoded-array-bound",
+  "node": "v22.23.4",
+  "ceiling": 6000000,
+  "profiles": [
+    {
+      "n": 125,
+      "facesPerAsset": 15625,
+      "decodedPerAsset": 595256,
+      "encodedPerAsset": 595838,
+      "oldIds": [
+        "r7",
+        "r8"
+      ],
+      "cache": [
+        "r3",
+        "r4"
+      ],
+      "oldResidentBytes": 2381024,
+      "cacheBytes": 1190512,
+      "resetUpperBound": 5954888,
+      "reset": "ACCEPTED_AT_6MB",
+      "frames": 10,
+      "peak": 5954888,
+      "readerAtReset": {
+        "reads": 6,
+        "bytes": 3575028
+      },
+      "readerAfterReset": {
+        "reads": 8,
+        "bytes": 4766704
+      },
+      "baselineReads": {
+        "reads": 8,
+        "bytes": 4766704
+      },
+      "exactOneByteBoundary": true,
+      "productionAdmission": false
+    },
+    {
+      "n": 126,
+      "facesPerAsset": 15876,
+      "decodedPerAsset": 604806,
+      "encodedPerAsset": 605388,
+      "oldIds": [
+        "r7",
+        "r8"
+      ],
+      "cache": [
+        "r3",
+        "r4"
+      ],
+      "oldResidentBytes": 2419224,
+      "cacheBytes": 1209612,
+      "resetUpperBound": 6050388,
+      "reset": "REFUSED_AT_6MB",
+      "frames": 9,
+      "peak": 5444418,
+      "readerAtReset": {
+        "reads": 6,
+        "bytes": 3632328
+      },
+      "readerAfterReset": {
+        "reads": 6,
+        "bytes": 3632328
+      },
+      "baselineReads": {
+        "reads": 8,
+        "bytes": 4843104
+      },
+      "exactOneByteBoundary": false,
+      "productionAdmission": false
+    }
+  ]
+}

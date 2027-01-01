@@ -1,0 +1,380 @@
+
+> test
+> node --test web/*.test.js
+
+TAP version 13
+# Subtest: pinned Blood WASM matches actual Turing neighborhood
+ok 1 - pinned Blood WASM matches actual Turing neighborhood
+  ---
+  duration_ms: 37.127271
+  type: 'test'
+  ...
+# Subtest: unavailable, mismatch and throw preserve authoritative result
+ok 2 - unavailable, mismatch and throw preserve authoritative result
+  ---
+  duration_ms: 0.489051
+  type: 'test'
+  ...
+# Subtest: invalid artifact and outside-domain requests refused
+ok 3 - invalid artifact and outside-domain requests refused
+  ---
+  duration_ms: 1.695152
+  type: 'test'
+  ...
+# Subtest: graph event, snapshot and capability schemas are JSON Schema documents
+ok 4 - graph event, snapshot and capability schemas are JSON Schema documents
+  ---
+  duration_ms: 0.69057
+  type: 'test'
+  ...
+# Subtest: event envelope carries independent partition order and explicit causal parent
+ok 5 - event envelope carries independent partition order and explicit causal parent
+  ---
+  duration_ms: 0.239511
+  type: 'test'
+  ...
+# Subtest: snapshot vector is sorted, unique and carries per-partition watermarks
+ok 6 - snapshot vector is sorted, unique and carries per-partition watermarks
+  ---
+  duration_ms: 0.680712
+  type: 'test'
+  ...
+# Subtest: snapshot vector exposes partial state instead of hiding missing partitions
+ok 7 - snapshot vector exposes partial state instead of hiding missing partitions
+  ---
+  duration_ms: 0.156335
+  type: 'test'
+  ...
+# Subtest: capability is short-lived, audience-bound, scoped and budgeted
+ok 8 - capability is short-lived, audience-bound, scoped and budgeted
+  ---
+  duration_ms: 0.125206
+  type: 'test'
+  ...
+# Subtest: event and capability fixtures are explicitly not cryptographic signature vectors
+ok 9 - event and capability fixtures are explicitly not cryptographic signature vectors
+  ---
+  duration_ms: 0.235444
+  type: 'test'
+  ...
+# Subtest: kernel routes a single versioned request and rejects concurrent work
+ok 10 - kernel routes a single versioned request and rejects concurrent work
+  ---
+  duration_ms: 2.382626
+  type: 'test'
+  ...
+# Subtest: kernel cancels and recreates worker
+ok 11 - kernel cancels and recreates worker
+  ---
+  duration_ms: 0.470887
+  type: 'test'
+  ...
+# Subtest: kernel rejects oversized input before allocating a worker
+ok 12 - kernel rejects oversized input before allocating a worker
+  ---
+  duration_ms: 1.044917
+  type: 'test'
+  ...
+# Subtest: kernel timeout terminates the guest
+ok 13 - kernel timeout terminates the guest
+  ---
+  duration_ms: 10.845943
+  type: 'test'
+  ...
+# Subtest: batch routes bounded requests and rejects busy or oversized work
+ok 14 - batch routes bounded requests and rejects busy or oversized work
+  ---
+  duration_ms: 0.51491
+  type: 'test'
+  ...
+# Subtest: tile keys are stable
+ok 15 - tile keys are stable
+  ---
+  duration_ms: 0.795107
+  type: 'test'
+  ...
+# Subtest: active neighborhood is deterministic and bounded
+ok 16 - active neighborhood is deterministic and bounded
+  ---
+  duration_ms: 0.818702
+  type: 'test'
+  ...
+# Subtest: distant neighborhoods do not overlap
+ok 17 - distant neighborhoods do not overlap
+  ---
+  duration_ms: 0.150273
+  type: 'test'
+  ...
+# Subtest: accepts Magnitude's exact SensorGraft v1 golden receipt
+ok 18 - accepts Magnitude's exact SensorGraft v1 golden receipt
+  ---
+  duration_ms: 8.224457
+  type: 'test'
+  ...
+# Subtest: rejects changed values and false trust elevation
+ok 19 - rejects changed values and false trust elevation
+  ---
+  duration_ms: 3.204313
+  type: 'test'
+  ...
+# Subtest: rejects duplicate keys, unknown fields and oversized input
+ok 20 - rejects duplicate keys, unknown fields and oversized input
+  ---
+  duration_ms: 0.593747
+  type: 'test'
+  ...
+# Subtest: rejects malformed hex and namespace values
+ok 21 - rejects malformed hex and namespace values
+  ---
+  duration_ms: 0.418989
+  type: 'test'
+  ...
+# Subtest: actual producer fixture exports byte-identical native graph-journal input
+ok 22 - actual producer fixture exports byte-identical native graph-journal input
+  ---
+  duration_ms: 8.750838
+  type: 'test'
+  ...
+# Subtest: graph export normalizes order and excludes gzip transport
+ok 23 - graph export normalizes order and excludes gzip transport
+  ---
+  duration_ms: 1.288156
+  type: 'test'
+  ...
+# Subtest: graph export refuses missing, mismatched and incoherent external identities
+ok 24 - graph export refuses missing, mismatched and incoherent external identities
+  ---
+  duration_ms: 2.335758
+  type: 'test'
+  ...
+# Subtest: canonical partition residency, deterministic order, reuse and eviction
+ok 25 - canonical partition residency, deterministic order, reuse and eviction
+  ---
+  duration_ms: 23.440889
+  type: 'test'
+  ...
+# Subtest: failed update is atomic; manifest pin changes cannot reuse old geometry
+ok 26 - failed update is atomic; manifest pin changes cannot reuse old geometry
+  ---
+  duration_ms: 5.048456
+  type: 'test'
+  ...
+# Subtest: overlap, unknown ids, duplicate ids and declared byte budget refused
+ok 27 - overlap, unknown ids, duplicate ids and declared byte budget refused
+  ---
+  duration_ms: 1.657231
+  type: 'test'
+  ...
+# Subtest: single world replacement supersedes a pending partition transaction
+ok 28 - single world replacement supersedes a pending partition transaction
+  ---
+  duration_ms: 4.086265
+  type: 'test'
+  ...
+# Subtest: camera-directed transactions reuse combined scene, switch residency, and reset deterministically
+ok 29 - camera-directed transactions reuse combined scene, switch residency, and reset deterministically
+  ---
+  duration_ms: 5.695645
+  type: 'test'
+  ...
+# Subtest: stream refusal preserves camera and world; concurrent navigation is fenced
+ok 30 - stream refusal preserves camera and world; concurrent navigation is fenced
+  ---
+  duration_ms: 3.003356
+  type: 'test'
+  ...
+# Subtest: compressed transport uses canonical pins and preserves exact rendered frame
+ok 31 - compressed transport uses canonical pins and preserves exact rendered frame
+  ---
+  duration_ms: 18.224377
+  type: 'test'
+  ...
+# Subtest: compressed expansion bound, short output and wrong canonical digest refuse transactionally
+ok 32 - compressed expansion bound, short output and wrong canonical digest refuse transactionally
+  ---
+  duration_ms: 7.784889
+  type: 'test'
+  ...
+# Subtest: complete manifest receipt coherence is checked before any partition read
+ok 33 - complete manifest receipt coherence is checked before any partition read
+  ---
+  duration_ms: 2.407323
+  type: 'test'
+  ...
+# Subtest: manifest receipt comparison tolerates property ordering, refuses malformed unselected members
+ok 34 - manifest receipt comparison tolerates property ordering, refuses malformed unselected members
+  ---
+  duration_ms: 1.220418
+  type: 'test'
+  ...
+# Subtest: external producer commitment permits raw and gzip with identical historical geometry
+ok 35 - external producer commitment permits raw and gzip with identical historical geometry
+  ---
+  duration_ms: 10.2178
+  type: 'test'
+  ...
+# Subtest: external commitment refuses changed nonresident pin, changed id, downgrade, missing pin and extra fields before read
+ok 36 - external commitment refuses changed nonresident pin, changed id, downgrade, missing pin and extra fields before read
+  ---
+  duration_ms: 1.681016
+  type: 'test'
+  ...
+# Subtest: external commitment snapshots candidate and selection before asynchronous digest verification
+ok 37 - external commitment snapshots candidate and selection before asynchronous digest verification
+  ---
+  duration_ms: 2.723879
+  type: 'test'
+  ...
+# Subtest: pinned manifest staging budget refuses before reads and preserves the scene
+ok 38 - pinned manifest staging budget refuses before reads and preserves the scene
+  ---
+  duration_ms: 1.797114
+  type: 'test'
+  ...
+# Subtest: pinned stream retains budget and advisory shadow cannot override residency
+ok 39 - pinned stream retains budget and advisory shadow cannot override residency
+  ---
+  duration_ms: 3.030346
+  type: 'test'
+  ...
+# Subtest: perspective depth, occlusion and coplanar tie-break match analytic rectangle rays
+ok 40 - perspective depth, occlusion and coplanar tie-break match analytic rectangle rays
+  ---
+  duration_ms: 91.98067
+  type: 'test'
+  ...
+# Subtest: near-plane clipping of side rectangles matches independent rays
+ok 41 - near-plane clipping of side rectangles matches independent rays
+  ---
+  duration_ms: 38.654175
+  type: 'test'
+  ...
+# Subtest: camera navigation clamps each axis and resets independently of prior camera
+ok 42 - camera navigation clamps each axis and resets independently of prior camera
+  ---
+  duration_ms: 0.995114
+  type: 'test'
+  ...
+# Subtest: retention hits reuse private verified geometry without reads or new decoded arrays
+ok 43 - retention hits reuse private verified geometry without reads or new decoded arrays
+  ---
+  duration_ms: 35.71404
+  type: 'test'
+  ...
+# Subtest: retained bytes are included in preflight; rejection happens before read with old cache and world unchanged
+ok 44 - retained bytes are included in preflight; rejection happens before read with old cache and world unchanged
+  ---
+  duration_ms: 4.838701
+  type: 'test'
+  ...
+# Subtest: bounded deterministic eviction and zero budget do not retain excess payload
+ok 45 - bounded deterministic eviction and zero budget do not retain excess payload
+  ---
+  duration_ms: 6.599908
+  type: 'test'
+  ...
+# Subtest: external graph source and caller binding checked before reads, including stationary transitions
+ok 46 - external graph source and caller binding checked before reads, including stationary transitions
+  ---
+  duration_ms: 3.306506
+  type: 'test'
+  ...
+# Subtest: corrupt next asset and failed replacement preserve retained arrays for subsequent replay
+ok 47 - corrupt next asset and failed replacement preserve retained arrays for subsequent replay
+  ---
+  duration_ms: 4.101974
+  type: 'test'
+  ...
+# Subtest: replacement binding starts a fresh cache and single world replacement clears cache
+ok 48 - replacement binding starts a fresh cache and single world replacement clears cache
+  ---
+  duration_ms: 3.450437
+  type: 'test'
+  ...
+# Subtest: gzip transport retains exact canonical geometry and avoids a second expansion on hit
+ok 49 - gzip transport retains exact canonical geometry and avoids a second expansion on hit
+  ---
+  duration_ms: 16.166732
+  type: 'test'
+  ...
+# Subtest: retention transaction fences overlapping single replacement; successful commit remains coherent
+ok 50 - retention transaction fences overlapping single replacement; successful commit remains coherent
+  ---
+  duration_ms: 3.966429
+  type: 'test'
+  ...
+# Subtest: top-level runtime verifies canonical bytes, navigates and resets
+ok 51 - top-level runtime verifies canonical bytes, navigates and resets
+  ---
+  duration_ms: 13.51557
+  type: 'test'
+  ...
+# Subtest: rejected replacement and invalid action preserve admitted world and camera
+ok 52 - rejected replacement and invalid action preserve admitted world and camera
+  ---
+  duration_ms: 5.026755
+  type: 'test'
+  ...
+# Subtest: concurrent replacement is latest-request-wins; detached bytes and pins
+ok 53 - concurrent replacement is latest-request-wins; detached bytes and pins
+  ---
+  duration_ms: 2.717447
+  type: 'test'
+  ...
+# Subtest: accepts the versioned WorldPackage fixture and verifies every tile asset hash
+ok 54 - accepts the versioned WorldPackage fixture and verifies every tile asset hash
+  ---
+  duration_ms: 3.71726
+  type: 'test'
+  ...
+# Subtest: rejects unsupported coordinate frames and invalid bounds
+ok 55 - rejects unsupported coordinate frames and invalid bounds
+  ---
+  duration_ms: 0.508688
+  type: 'test'
+  ...
+# Subtest: rejects duplicate tiles and out-of-bounds tile references
+ok 56 - rejects duplicate tiles and out-of-bounds tile references
+  ---
+  duration_ms: 0.174278
+  type: 'test'
+  ...
+# Subtest: rejects unknown fields and duplicate JSON keys
+ok 57 - rejects unknown fields and duplicate JSON keys
+  ---
+  duration_ms: 0.133482
+  type: 'test'
+  ...
+# Subtest: replays the event fixture to a deterministic final tile
+ok 58 - replays the event fixture to a deterministic final tile
+  ---
+  duration_ms: 0.786992
+  type: 'test'
+  ...
+# Subtest: rejects event gaps, unsupported events and out-of-world replay
+ok 59 - rejects event gaps, unsupported events and out-of-world replay
+  ---
+  duration_ms: 0.245533
+  type: 'test'
+  ...
+# Subtest: rejects an empty replay when the origin is outside world bounds
+ok 60 - rejects an empty replay when the origin is outside world bounds
+  ---
+  duration_ms: 0.129985
+  type: 'test'
+  ...
+# Subtest: rejects event logs bound to another world
+ok 61 - rejects event logs bound to another world
+  ---
+  duration_ms: 0.088146
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.423164
