@@ -1,0 +1,2 @@
+# R56D.4L continuation
+Verify K Git/NAS. Freeze existing thresholds and generate genuinely new held-out geometry and trajectory with distinct orientation/occlusion, record fresh balanced measurements and compare to frozen four-world review without tuning on holdout. Investigate the18 withheld violations by constraint and world; do not infer statistical probabilities from correlated grid cases. Separate browser resource evidence and kernel admission, preserve independent authority boundary and original archives. No canonical promotion or production changes.

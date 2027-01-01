@@ -1,0 +1,130 @@
+{
+  "additional_floor_holds": 75,
+  "admission": "HOLD",
+  "arms": 64,
+  "changed_from_two_world": 27,
+  "counts": {
+    "1:retained": 27,
+    "4:retained": 10,
+    "8:retained": 12,
+    "HOLD": 599
+  },
+  "direct_arm_checks": 41472,
+  "envelopes": [
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "decodes": 3,
+      "floor": 2094,
+      "mode": "baseline",
+      "partial": 267680,
+      "rss": 69500928
+    },
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "decodes": 2,
+      "floor": 2094,
+      "mode": "retained",
+      "partial": 267680,
+      "rss": 69570560
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 9857,
+      "cap": 2,
+      "decodes": 6,
+      "floor": 2977,
+      "mode": "baseline",
+      "partial": 276232,
+      "rss": 70135808
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 7373,
+      "cap": 2,
+      "decodes": 4,
+      "floor": 2977,
+      "mode": "retained",
+      "partial": 276232,
+      "rss": 69632000
+    },
+    {
+      "aggregate": 7723,
+      "bytes": 11385,
+      "cap": 4,
+      "decodes": 6,
+      "floor": 6234,
+      "mode": "baseline",
+      "partial": 281140,
+      "rss": 71012352
+    },
+    {
+      "aggregate": 7723,
+      "bytes": 9836,
+      "cap": 4,
+      "decodes": 5,
+      "floor": 6234,
+      "mode": "retained",
+      "partial": 281140,
+      "rss": 72601600
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "decodes": 8,
+      "floor": 10000,
+      "mode": "baseline",
+      "partial": 280160,
+      "rss": 70733824
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "decodes": 8,
+      "floor": 10000,
+      "mode": "retained",
+      "partial": 280160,
+      "rss": 70606848
+    }
+  ],
+  "exact_replays": 2,
+  "execution_authorized": false,
+  "frames": 1184,
+  "inventory_sha256": "daf34250e8e0db31e5d918487f1af6c82526e5e61e9422df0bce53c31d44c24b",
+  "leave_one_world_out": {
+    "failed": 18,
+    "hold": 2380,
+    "passed": 194,
+    "selected": 212
+  },
+  "mode_frame_parity": 592,
+  "native_comparisons": 31104,
+  "native_decisions_exact": 648,
+  "refusals": 8,
+  "regression": {
+    "failed": 0,
+    "ignored": 1,
+    "passed": 106
+  },
+  "scenarios": 648,
+  "schema": "turing.measured-six-constraint-review.v1",
+  "scope": "four-synthetic-worlds-two-Node-sessions-mixed-epochs",
+  "session_pairs": 32,
+  "sha256": {
+    "four_world_arms.py": "3a058e6c659ee48850a8062cb7456a8a4c66c5d6e2f7fd654a9f8b854d986bf5",
+    "four_world_review.py": "4942346069bbd7809edd3c30a10f189a69842a123d2427865d9b7b8c21a257bf",
+    "inventory.json": "daf34250e8e0db31e5d918487f1af6c82526e5e61e9422df0bce53c31d44c24b",
+    "magnitude/strata-knowledge/examples/turing_four_world_review.rs": "9705cedbaf1bb96b0626676d7f5a823e5bcabd3f0ef88804a4da5de98343de23",
+    "native.json": "0ff958d1f832a8b1db4eb6ca6d5777411e19faa13a0cc58893bc4a9da4cae65c",
+    "repo/research/turing-blood/041/front-arm.mjs": "1a0d101b4bb8697b371c7410d168708a50435c08d721fa63486c4166ed5c190b",
+    "review.json": "d256b1c1cb7c58e3b479255fddea4d396f6cf23663dc0fb94c5d7fb80e5aa1e6",
+    "target/debug/examples/turing_four_world_review": "11e0d0ad52adb375080392af46e232cb0ab2ef1838b92f0de41124eb1aaed789"
+  },
+  "source_authenticated": false,
+  "withheld_decisions_exact": 2592
+}

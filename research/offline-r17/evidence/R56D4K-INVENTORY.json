@@ -1,0 +1,578 @@
+[
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s1-w0-r1-baseline.json",
+    "sha256": "b29682ff2963a723241ff57b9cc7218617dd0dd692a08452036ef08019bbe91d",
+    "bytes": 9957
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s1-w0-r1-retained.json",
+    "sha256": "9bb756c817b4a785aab92091867eaf2fd98cabedf58244125668b275c2417e43",
+    "bytes": 9966
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s1-w0-r2-baseline.json",
+    "sha256": "e45218e4713945d2963f56b5811382df9289112c5c594741b2f2e8c11c1a547b",
+    "bytes": 10066
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s1-w0-r2-retained.json",
+    "sha256": "3784bbf985f261c4ebaa29d7c6d2666ca5cf7f550aed9129afb72e5aa8501728",
+    "bytes": 10066
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s1-w0-r4-baseline.json",
+    "sha256": "23af304caad9110fbfb5ec563f8c0a62733731722440ff84e80560515a10b3e0",
+    "bytes": 10283
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s1-w0-r4-retained.json",
+    "sha256": "8a9e61c0ae1aee12edb8fe31db2856465c3603580635e7f23139eb3dc53dd474",
+    "bytes": 10308
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s1-w0-r8-baseline.json",
+    "sha256": "2ae3d64043f85b083a66d2bae3a54cc869274adb4d60cd057b9ea23b94c7f9a0",
+    "bytes": 10717
+  },
+  {
+    "session": 1,
+    "scene": 0,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s1-w0-r8-retained.json",
+    "sha256": "6d6c1152b3d785d583cdf7160ab929d786ace0e9a5eae0f2d1d4b4154aa8ffe0",
+    "bytes": 10708
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s1-w1-r1-baseline.json",
+    "sha256": "64098812d36d10a4706e096b0740b7a8535184c02df7b8707e4352dfaf243f51",
+    "bytes": 9963
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s1-w1-r1-retained.json",
+    "sha256": "d7bc327e586a3a320f4ee1197b356cdfc9dda91bb3187af4019c396ab4a2304c",
+    "bytes": 9964
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s1-w1-r2-baseline.json",
+    "sha256": "f00165efae47b9107045aec229debaf27f7d72d7ffd10921e5c9c7c5c20213ba",
+    "bytes": 10071
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s1-w1-r2-retained.json",
+    "sha256": "508e44304590c022bab075db15fd94ba908fb4a84f9abb12bd4c96ed86625b58",
+    "bytes": 10088
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s1-w1-r4-baseline.json",
+    "sha256": "af73e4f226e0a3305ce9914dc8e8f997ccc9c7d0a00c1efbe04ae0ec534fddf1",
+    "bytes": 10294
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s1-w1-r4-retained.json",
+    "sha256": "3ea73d6821bb579af8597414ff7895606df720a507d5347d7438f5fa3119874a",
+    "bytes": 10336
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s1-w1-r8-baseline.json",
+    "sha256": "cbac69d23284e0a999fcff65d90b85689b06d4d220d309f360cc71202c76052d",
+    "bytes": 10710
+  },
+  {
+    "session": 1,
+    "scene": 1,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s1-w1-r8-retained.json",
+    "sha256": "8e30f44d8536b23a9a484a3dc2c7956e178d4853113be8049c5934352f188f19",
+    "bytes": 10711
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s2-w1-r8-retained.json",
+    "sha256": "da9ce704a68808e76d6c3f8ee509eaecee8065673e218cf7489da392a88caa3a",
+    "bytes": 10701
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s2-w1-r8-baseline.json",
+    "sha256": "01a440754521b9aac1709441bbd4ec50a2802234d6e1a27c8ba4c9a2a8709f7c",
+    "bytes": 10710
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s2-w1-r4-retained.json",
+    "sha256": "ce8cb95b694b6c065fcb6f17c74b06908984f77d77b14f841c9491f7059c8c32",
+    "bytes": 10327
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s2-w1-r4-baseline.json",
+    "sha256": "2d744992c8b9ebc4b2096df1645222acd10c2d3af7c726772d3fdf04858c565d",
+    "bytes": 10304
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s2-w1-r2-retained.json",
+    "sha256": "b3b385abfdc9df2cd721aa1eb242b860733deb6c0ac68558146a1ee770ee97d9",
+    "bytes": 10088
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s2-w1-r2-baseline.json",
+    "sha256": "25b944cc9320727871f106aa270b63d24696b9784b261a19a709ca82c06661ea",
+    "bytes": 10080
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s2-w1-r1-retained.json",
+    "sha256": "743541e67940e66894943bfc36d74015274ef5e4edfb1395363b8c401c7cb2e9",
+    "bytes": 9964
+  },
+  {
+    "session": 2,
+    "scene": 1,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s2-w1-r1-baseline.json",
+    "sha256": "7939059fb3aa09be433a406f82a9d137131e11d9ea907a544f5b22dc8d13a9b5",
+    "bytes": 9955
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s2-w0-r8-retained.json",
+    "sha256": "52e427c35abc85cd186de10778edee20bddec43195ddbf6dae6c6dc2eea361ff",
+    "bytes": 10717
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s2-w0-r8-baseline.json",
+    "sha256": "6290a488873918cd88ae33a770c7e2572785fe87cc4d98c6bec4afd795bac14a",
+    "bytes": 10717
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s2-w0-r4-retained.json",
+    "sha256": "15602511f32dedc78d1a1b21b5c7d562c06501d435bf438766a295987327a5a5",
+    "bytes": 10316
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s2-w0-r4-baseline.json",
+    "sha256": "98d8b9dcc118c6c8f6480ada25e1a1e9ee9cdefea7ce326b14ae7ef91464d0ba",
+    "bytes": 10275
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s2-w0-r2-retained.json",
+    "sha256": "32f178bd50626352d8e8ddd7f9ece050fa54b83e8f76f11ecacf94fc7836cf24",
+    "bytes": 10065
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s2-w0-r2-baseline.json",
+    "sha256": "d252f3bf081b989f6a5988a6d5e3b82503f61bfe56481bdb2a2407571477e344",
+    "bytes": 10066
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s2-w0-r1-retained.json",
+    "sha256": "0f57ade59e270b9132202d56a886be54a280091c3d4321e6737ab97f9b323d8e",
+    "bytes": 9966
+  },
+  {
+    "session": 2,
+    "scene": 0,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s2-w0-r1-baseline.json",
+    "sha256": "1061ce1a3ce5904b7af2c955badff63c57d4a0ccc06e53aea8c29e7f68b2f522",
+    "bytes": 9958
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s1-w2-r1-baseline.json",
+    "sha256": "6be48067f3f3c7cc7c4887acd465659c3af7c64a29db4afb6bba950b01776c57",
+    "bytes": 9415
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s1-w2-r1-retained.json",
+    "sha256": "50359f747765a06c408a8e6de07782117b6286ebc44c076b0c86f52e07f46515",
+    "bytes": 9432
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s1-w2-r2-baseline.json",
+    "sha256": "e532072e989c58952bf7b6f12ac0ffb3c2e99a147c2e0b40cf9e98a1daac8c98",
+    "bytes": 9555
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s1-w2-r2-retained.json",
+    "sha256": "9e6840e80be2ab96e1c9d1890a203b45a6a88b131939f9cd795c15275c3931e7",
+    "bytes": 9578
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s1-w2-r4-baseline.json",
+    "sha256": "5e7e761ad5e04cf66e6c93a98691663604cdc3a34a6d8789838a9c014df437e9",
+    "bytes": 9722
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s1-w2-r4-retained.json",
+    "sha256": "0fb252d231b5f8800da2b2d38598058a3dfb2fb3465b0bfb70fa2574611155ee",
+    "bytes": 9726
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s1-w2-r8-baseline.json",
+    "sha256": "e411b600e4ecc343927b01b8c55a65ac208e5bfff99382e6d9484805b60a4175",
+    "bytes": 10107
+  },
+  {
+    "session": 1,
+    "scene": 2,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s1-w2-r8-retained.json",
+    "sha256": "239b956ba2e9af33c7537dd3bf31d23891d6e3566e776c477f0c34cfd24696a8",
+    "bytes": 10099
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s1-w3-r1-baseline.json",
+    "sha256": "91a538e739be407bbe772e747327db937edce894f8cb76c06057485b82c1ba37",
+    "bytes": 9403
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s1-w3-r1-retained.json",
+    "sha256": "1915bc71c2152c0c0d089a2c617e80430e673fd15a1a399cc6e1ca15f035601b",
+    "bytes": 9457
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s1-w3-r2-baseline.json",
+    "sha256": "fa44841788e428da0365b7271e151f83ba2e5c3be8b88fc69485c625160f58ea",
+    "bytes": 9539
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s1-w3-r2-retained.json",
+    "sha256": "265b91601f9f413c7e6d2ef2d50ea49b8f203b1c1de5baa67ab4da5a1528f61b",
+    "bytes": 9558
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s1-w3-r4-baseline.json",
+    "sha256": "e16adcc960b73ad0b5f3b526cb2d2e8b6ae9fb547f80e9751e11653905e4110a",
+    "bytes": 9727
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s1-w3-r4-retained.json",
+    "sha256": "793735edd6a226fc6d55962f4f630cd81f94d4ad1a5dc23e3422514c048520ed",
+    "bytes": 9750
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s1-w3-r8-baseline.json",
+    "sha256": "0661cdb716b13f3fbd6eb60e8c69c28dbcb71268843050ea75e0729cd418b885",
+    "bytes": 10107
+  },
+  {
+    "session": 1,
+    "scene": 3,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s1-w3-r8-retained.json",
+    "sha256": "d7cc02182ca8d513e940d3b3bd7f1e51554d86982204a7fae263a5cf55144fcb",
+    "bytes": 10107
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s2-w3-r8-retained.json",
+    "sha256": "dc7a33a7816521b9bea542325f2606db91767e4732b601b81b870bbc92ba0507",
+    "bytes": 10099
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s2-w3-r8-baseline.json",
+    "sha256": "220f047104101ce037dcb8b70257980d64f672e40f72bb925c09ed1872f0fc5b",
+    "bytes": 10099
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s2-w3-r4-retained.json",
+    "sha256": "724b98b6f4a56ae31981c3a214b89209a16a17a9ade75a3713a1086e8912c571",
+    "bytes": 9742
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s2-w3-r4-baseline.json",
+    "sha256": "09331809fb39d5fb0eb62fadf682c8c25bca9bc00aa7e8ca4451984dce2e3174",
+    "bytes": 9728
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s2-w3-r2-retained.json",
+    "sha256": "aaed56db4d9156d4a4c1bfbebc665960601a52b3fdf0133a40ff80e446aedcbf",
+    "bytes": 9558
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s2-w3-r2-baseline.json",
+    "sha256": "92afbca1f698fcae94fedc613443493e061ee4e69ce4e4fbd8c4943027d52b60",
+    "bytes": 9549
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s2-w3-r1-retained.json",
+    "sha256": "ab23662b26deac67fd4859d21b5b77f5943261dc0272427b3c508e38b391ab79",
+    "bytes": 9457
+  },
+  {
+    "session": 2,
+    "scene": 3,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s2-w3-r1-baseline.json",
+    "sha256": "5047603159f95163dd15c62f859134c9c6447576cc61a18247deef95f4e0a036",
+    "bytes": 9412
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 8,
+    "mode": "retained",
+    "file": "s2-w2-r8-retained.json",
+    "sha256": "3006825a730664e34d245e6cd1562d805a3a5b64ddbcb36b0c5d0fef2d30e04f",
+    "bytes": 10099
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 8,
+    "mode": "baseline",
+    "file": "s2-w2-r8-baseline.json",
+    "sha256": "74d3695c07617031a73a91aca9cbdcf7af87ccf877565b7a4d902ea2c9c2c5e3",
+    "bytes": 10099
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 4,
+    "mode": "retained",
+    "file": "s2-w2-r4-retained.json",
+    "sha256": "d189ce9e3cc8c0a85e0fd180c1481f318ac39d369a219b8e18b2379a1d145577",
+    "bytes": 9726
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 4,
+    "mode": "baseline",
+    "file": "s2-w2-r4-baseline.json",
+    "sha256": "453b8ea315a843e3a89c7702451823c72b6e8791e173a432bc04c993165852e3",
+    "bytes": 9731
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 2,
+    "mode": "retained",
+    "file": "s2-w2-r2-retained.json",
+    "sha256": "35915c50d2ef8bf0cea9f431c8a56e3e99fa84e4427fa53e1726491da5451d76",
+    "bytes": 9570
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 2,
+    "mode": "baseline",
+    "file": "s2-w2-r2-baseline.json",
+    "sha256": "459f5eff4b06fcc9158bce54647bcaa1bdd309e8344ba4838668f1d86a60beed",
+    "bytes": 9554
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 1,
+    "mode": "retained",
+    "file": "s2-w2-r1-retained.json",
+    "sha256": "82e02bfa19839b3488e88fda4e3f36a11bf2bd4fd1faa6abf9b0cc115e610bc6",
+    "bytes": 9432
+  },
+  {
+    "session": 2,
+    "scene": 2,
+    "cap": 1,
+    "mode": "baseline",
+    "file": "s2-w2-r1-baseline.json",
+    "sha256": "e83969188c5ea47f47facdf56d0d43eb7a371b7addd560d1bc13d628129f8fe0",
+    "bytes": 9415
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "wrong external inventory pin",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "wrong reference pin",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "altered new arm",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "repinned invalid partial accounting",
+    "exit": 1,
+    "error": "Error: \"partial accounting\""
+  },
+  {
+    "case": "repinned wrong world scope",
+    "exit": 1,
+    "error": "Error: \"arm scope\""
+  },
+  {
+    "case": "repinned mismatched frame",
+    "exit": 1,
+    "error": "Error: \"session parity\""
+  },
+  {
+    "case": "repinned authority escalation",
+    "exit": 1,
+    "error": "Error: \"arm scope\""
+  },
+  {
+    "case": "repinned altered fold decision",
+    "exit": 1,
+    "error": "Error: \"withheld world parity\""
+  }
+]
