@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "states": 38,
+  "transitions": 37,
+  "independent_signatures": 38,
+  "independent_anchor_hashes": 38,
+  "independent_prefix_set_hashes": 38,
+  "independent_custody_hashes": 38,
+  "actual_child_exits": 2,
+  "idempotent_retries": 37,
+  "refusals": 115,
+  "final_head": "5ec4d5cf4e38a0a4f4273f1f5c9b4fd2ac2eb9af3f4ad4c8f174a26be5d77675",
+  "final_sha256": "b720be5184b13fbc868914a36d1216cfe8e5831e3a59098bd50248eb573a3eed",
+  "admission": "HOLD",
+  "execution_authorized": false
+}

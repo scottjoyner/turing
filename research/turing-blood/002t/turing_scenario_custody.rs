@@ -1,0 +1,29 @@
+//! Local fixture custody of an already verified historical alternative-scenario chain.
+//! External commitments are supplied by caller, not an independent operational authority.
+use crate::{turing_scenario_checkpoint as c,turing_reservation_review as r,turing_inventory_anchor as a};
+use serde::{Serialize,Deserialize};use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{Read,Write},path::Path,os::unix::fs::{MetadataExt,OpenOptionsExt}};
+type R<T>=Result<T,String>;
+fn err(e:impl std::fmt::Display)->String{e.to_string()}
+fn need(v:bool,m:&str)->R<()>{if v{Ok(())}else{Err(m.into())}}
+fn raw<T:Serialize>(x:&T)->R<Vec<u8>>{serde_json::to_vec(x).map_err(err)}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]#[serde(deny_unknown_fields)]pub struct State{pub schema:String,pub scope:String,pub history_pin:String,pub key_pin:String,pub chain_pin:String,pub revision:u64,pub anchor:String,pub registry:String,pub prefixes:String,pub previous:Option<String>,pub fixture_only:bool,pub alternative_scenarios:bool,pub capacity_reserved:bool,pub execution_authorized:bool,pub admission:String}
+pub fn identity(s:&State)->R<String>{r::digest("turing/scenario-custody-state/v1",s)}
+pub struct Prepared{states:Vec<State>,heads:Vec<String>}
+impl Prepared{
+ pub fn open(history:&[u8],history_pin:&str,final_raw:&[u8],final_pin:&str,accounts:&BTreeMap<String,Vec<u8>>,chain_raw:&[u8],chain_pin:&str,key:&[u8],key_pin:&str,final_anchor:&str,now:u64)->R<Self>{need(chain_raw.len()<=262144&&a::sha(chain_raw)==chain_pin,"chain pin")?;let v=c::prepare(history,history_pin,final_raw,final_pin,accounts)?;let chain:Vec<c::Signed>=serde_json::from_slice(chain_raw).map_err(err)?;c::verify(&v,&chain,key,key_pin,final_anchor,now)?;let mut states=Vec::new();let mut heads=Vec::new();for x in chain{let s=State{schema:"turing.scenario-custody.v1".into(),scope:v.scope.clone(),history_pin:history_pin.into(),key_pin:key_pin.into(),chain_pin:chain_pin.into(),revision:x.body.revision,anchor:c::identity(&x)?,registry:x.body.state.clone(),prefixes:x.body.prefixes.clone(),previous:heads.last().cloned(),fixture_only:true,alternative_scenarios:true,capacity_reserved:false,execution_authorized:false,admission:"HOLD".into()};heads.push(identity(&s)?);states.push(s);}Ok(Self{states,heads})}
+ pub fn state(&self,i:usize)->R<&State>{self.states.get(i).ok_or("revision".into())}
+ pub fn head(&self,i:usize)->R<&str>{self.heads.get(i).map(String::as_str).ok_or("revision".into())}
+ fn pair(&self,old:&str,next:&str)->R<(&State,&State)>{let i=self.heads.iter().position(|x|x==old).ok_or("prior commitment")?;need(self.head(i+1)?==next,"successor commitment")?;Ok((self.state(i)?,self.state(i+1)?))}
+ fn check(&self,s:&State,head:&str)->R<()>{let i=usize::try_from(s.revision).map_err(err)?;need(self.head(i)?==head&&self.state(i)?==s&&identity(s)?==head,"custody commitment")}
+}
+fn exists(p:&Path)->R<bool>{match fs::symlink_metadata(p){Ok(_)=>Ok(true),Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(false),Err(e)=>Err(err(e))}}
+fn file_ok(f:&File)->R<()>{let m=f.metadata().map_err(err)?;need(m.is_file()&&m.nlink()==1&&m.uid()==unsafe{libc::geteuid()}&&m.mode()&0o077==0,"private file")}
+fn lock(root:&Path)->R<File>{let m=fs::symlink_metadata(root).map_err(err)?;need(root.is_absolute()&&fs::canonicalize(root).map_err(err)?==root&&m.is_dir()&&m.uid()==unsafe{libc::geteuid()}&&m.mode()&0o077==0,"private root")?;let f=OpenOptions::new().read(true).write(true).create(true).mode(0o600).custom_flags(libc::O_NOFOLLOW|libc::O_CLOEXEC|libc::O_NONBLOCK).open(root.join("custody.lock")).map_err(err)?;file_ok(&f)?;f.try_lock().map_err(err)?;Ok(f)}
+fn read(root:&Path,name:&str)->R<State>{let f=OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW|libc::O_CLOEXEC|libc::O_NONBLOCK).open(root.join(name)).map_err(err)?;file_ok(&f)?;let mut b=vec![];f.take(65537).read_to_end(&mut b).map_err(err)?;need(b.len()<=65536,"bound")?;let s:State=serde_json::from_slice(&b).map_err(err)?;need(raw(&s)?==b,"canonical custody")?;Ok(s)}
+fn stage(root:&Path,s:&State)->R<()>{let b=raw(s)?;need(b.len()<=65536,"bound")?;let mut f=OpenOptions::new().write(true).create_new(true).mode(0o600).custom_flags(libc::O_NOFOLLOW|libc::O_CLOEXEC).open(root.join("custody.next")).map_err(err)?;f.write_all(&b).and_then(|_|f.sync_all()).map_err(err)?;File::open(root).and_then(|d|d.sync_all()).map_err(err)}
+fn publish(root:&Path)->R<()>{fs::rename(root.join("custody.next"),root.join("custody.json")).map_err(err)?;File::open(root).and_then(|d|d.sync_all()).map_err(err)}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]pub enum Boundary{IntentDurable,StateDurable}
+pub fn init(root:&Path,p:&Prepared,expected:&str)->R<State>{let _l=lock(root)?;need(!exists(&root.join("custody.next"))?&&!exists(&root.join("custody.json"))?,"exists")?;let s=p.state(0)?;p.check(s,expected)?;stage(root,s)?;publish(root)?;Ok(s.clone())}
+pub fn inspect(root:&Path,p:&Prepared,head:&str)->R<State>{let _l=lock(root)?;need(!exists(&root.join("custody.next"))?,"pending intent")?;let s=read(root,"custody.json")?;p.check(&s,head)?;Ok(s)}
+pub fn advance(root:&Path,p:&Prepared,old:&str,next:&str,mut hook:impl FnMut(Boundary))->R<State>{let _l=lock(root)?;need(!exists(&root.join("custody.next"))?,"pending intent")?;let(a,b)=p.pair(old,next)?;need(read(root,"custody.json")?==*a,"prior state")?;stage(root,b)?;hook(Boundary::IntentDurable);publish(root)?;hook(Boundary::StateDurable);Ok(b.clone())}
+pub fn reconcile(root:&Path,p:&Prepared,old:&str,next:&str)->R<State>{let _l=lock(root)?;let(a,b)=p.pair(old,next)?;let s=read(root,"custody.json")?;let pending=exists(&root.join("custody.next"))?;if s==*b&&!pending{return Ok(b.clone())}need(s==*a&&pending,"unresolved intent")?;need(read(root,"custody.next")?==*b,"staged state mismatch")?;File::open(root.join("custody.next")).and_then(|f|f.sync_all()).map_err(err)?;publish(root)?;Ok(b.clone())}
