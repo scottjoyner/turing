@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "transitions": 96,
+  "paired_samples": 36,
+  "full_median_ms": 597.1790485,
+  "prepared_median_ms": 6.725312,
+  "full_total_ms": 19500.759092,
+  "prepared_total_ms": 229.783469,
+  "preparation_ms": 14.093168,
+  "prepared_replay_ms": 588.617453,
+  "aggregate_speedup": 84.86580508539542,
+  "aggregate_with_preparation_speedup": 79.9615712758906,
+  "all_pairs_faster": true,
+  "full_evidence_validations": 2004,
+  "refusals": 10,
+  "rows": [
+    {
+      "revision": 8,
+      "entries": 8,
+      "full_median_ms": 141.565326,
+      "prepared_median_ms": 1.258277
+    },
+    {
+      "revision": 16,
+      "entries": 16,
+      "full_median_ms": 303.632934,
+      "prepared_median_ms": 2.489893
+    },
+    {
+      "revision": 24,
+      "entries": 24,
+      "full_median_ms": 473.760971,
+      "prepared_median_ms": 3.85972
+    },
+    {
+      "revision": 32,
+      "entries": 32,
+      "full_median_ms": 606.961315,
+      "prepared_median_ms": 4.858376
+    },
+    {
+      "revision": 40,
+      "entries": 32,
+      "full_median_ms": 623.727345,
+      "prepared_median_ms": 5.876869
+    },
+    {
+      "revision": 48,
+      "entries": 32,
+      "full_median_ms": 617.254841,
+      "prepared_median_ms": 6.534352
+    },
+    {
+      "revision": 56,
+      "entries": 32,
+      "full_median_ms": 612.492639,
+      "prepared_median_ms": 6.954615
+    },
+    {
+      "revision": 64,
+      "entries": 32,
+      "full_median_ms": 633.579516,
+      "prepared_median_ms": 7.876916
+    },
+    {
+      "revision": 72,
+      "entries": 32,
+      "full_median_ms": 637.928313,
+      "prepared_median_ms": 8.083056
+    },
+    {
+      "revision": 80,
+      "entries": 32,
+      "full_median_ms": 592.072037,
+      "prepared_median_ms": 8.922291
+    },
+    {
+      "revision": 88,
+      "entries": 32,
+      "full_median_ms": 581.065742,
+      "prepared_median_ms": 9.060211
+    },
+    {
+      "revision": 96,
+      "entries": 32,
+      "full_median_ms": 592.505532,
+      "prepared_median_ms": 9.938219
+    }
+  ],
+  "admission": "HOLD",
+  "execution_authorized": false
+}

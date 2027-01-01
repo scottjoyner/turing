@@ -1,0 +1,8 @@
+//! Immutable historical review context. No freshness, authorization or capacity guarantee.
+use super::*;
+#[derive(Debug)]pub struct Prepared{scope:Policy,candidates:Vec<Value>}
+impl Prepared{
+ pub fn open(root:&Path,bundle:&[u8],scope:&Policy,expected:&str)->R<Self>{let r=review(root,bundle,scope,expected)?;Ok(Self{scope:scope.clone(),candidates:r.candidates})}
+ pub fn evaluate(&self,p:&Policy,expected:&str)->R<Review>{need(p.bundle==self.scope.bundle&&p.world==self.scope.world&&p.catalog==self.scope.catalog&&p.source==self.scope.source&&p.module==self.scope.module&&p.kernel_peak_cap>0&&p.sampled_rss_cap>0&&p.elapsed_cap_ms>0&&request_identity(p)?==expected,"prepared scope")?;let mut candidates=self.candidates.clone();let mut best=None;for c in &mut candidates{let kp=n(c,"kernel_peak")?;let rss=n(c,"sampled_rss")?;let elapsed=n(c,"elapsed_ms")?;let dom=n(c,"dom_frames")?;let mode=c["mode"].as_str().ok_or("mode")?.to_owned();let ok=kp<=p.kernel_peak_cap&&rss<=p.sampled_rss_cap&&elapsed<=p.elapsed_cap_ms&&(!p.require_dom||dom==33);c["eligible"]=json!(ok);if ok{let key=(n(c,"transport")?,n(c,"partial")?,kp,rss,elapsed,mode);if best.as_ref().is_none_or(|b|key<*b){best=Some(key)}}}Ok(Review{schema:"magnitude.turing-kernel-review.v1",request:expected.into(),candidates,selected_for_review:best.map(|x|x.5),admission:"HOLD",source_authenticated:false,execution_authorized:false,capacity_reserved:false,verdict_reuse_authorized:false})}
+ pub fn audit(&self,root:&Path,bundle:&[u8])->R<()>{let p=&self.scope;let id=request_identity(p)?;need(review(root,bundle,p,&id)?==self.evaluate(p,&id)?,"prepared audit")}
+}
