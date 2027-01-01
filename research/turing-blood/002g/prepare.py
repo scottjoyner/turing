@@ -1,0 +1,8 @@
+import hashlib,json,pathlib,subprocess,sys
+w=pathlib.Path(sys.argv[1]);binary=pathlib.Path(sys.argv[2]);sha=lambda b:hashlib.sha256(b).hexdigest();rows=[];before={p:sha(p.read_bytes()) for p in [*w.glob('native-*/observations.sgj'),*w.glob('layouts/*/spatial.sgj')]};(w/'recovered').mkdir();(w/'evidence').mkdir(exist_ok=True)
+for d in sorted((w/'runs').iterdir()):
+ q=json.loads((d/'request.json').read_bytes());r=json.loads((d/'receipt.json').read_bytes());f=w/'layouts'/q['layout'];assert sha((f/'manifest.json').read_bytes())==q['manifest'] and sha((f/'oracle.json').read_bytes())==q['oracle'];v=dict(label=d.name,world='034-TWO-DEPTH',layout=q['layout'],mode=q['mode'],cap=q['cap'],pressure=q['pressure_mib'],catalog=q['catalog'],source=q['source'],module=q['module'],manifest=q['manifest'],oracle=q['oracle'],request=sha((d/'request.json').read_bytes()),receipt=sha((d/'receipt.json').read_bytes()),recovered=None)
+ if r['outcome']=='REVIEW':
+  e=json.loads((d/'report.json').read_bytes())['results'][0]['receipt'];n=w/('native-'+q['layout']);z=subprocess.run([str(binary),str(n/'observations.sgj'),str(n/'anchor.json'),str(f/'spatial.sgj'),str(f/'anchor1.json'),e['sha256'],q['module'],q['catalog'],q['source']],capture_output=True,check=True,timeout=20);assert json.loads(z.stdout)==e;(w/'recovered'/f'{d.name}.json').write_bytes(z.stdout);v['recovered']=sha(z.stdout)
+ rows.append(v)
+assert all(sha(p.read_bytes())==h for p,h in before.items());raw=json.dumps(dict(schema='turing.browser-review-index.v1',rows=rows),separators=(',',':')).encode();(w/'evidence/index.json').write_bytes(raw);print(sha(raw))

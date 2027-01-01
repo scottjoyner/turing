@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "decisions": 48,
+  "candidate_checks": 96,
+  "selected": 17,
+  "held": 31,
+  "negative_controls": [
+    {
+      "name": "wrong index pin",
+      "stderr": "Error: \"index pin\""
+    },
+    {
+      "name": "unknown world",
+      "stderr": "Error: \"complete corpus and requested scope\""
+    },
+    {
+      "name": "unknown catalog",
+      "stderr": "Error: \"complete corpus and requested scope\""
+    },
+    {
+      "name": "unsupported pressure",
+      "stderr": "Error: \"review policy\""
+    },
+    {
+      "name": "zero RSS",
+      "stderr": "Error: \"review policy\""
+    },
+    {
+      "name": "zero deadline",
+      "stderr": "Error: \"review policy\""
+    },
+    {
+      "name": "invalid DOM policy",
+      "stderr": "Error: \"DOM policy\""
+    },
+    {
+      "name": "duplicate label",
+      "stderr": "Error: \"index row identity\""
+    },
+    {
+      "name": "missing arm",
+      "stderr": "Error: \"review policy\""
+    },
+    {
+      "name": "scope mismatch",
+      "stderr": "Error: \"request scope mismatch\""
+    },
+    {
+      "name": "invalid receipt pin",
+      "stderr": "Error: \"external content pin\""
+    },
+    {
+      "name": "invalid recovered pin",
+      "stderr": "Error: \"external content pin\""
+    },
+    {
+      "name": "path label",
+      "stderr": "Error: \"index row identity\""
+    }
+  ],
+  "source_authenticated": false,
+  "execution_authorized": false,
+  "admission": "HOLD"
+}
