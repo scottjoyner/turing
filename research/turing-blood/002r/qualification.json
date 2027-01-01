@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "accounts": 4,
+  "registry_transitions": 37,
+  "account_frames": 33,
+  "independent_registry_hashes": 38,
+  "independent_account_frame_hashes": 33,
+  "independent_prefix_hashes": 37,
+  "terminal_zero_accounts": 4,
+  "refusals": 117,
+  "scope": "5ff6507449a6c7223686a2708137be05fa400868a819dd5c51f693615e102fab",
+  "final": "08a9f8d82c7659bcef014635c6dc409d4866ecebf0dce49f5b1aa83048c9f7b0",
+  "admission": "HOLD",
+  "execution_authorized": false
+}

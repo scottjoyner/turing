@@ -1,0 +1,12 @@
+import json,hashlib,pathlib,sys
+w=pathlib.Path(sys.argv[1]);v=json.loads((w/'evidence/results.json').read_bytes());enc=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).encode();sha=lambda b:hashlib.sha256(b).hexdigest();h=lambda d,x:sha(d.encode()+b'\0'+enc(x));scope=h('turing/fixture-registry-scope/v1',[v['review_pin'],v['allowed']]);assert scope==v['scope'] and sha((w/'signed-review.json').read_bytes())==v['review_pin'];assert v['allowed']==sorted(set(v['allowed'])) and len(v['allowed'])==4
+s=dict(schema='turing.fixture-registry.v1',scope=scope,review_pin=v['review_pin'],allowed=v['allowed'],revision=0,previous=None,accounts={},alternative_scenarios=True,capacity_reserved=False,execution_authorized=False,admission='HOLD');head=h('turing/fixture-registry/v1',s);assert head==v['initial'];accounts={};n=0
+for case in [3,5,6,7]:
+ original=(w/'accounts'/str(case)/'account.jsonl').read_bytes();assert original==(w/f'prefix-{case}'/'account.jsonl').read_bytes();lines=original.splitlines(keepends=True);gen=lines[0].strip().decode();assert gen in v['allowed'] and gen not in accounts;prefix=b'';account_head=gen;total=[0,0,0]
+ for i,line in enumerate(lines):
+  prefix+=line
+  if i:
+   f=json.loads(line);b=f['body'];assert b['revision']==i and b['previous']==account_head;account_head=h('turing/fixture-reservation-lifecycle-frame/v1',b);assert account_head==f['head'];total=[a+d for a,d in zip(total,b['delta'])];assert total==b['total'] and all(x>=0 for x in total);assert b['fixture_only'] and not b['capacity_reserved'] and not b['execution_authorized'] and b['admission']=='HOLD'
+  accounts[gen]=dict(genesis=gen,revision=i,head=account_head,prefix_sha256=sha(prefix),prefix_bytes=len(prefix),total=list(total));n+=1;s.update(revision=n,previous=head,accounts=dict(sorted(accounts.items())));head=h('turing/fixture-registry/v1',s);r=v['rows'][n-1];assert r['case']==case and r['account_revision']==i and r['head']==head and r['state']==s and r['state_raw'].encode()==enc(s)
+ assert total==[0,0,0]
+assert n==37 and v['refusals']==117 and head==v['final'] and enc(s)==(w/'registry/registry.json').read_bytes();q=dict(status='PASS',accounts=4,registry_transitions=n,account_frames=33,independent_registry_hashes=n+1,independent_account_frame_hashes=33,independent_prefix_hashes=n,terminal_zero_accounts=4,refusals=117,scope=scope,final=head,admission='HOLD',execution_authorized=False);(w/'evidence/qualification.json').write_text(json.dumps(q,indent=2)+'\n');print(json.dumps(q))
