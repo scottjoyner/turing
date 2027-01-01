@@ -1,0 +1,153 @@
+{
+  "admission": "HOLD",
+  "arms": [
+    {
+      "cap": 1,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 6,
+      "sha256": "12ae53edeac89029806806b5f9f0a31a32e1bb95f94888cfd783588b6ac5f444"
+    },
+    {
+      "cap": 1,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 6,
+      "sha256": "12ae53edeac89029806806b5f9f0a31a32e1bb95f94888cfd783588b6ac5f444"
+    },
+    {
+      "cap": 2,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 6,
+      "sha256": "6392c3d4092dd55e6fc3adca4e7b0e8cba80af9a3724245c9a7c32dcaa9777f2"
+    },
+    {
+      "cap": 2,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 6,
+      "sha256": "6392c3d4092dd55e6fc3adca4e7b0e8cba80af9a3724245c9a7c32dcaa9777f2"
+    },
+    {
+      "cap": 4,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 6,
+      "sha256": "a07e23933d15a160730027167bc829c0881dbe26c8c635cc854ca9a688005e4c"
+    },
+    {
+      "cap": 4,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 6,
+      "sha256": "1283ab32b9dd004663d0799a6e4bb5bf95d27c7cd55afe9d8bd5870de2acb9a0"
+    },
+    {
+      "cap": 8,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 6,
+      "sha256": "6beebed55722c822da93b0c1589aaebc6405539cca1e83293057505e44ba8e8e"
+    },
+    {
+      "cap": 8,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 6,
+      "sha256": "6beebed55722c822da93b0c1589aaebc6405539cca1e83293057505e44ba8e8e"
+    },
+    {
+      "cap": 1,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 7,
+      "sha256": "12ae53edeac89029806806b5f9f0a31a32e1bb95f94888cfd783588b6ac5f444"
+    },
+    {
+      "cap": 1,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 7,
+      "sha256": "12ae53edeac89029806806b5f9f0a31a32e1bb95f94888cfd783588b6ac5f444"
+    },
+    {
+      "cap": 2,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 7,
+      "sha256": "c43da39677eaf30b7b00c2e66f4f0bd3ca0c50667039565aaa0a1a9f5e2439fb"
+    },
+    {
+      "cap": 2,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 7,
+      "sha256": "c43da39677eaf30b7b00c2e66f4f0bd3ca0c50667039565aaa0a1a9f5e2439fb"
+    },
+    {
+      "cap": 4,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 7,
+      "sha256": "b7246470d8fc87c49014704ba344f6e370b5bee988cfbe717f4dcc84f246ba17"
+    },
+    {
+      "cap": 4,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 7,
+      "sha256": "ecdf8c195e012b186296b78900632598c0019826028015b7f79f817879d780be"
+    },
+    {
+      "cap": 8,
+      "frames": 21,
+      "mode": "baseline",
+      "scene": 7,
+      "sha256": "b357300c6574d982eefcea4d7be83b36689f5b273977aecd46e8f2f906cd725c"
+    },
+    {
+      "cap": 8,
+      "frames": 21,
+      "mode": "retained",
+      "scene": 7,
+      "sha256": "b357300c6574d982eefcea4d7be83b36689f5b273977aecd46e8f2f906cd725c"
+    }
+  ],
+  "controls": [
+    {
+      "case": "payload",
+      "reason": "metadata arithmetic"
+    },
+    {
+      "case": "missing region",
+      "reason": "bounds"
+    },
+    {
+      "case": "overlap",
+      "reason": "overlap"
+    },
+    {
+      "case": "invalid action",
+      "reason": "trajectory"
+    },
+    {
+      "case": "tight budget",
+      "reason": "staging budget"
+    },
+    {
+      "case": "extra input",
+      "reason": "trailing input"
+    },
+    {
+      "case": "invalid cap",
+      "reason": "policy"
+    }
+  ],
+  "executionAuthorized": false,
+  "frames": 336,
+  "quality": null,
+  "replays": 16,
+  "schema": "turing.native-accounting-qualification.v1",
+  "sourceAuthenticated": false
+}
