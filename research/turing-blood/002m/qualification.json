@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "transitions": 96,
+  "exact_heads": 96,
+  "actual_process_exit_recoveries": 2,
+  "paired_samples": 8,
+  "all_pairs_faster": true,
+  "full_total_ms": 4426.96384,
+  "prepared_total_ms": 169.986613,
+  "full_median_ms": 605.706315,
+  "prepared_median_ms": 21.938665,
+  "aggregate_speedup": 26.0430145755066,
+  "prepared_replay_ms": 2187.382563,
+  "refusals": 5,
+  "final_head": "254bbf1ff641739f52683ca696808982a17e5f612041b381ce737bb7454def2c",
+  "final_inventory_sha256": "c8e63eb4ccfe15b226443c92be5cf1c995b6b212c0f086f035da33c13731d522",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
