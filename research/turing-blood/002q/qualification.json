@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "revision_before": 95,
+  "revision_after": 96,
+  "actual_child_exits": 2,
+  "byte_exact_recoveries": 2,
+  "idempotent_retries": 2,
+  "refusals": 13,
+  "independent_snapshot_storage_hash": true,
+  "independent_final_anchor_hash": true,
+  "journal_unchanged": true,
+  "old": "578638e11a3bb6bfa0669b5a4dd32112607b10de9abdd17fe6dec31125767917",
+  "next": "a3bc8d1f455ba02b9f76064112a2611fc863581f790d228d0507284ec48513a7",
+  "anchor": "4956e4bce9d427b06fe44efda585f67d09321441c63a7187cc7965370736e00b",
+  "snapshot_sha256": "ba43ae332809985972cec01df198ff7aec55f9a96043b553ac302b6a64c576b2",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
