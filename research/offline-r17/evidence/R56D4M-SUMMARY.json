@@ -1,0 +1,26 @@
+{
+  "admission": "HOLD",
+  "counts": {
+    "1:baseline": 54,
+    "4:retained": 8,
+    "HOLD": 586
+  },
+  "exact_frame_predictions": 336,
+  "execution_authorized": false,
+  "mode_frame_parity": 168,
+  "new_policy": {
+    "hold": 586,
+    "pass": 62
+  },
+  "old_policy": {
+    "fail": 12,
+    "hold": 599,
+    "pass": 37
+  },
+  "predicted_arms": 16,
+  "prediction_pin": "1835aa191b760144728ca4f37792978498000c3cdf592f289a6def58dc3dd43d",
+  "rss_heuristic": 81514496,
+  "rss_observed_max": 69124096,
+  "schema": "turing.feature-holdout-qualification.v1",
+  "session_pairs": 8
+}

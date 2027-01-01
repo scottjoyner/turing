@@ -1,0 +1,14 @@
+[
+  {
+    "case": "wrong prediction pin",
+    "exit": 1
+  },
+  {
+    "case": "altered prediction",
+    "exit": 1
+  },
+  {
+    "case": "altered original threshold policy",
+    "exit": 1
+  }
+]
