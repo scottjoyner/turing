@@ -1,0 +1,4 @@
+namespace shared
+pub fn historical_report(flags: u64, reasons: u64, shape: u64, fixture: u64, mem: u64, cpu: u64, slots: u64) -> bool {
+ flags == 0 && reasons == 63 && shape == 1 && fixture == 1 && mem > 0 && mem <= 51539607552 && cpu > 0 && cpu <= 32000 && slots > 0 && slots <= 32
+}
