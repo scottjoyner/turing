@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "common_revision": 96,
+  "common_checkpoints": 13,
+  "scenario_revision": 37,
+  "scenario_checkpoints": 38,
+  "independent_domain_hashes": 2,
+  "independent_input_and_state_hashes": 9,
+  "refusals": 22,
+  "request_id": "549bea625f97690cd2bf0675b9e1a3d306f2841a38d6fe400c353c0c3a1d8b6d",
+  "receipt_id": "382cba0d7a5fceba17600a391a7d78dbcdffa785eecc2e06ce24d12fab443b38",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
