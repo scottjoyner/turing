@@ -1,0 +1,9 @@
+import json,hashlib,pathlib,sys,collections
+w=pathlib.Path(sys.argv[1]);root=pathlib.Path(sys.argv[2]);v=json.loads((w/'evidence/results.json').read_bytes());b=json.loads((w/'evidence/bundle.json').read_bytes());sha=lambda b:hashlib.sha256(b).hexdigest();assert len(b['files'])==23 and all(sha((root/f).read_bytes())==p for f,p in b['files'].items());src=json.loads((root/'evidence/browser-results.json').read_bytes());count=collections.Counter();checks=0
+for x in v['rows']:
+ p=x['policy'];r=x['review'];assert sha(b'magnitude/turing-kernel-request/v1\0'+x['request_raw'].encode())==x['request'];assert sha(b'magnitude/turing-kernel-result/v1\0'+x['result_raw'].encode())==x['result'];assert json.loads(x['request_raw'])==p and json.loads(x['result_raw'])==r;assert r['request']==x['request'] and r['admission']=='HOLD' and all(not r[k] for k in ('execution_authorized','source_authenticated','capacity_reserved','verdict_reuse_authorized'));opts=[]
+ for a in src:
+  c=next(y for y in r['candidates'] if y['mode']==a['mode']);ok=a['kernel_peak']<=p['kernel_peak_cap'] and a['sampled_rss']<=p['sampled_rss_cap'] and a['elapsed_ms']<=p['elapsed_cap_ms'] and (not p['require_dom'] or a['dom_frames']==33);assert c['eligible']==ok and all(c[k]==a[k] for k in ('kernel_peak','sampled_rss','elapsed_ms','dom_frames','transport','partial'));checks+=1
+  if ok:opts.append(tuple(a[k] for k in ('transport','partial','kernel_peak','sampled_rss','elapsed_ms','mode')))
+ expected=min(opts)[-1] if opts else None;assert r['selected_for_review']==expected;count[expected or 'HOLD']+=1
+assert len(v['rows'])==24 and v['refusals']==10;s=dict(status='PASS',decisions=24,candidate_checks=checks,domain_hashes=48,archive_files=23,refusals=10,counts=dict(count),admission='HOLD',execution_authorized=False);(w/'evidence/qualification.json').write_text(json.dumps(s,indent=2)+'\n');print(json.dumps(s))

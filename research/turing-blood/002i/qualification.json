@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "decisions": 24,
+  "candidate_checks": 48,
+  "domain_hashes": 48,
+  "archive_files": 23,
+  "refusals": 10,
+  "counts": {
+    "HOLD": 15,
+    "decoded": 7,
+    "baseline": 2
+  },
+  "admission": "HOLD",
+  "execution_authorized": false
+}
