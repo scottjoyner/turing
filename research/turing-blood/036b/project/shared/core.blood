@@ -1,0 +1,4 @@
+namespace shared
+pub fn violations(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64) -> u64 {
+ (if a > l1 { 1 } else { 0 }) + (if b > l2 { 2 } else { 0 }) + (if c > l3 { 4 } else { 0 }) + (if d > l4 { 8 } else { 0 }) + (if e > l5 { 16 } else { 0 }) + (if f > l6 { 32 } else { 0 })
+}
