@@ -1,0 +1,59 @@
+{
+  "schema": "turing.kernel-scope-research.v1",
+  "synthetic": [
+    {
+      "mode": "normal",
+      "returncode": 0,
+      "elapsed_ms": 188,
+      "unit_removed": true
+    },
+    {
+      "mode": "memory",
+      "returncode": 1,
+      "elapsed_ms": 511,
+      "unit_removed": true
+    },
+    {
+      "mode": "deadline",
+      "returncode": 1,
+      "elapsed_ms": 3086,
+      "unit_removed": true
+    }
+  ],
+  "browser": [
+    {
+      "mode": "baseline",
+      "elapsed_ms": 6554,
+      "kernel_peak": 666189824,
+      "sampled_rss": 1353220096,
+      "runtime_frames": 33,
+      "dom_frames": 33,
+      "transport": 64594,
+      "partial": 382088,
+      "receipt": "817154a9209b09aff318c8b9a57646a6b88a40b8ca9cb7924e29388920ce54c0",
+      "report": "641657e8cbeffb0d7036bd9973db994f369044162bfb8268074a8e0a7b6da061",
+      "unit_removed": true,
+      "execution_authorized": false
+    },
+    {
+      "mode": "decoded",
+      "elapsed_ms": 2034,
+      "kernel_peak": 522006528,
+      "sampled_rss": 1067307008,
+      "runtime_frames": 33,
+      "dom_frames": 0,
+      "transport": 64594,
+      "partial": 442060,
+      "receipt": "9963159b5cdc8d370a3602ff2d7fd44d5ab721ce030cd4c1adcb07f8934943ff",
+      "report": "979da8b6aa8ba524cfb25cc45b40bac073e16be94e1f5d4f412e6a36b0211caf",
+      "unit_removed": true,
+      "execution_authorized": false
+    }
+  ],
+  "observations": 66,
+  "catalog": "5848fb24ff66b70d3333fac6f798fb189223e2abfce34c3ed986129c5b395a4e",
+  "source": "7ae212bf0e4c64be924d787b2bcbc28f3dbcadf2fca1c3af46d6adb880526cc6",
+  "source_authenticated": false,
+  "execution_authorized": false,
+  "admission": "HOLD"
+}
