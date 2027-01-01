@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "cases": 24,
+  "transitions": 48,
+  "state_hashes": 72,
+  "recorded": 16,
+  "interrupted": 8,
+  "refusals": 336,
+  "admission": "HOLD",
+  "execution_authorized": false
+}
