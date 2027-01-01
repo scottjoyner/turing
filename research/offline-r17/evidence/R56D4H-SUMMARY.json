@@ -1,0 +1,136 @@
+{
+  "additional_floor_holds": 54,
+  "admission": "HOLD",
+  "decision_counts": {
+    "1:retained": 12,
+    "2:retained": 18,
+    "4:retained": 20,
+    "8:baseline": 11,
+    "HOLD": 259
+  },
+  "direct_world_candidate_checks": 10240,
+  "envelopes": [
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "floor": 2094,
+      "mode": "baseline",
+      "reads": 3,
+      "sum_bytes": 11297
+    },
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "floor": 2094,
+      "mode": "retained",
+      "reads": 2,
+      "sum_bytes": 9513
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 9857,
+      "cap": 2,
+      "floor": 2977,
+      "mode": "baseline",
+      "reads": 6,
+      "sum_bytes": 25428
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 7373,
+      "cap": 2,
+      "floor": 2977,
+      "mode": "retained",
+      "reads": 4,
+      "sum_bytes": 18304
+    },
+    {
+      "aggregate": 7723,
+      "bytes": 11385,
+      "cap": 4,
+      "floor": 6234,
+      "mode": "baseline",
+      "reads": 6,
+      "sum_bytes": 32521
+    },
+    {
+      "aggregate": 7723,
+      "bytes": 9836,
+      "cap": 4,
+      "floor": 6234,
+      "mode": "retained",
+      "reads": 5,
+      "sum_bytes": 27676
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "floor": 10000,
+      "mode": "baseline",
+      "reads": 8,
+      "sum_bytes": 40753
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "floor": 10000,
+      "mode": "retained",
+      "reads": 8,
+      "sum_bytes": 40753
+    }
+  ],
+  "exact_replays": 2,
+  "execution_authorized": false,
+  "holds": 259,
+  "loo": {
+    "failed": 13,
+    "folds": 1280,
+    "holds": 1023,
+    "selected": 257
+  },
+  "native_comparisons": 10240,
+  "native_decision_parity": 320,
+  "native_library_tests": {
+    "failed": 0,
+    "ignored": 1,
+    "passed": 106
+  },
+  "refusal_processes": 5,
+  "scenarios": 320,
+  "schema": "turing.cross-world-scalar-review.v1",
+  "scope": "historical-four-synthetic-worlds",
+  "sha256": {
+    "cross_world_review.py": "ec5c1156b9194b5caad02e1c7c4c8c86e132bc7fd7a8e4c75cc8b2fbfcc8e7b3",
+    "magnitude/strata-knowledge/examples/turing_cross_world_review.rs": "dddb46bc7ce7fc26d05555e97cffb4a4a0b4aba07f5a7c8eae12fce5e337edac",
+    "native-review.json": "cb01d5d778850c8dd81caf956fd5b0bc6598066658b146a51e194b971ebc9deb",
+    "review.json": "d744d0018c8f4dc8700e909b064661e2f0a73e768ab8efbffe56f4c8912c8a2f",
+    "target/debug/examples/turing_cross_world_review": "314ed3fc2e0c9fb6dc8bf4a5f38ae20660478e3f8b268f40cae996cd1ddf0811"
+  },
+  "source_authenticated": false,
+  "source_pins": {
+    "front.json": "192131b500a28cc230c721f6ed0d38516acd142698212942ccada617947c7342",
+    "oriented.json": "3d0a55cce05d2829c1bbf4035cf940719c2b1c4be43d02a20a7ff40eac13eba4"
+  },
+  "worlds": [
+    [
+      "front.json",
+      "staggered"
+    ],
+    [
+      "front.json",
+      "offset"
+    ],
+    [
+      "oriented.json",
+      0
+    ],
+    [
+      "oriented.json",
+      1
+    ]
+  ]
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "case": "front.json",
+    "native_exit": 1,
+    "native_error": "Error: \"input pin\"",
+    "python_exit": 1
+  },
+  {
+    "case": "oriented.json",
+    "native_exit": 1,
+    "native_error": "Error: \"input pin\"",
+    "python_exit": 1
+  },
+  {
+    "case": "review.json",
+    "native_exit": 1,
+    "native_error": "Error: \"input pin\""
+  }
+]
