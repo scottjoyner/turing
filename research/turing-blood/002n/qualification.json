@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "snapshot_entries": 32,
+  "snapshot_revision": 96,
+  "signed_revision": 96,
+  "verified_signed_anchors": 13,
+  "negative_controls": 17,
+  "independent_domain_hashes": 2,
+  "exact_inventory_bytes": true,
+  "distinct_inventory_heads": true,
+  "receipt_id": "61915d378f0cbaafa6f96b8dc1e047b73c3f1a772d9386ca8223a7e133b3824f",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
