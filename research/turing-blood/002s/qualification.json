@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "historical_states": 38,
+  "account_frames": 33,
+  "prefixes": 37,
+  "checkpoints": 6,
+  "independent_signatures": 6,
+  "independent_checkpoint_ids": 6,
+  "refusals": 12,
+  "anchor": "52be575c4111382a4677b0dbb14cd17771fb8d48f9e352e3ebc410bacd5606c7",
+  "key_pin": "db5217c87c4a1ced65ef0a3fed7df9ff2a196547382822668d03560dc152aeb5",
+  "scope": "5ff6507449a6c7223686a2708137be05fa400868a819dd5c51f693615e102fab",
+  "history_pin": "8b3b074699bfee75a22d44a338e392f5047fedc0c22efa95ab45b52746ff33d3",
+  "final_registry": "08a9f8d82c7659bcef014635c6dc409d4866ecebf0dce49f5b1aa83048c9f7b0",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
