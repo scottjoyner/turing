@@ -1,0 +1,171 @@
+{
+  "independentFrames": 36,
+  "independentPixelPositions": 589824,
+  "matchedFrames": 144,
+  "matchedPixelPositions": 2359296,
+  "nas": "/nas/fileserver/backups/turing-r56d4f-quality-20261231.usHDLy",
+  "node": "v22.23.4",
+  "productionAdmission": false,
+  "raw_sha256": "192131b500a28cc230c721f6ed0d38516acd142698212942ccada617947c7342",
+  "reviewSummary": {
+    "cases": 72,
+    "floorExclusions": 56,
+    "holds": 40
+  },
+  "rows": [
+    {
+      "aggregate": 4906,
+      "baseline": {
+        "bytes": 2855,
+        "reads": 3
+      },
+      "cacheHits": 1,
+      "cap": 1,
+      "catalog": "580b55014cba8e95fe20f8fa9e02d4ab88a2602c4f5d47a48dc7b2f7de997d9e",
+      "correct": 56210,
+      "floor": 2509,
+      "peakStagingUpperBound": 2674,
+      "retained": {
+        "bytes": 1904,
+        "reads": 2
+      },
+      "scene": "staggered",
+      "visible": 114570
+    },
+    {
+      "aggregate": 7233,
+      "baseline": {
+        "bytes": 5712,
+        "reads": 6
+      },
+      "cacheHits": 3,
+      "cap": 2,
+      "catalog": "580b55014cba8e95fe20f8fa9e02d4ab88a2602c4f5d47a48dc7b2f7de997d9e",
+      "correct": 82870,
+      "floor": 3088,
+      "peakStagingUpperBound": 3824,
+      "retained": {
+        "bytes": 2856,
+        "reads": 3
+      },
+      "scene": "staggered",
+      "visible": 114570
+    },
+    {
+      "aggregate": 8697,
+      "baseline": {
+        "bytes": 5752,
+        "reads": 6
+      },
+      "cacheHits": 1,
+      "cap": 4,
+      "catalog": "580b55014cba8e95fe20f8fa9e02d4ab88a2602c4f5d47a48dc7b2f7de997d9e",
+      "correct": 99643,
+      "floor": 6989,
+      "peakStagingUpperBound": 7374,
+      "retained": {
+        "bytes": 4921,
+        "reads": 5
+      },
+      "scene": "staggered",
+      "visible": 114570
+    },
+    {
+      "aggregate": 10000,
+      "baseline": {
+        "bytes": 8143,
+        "reads": 8
+      },
+      "cacheHits": 0,
+      "cap": 8,
+      "catalog": "580b55014cba8e95fe20f8fa9e02d4ab88a2602c4f5d47a48dc7b2f7de997d9e",
+      "correct": 114570,
+      "floor": 10000,
+      "peakStagingUpperBound": 16286,
+      "retained": {
+        "bytes": 8143,
+        "reads": 8
+      },
+      "scene": "staggered",
+      "visible": 114570
+    },
+    {
+      "aggregate": 3969,
+      "baseline": {
+        "bytes": 2617,
+        "reads": 3
+      },
+      "cacheHits": 1,
+      "cap": 1,
+      "catalog": "614def55add943b6b130c1e320e258f43909c57e004cc65951727cfe8b1ffd70",
+      "correct": 46940,
+      "floor": 2631,
+      "peakStagingUpperBound": 2430,
+      "retained": {
+        "bytes": 1784,
+        "reads": 2
+      },
+      "scene": "offset",
+      "visible": 118241
+    },
+    {
+      "aggregate": 5248,
+      "baseline": {
+        "bytes": 5593,
+        "reads": 6
+      },
+      "cacheHits": 2,
+      "cap": 2,
+      "catalog": "614def55add943b6b130c1e320e258f43909c57e004cc65951727cfe8b1ffd70",
+      "correct": 62063,
+      "floor": 3205,
+      "peakStagingUpperBound": 4092,
+      "retained": {
+        "bytes": 3809,
+        "reads": 4
+      },
+      "scene": "offset",
+      "visible": 118241
+    },
+    {
+      "aggregate": 7723,
+      "baseline": {
+        "bytes": 6115,
+        "reads": 6
+      },
+      "cacheHits": 1,
+      "cap": 4,
+      "catalog": "614def55add943b6b130c1e320e258f43909c57e004cc65951727cfe8b1ffd70",
+      "correct": 91320,
+      "floor": 6234,
+      "peakStagingUpperBound": 7618,
+      "retained": {
+        "bytes": 5041,
+        "reads": 5
+      },
+      "scene": "offset",
+      "visible": 118241
+    },
+    {
+      "aggregate": 10000,
+      "baseline": {
+        "bytes": 8182,
+        "reads": 8
+      },
+      "cacheHits": 0,
+      "cap": 8,
+      "catalog": "614def55add943b6b130c1e320e258f43909c57e004cc65951727cfe8b1ffd70",
+      "correct": 118241,
+      "floor": 10000,
+      "peakStagingUpperBound": 16364,
+      "retained": {
+        "bytes": 8182,
+        "reads": 8
+      },
+      "scene": "offset",
+      "visible": 118241
+    }
+  ],
+  "scope": "new-synthetic-visible-worlds",
+  "status": "PASS"
+}
