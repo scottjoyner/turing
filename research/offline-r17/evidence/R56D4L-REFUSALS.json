@@ -1,0 +1,17 @@
+[
+  {
+    "case": "wrong inventory pin",
+    "exit": 1,
+    "reason": "input pin"
+  },
+  {
+    "case": "modified arm",
+    "exit": 1,
+    "reason": "input pin"
+  },
+  {
+    "case": "changed frozen policy",
+    "exit": 1,
+    "reason": "input pin"
+  }
+]

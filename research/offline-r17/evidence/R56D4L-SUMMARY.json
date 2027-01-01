@@ -1,0 +1,157 @@
+{
+  "admission": "HOLD",
+  "arms": 16,
+  "bycap": {
+    "1": {
+      "failed": 27
+    },
+    "4": {
+      "failed": 10
+    },
+    "8": {
+      "failed": 12
+    }
+  },
+  "counts": {
+    "failed": 49,
+    "frozen_hold": 599,
+    "selected": 49
+  },
+  "direct_selected_arm_checks": 98,
+  "envelopes": [
+    {
+      "cap": 1,
+      "mode": "baseline",
+      "values": [
+        2811,
+        1935,
+        5506,
+        1,
+        272008,
+        71716864
+      ]
+    },
+    {
+      "cap": 1,
+      "mode": "retained",
+      "values": [
+        2811,
+        1935,
+        5506,
+        1,
+        272008,
+        71684096
+      ]
+    },
+    {
+      "cap": 2,
+      "mode": "baseline",
+      "values": [
+        4511,
+        2780,
+        11010,
+        2,
+        281872,
+        73125888
+      ]
+    },
+    {
+      "cap": 2,
+      "mode": "retained",
+      "values": [
+        4511,
+        2780,
+        11010,
+        2,
+        281872,
+        72970240
+      ]
+    },
+    {
+      "cap": 4,
+      "mode": "baseline",
+      "values": [
+        8102,
+        7114,
+        27539,
+        8,
+        303592,
+        70897664
+      ]
+    },
+    {
+      "cap": 4,
+      "mode": "retained",
+      "values": [
+        8102,
+        7114,
+        18337,
+        5,
+        303592,
+        70512640
+      ]
+    },
+    {
+      "cap": 8,
+      "mode": "baseline",
+      "values": [
+        10000,
+        10000,
+        24305,
+        8,
+        301616,
+        71426048
+      ]
+    },
+    {
+      "cap": 8,
+      "mode": "retained",
+      "values": [
+        10000,
+        10000,
+        24305,
+        8,
+        301616,
+        71876608
+      ]
+    }
+  ],
+  "exact_replay": true,
+  "execution_authorized": false,
+  "frames": 384,
+  "frozen_review_sha256": "d256b1c1cb7c58e3b479255fddea4d396f6cf23663dc0fb94c5d7fb80e5aa1e6",
+  "inventory_sha256": "8b5adce4fa2a4ce6a9959380290ada8f85ea2136b97f4881beb62945d4e5482f",
+  "mode_frame_parity": 192,
+  "prior_withheld_by_world": {
+    "0": {
+      "failed_folds": 8,
+      "floor": 8
+    },
+    "1": {
+      "bytes": 10,
+      "failed_folds": 10
+    }
+  },
+  "prior_withheld_violations": {
+    "bytes": 10,
+    "floor": 8
+  },
+  "refusals": 3,
+  "review_sha256": "687404f151fa6a1859cdc3af5003bf885c943484209a11c99e47add6a027c09f",
+  "schema": "turing.frozen-holdout-review.v1",
+  "session_pairs": 8,
+  "source_authenticated": false,
+  "violation_patterns": {
+    "aggregate": 12,
+    "aggregate+bytes": 6,
+    "aggregate+bytes+partial": 3,
+    "aggregate+partial": 6,
+    "bytes": 11,
+    "bytes+partial": 11
+  },
+  "violations": {
+    "aggregate": 27,
+    "bytes": 31,
+    "partial": 20
+  }
+}
