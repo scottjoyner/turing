@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "proposals": 32,
+  "transitions": 96,
+  "independent_journal_hashes": 96,
+  "independent_projection_hashes": 96,
+  "independent_storage_hashes": 96,
+  "recorded": 16,
+  "interrupted": 16,
+  "reopens": 12,
+  "refusals": 194,
+  "exact_journal_bytes": true,
+  "exact_snapshot_bytes": true,
+  "final_projection": "8f239dce90fde83a8c772b2557ce726b63fa6be4ecb66628b594ce620a597ea1",
+  "final_storage": "a3bc8d1f455ba02b9f76064112a2611fc863581f790d228d0507284ec48513a7",
+  "final_journal": "2731d75f750f5175792a58f9ad25de481a51dee7f51830cfb212cc9c9618c0cc",
+  "admission": "HOLD",
+  "execution_authorized": false
+}
