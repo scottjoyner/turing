@@ -1,0 +1,2 @@
+# R56D.4K continuation
+Verify J Git and NAS. Extend fresh matched Node measurement to F front-facing worlds and genuinely new held-out geometries; evaluate cross-world six-constraint envelopes and withheld-world diagnostics. Keep browser and Node receipts distinct; compare exact scope and runtime compatibility against Blood039 before integrating. Preserve raw measurements and externally pinned inventory; independent authority and actual dispatch/recovery remain separate. No canonical promotion or production changes.

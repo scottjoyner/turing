@@ -1,0 +1,37 @@
+[
+  {
+    "case": "wrong external inventory pin",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "wrong reference pin",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "altered arm",
+    "exit": 1,
+    "error": "Error: \"input pin\""
+  },
+  {
+    "case": "repinned bad accounting",
+    "exit": 1,
+    "error": "Error: \"partial accounting\""
+  },
+  {
+    "case": "repinned bad quality",
+    "exit": 1,
+    "error": "Error: \"frame quality\""
+  },
+  {
+    "case": "repinned mismatched frame",
+    "exit": 1,
+    "error": "Error: \"session parity\""
+  },
+  {
+    "case": "repinned authority escalation",
+    "exit": 1,
+    "error": "Error: \"arm scope\""
+  }
+]

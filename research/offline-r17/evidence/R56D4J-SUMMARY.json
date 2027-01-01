@@ -1,0 +1,34 @@
+{
+  "additional_floor_holds": 75,
+  "admission": "HOLD",
+  "arms": 32,
+  "comparisons": 31104,
+  "counts": {
+    "1:baseline": 27,
+    "4:retained": 10,
+    "8:retained": 12,
+    "HOLD": 599
+  },
+  "decisions_exact": 648,
+  "direct_arm_checks": 20736,
+  "exact_replays": 2,
+  "execution_authorized": false,
+  "frames": 608,
+  "holds": 599,
+  "inventory_sha256": "e2c0fc174931cffdc8ce1fa00c3419acceaaf8680577121fb3c22dcb3cc28f50",
+  "refusals": 7,
+  "regression": {
+    "failed": 0,
+    "ignored": 1,
+    "passed": 106
+  },
+  "schema": "turing.native-measured-review.v1",
+  "sha256": {
+    "inventory.json": "e2c0fc174931cffdc8ce1fa00c3419acceaaf8680577121fb3c22dcb3cc28f50",
+    "magnitude/strata-knowledge/examples/turing_measured_review.rs": "e047055ac7690402ebdb8a5d1f2f095b511041afb4accfb35e8dce95ed81e92e",
+    "measured-review.json": "f53b1f9994ca361d19c3dbb4c8d2fbf2b2b527024ecdfb4e844b12c76e59bc88",
+    "native.json": "a8ac4edb797d82589ae77b79a581ece2205a1c38671765e90e40d599cd7fb7d5",
+    "target/debug/examples/turing_measured_review": "1c8af82f143721b5ba1ac0d70e7e1290e620731e9d708c01260e67fea03bec8d"
+  },
+  "source_authenticated": false
+}
