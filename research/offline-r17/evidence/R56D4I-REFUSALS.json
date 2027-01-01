@@ -1,0 +1,17 @@
+[
+  {
+    "case": "wrong external pin",
+    "exit": 1,
+    "reason": "inventory external pin"
+  },
+  {
+    "case": "changed arm bytes",
+    "exit": 1,
+    "reason": "arm pin"
+  },
+  {
+    "case": "internally inconsistent accounted bytes",
+    "exit": 1,
+    "reason": "partial accounting"
+  }
+]

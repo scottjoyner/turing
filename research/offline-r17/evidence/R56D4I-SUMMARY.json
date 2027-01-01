@@ -1,0 +1,121 @@
+{
+  "additional_floor_holds": 75,
+  "admission": "HOLD",
+  "arms": 32,
+  "counts": {
+    "1:baseline": 27,
+    "4:retained": 10,
+    "8:retained": 12,
+    "HOLD": 599
+  },
+  "direct_arm_checks": 20736,
+  "envelopes": [
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "decodes": 1,
+      "floor": 2094,
+      "mode": "baseline",
+      "partial": 267680,
+      "rss": 69500928
+    },
+    {
+      "aggregate": 3274,
+      "bytes": 3340,
+      "cap": 1,
+      "decodes": 1,
+      "floor": 2094,
+      "mode": "retained",
+      "partial": 267680,
+      "rss": 69570560
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 9857,
+      "cap": 2,
+      "decodes": 4,
+      "floor": 2977,
+      "mode": "baseline",
+      "partial": 276232,
+      "rss": 70135808
+    },
+    {
+      "aggregate": 5145,
+      "bytes": 7373,
+      "cap": 2,
+      "decodes": 3,
+      "floor": 2977,
+      "mode": "retained",
+      "partial": 276232,
+      "rss": 69632000
+    },
+    {
+      "aggregate": 7930,
+      "bytes": 11385,
+      "cap": 4,
+      "decodes": 6,
+      "floor": 6815,
+      "mode": "baseline",
+      "partial": 281140,
+      "rss": 71012352
+    },
+    {
+      "aggregate": 7930,
+      "bytes": 9836,
+      "cap": 4,
+      "decodes": 5,
+      "floor": 6815,
+      "mode": "retained",
+      "partial": 281140,
+      "rss": 72601600
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "decodes": 8,
+      "floor": 10000,
+      "mode": "baseline",
+      "partial": 280160,
+      "rss": 70733824
+    },
+    {
+      "aggregate": 10000,
+      "bytes": 13570,
+      "cap": 8,
+      "decodes": 8,
+      "floor": 10000,
+      "mode": "retained",
+      "partial": 280160,
+      "rss": 70606848
+    }
+  ],
+  "exact_replay": true,
+  "execution_authorized": false,
+  "frames": 608,
+  "historical_summary_parity": 32,
+  "inventory_sha256": "e2c0fc174931cffdc8ce1fa00c3419acceaaf8680577121fb3c22dcb3cc28f50",
+  "mode_frame_parity": 304,
+  "observed_ranges": {
+    "elapsedMs": [
+      27.427293000000006,
+      52.88941
+    ],
+    "peakPartial": [
+      265972,
+      281140
+    ],
+    "rssBytes": [
+      66539520,
+      72601600
+    ]
+  },
+  "refusals": 3,
+  "review_sha256": "f53b1f9994ca361d19c3dbb4c8d2fbf2b2b527024ecdfb4e844b12c76e59bc88",
+  "scenarios": 648,
+  "schema": "turing.measured-six-constraint-review.v1",
+  "scope": "two-synthetic-worlds-two-Node-sessions",
+  "session_pairs": 16,
+  "source_authenticated": false
+}
