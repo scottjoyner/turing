@@ -1,0 +1,7 @@
+namespace shared
+pub fn selection(n: u64, a: u64, b: u64, c: u64, d: u64) -> bool {
+ d == 0 && ((n == 1 && a >= 1 && a <= 3 && b == 0 && c == 0) || (n == 2 && a >= 1 && a < b && b <= 3 && c == 0) || (n == 3 && a == 1 && b == 2 && c == 3))
+}
+pub fn historical(n: u64, a: u64, b: u64, c: u64, d: u64, flags: u64, reasons: u64, shape: u64, fixture: u64) -> bool {
+ selection(n,a,b,c,d) && flags == 0 && reasons == 63 && shape == 1 && fixture == 1
+}
