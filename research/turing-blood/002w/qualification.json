@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "reports": 3,
+  "independent_domain_hashes": 10,
+  "reason_checks": 18,
+  "refusals": 31,
+  "admission": "HOLD",
+  "execution_authorized": false
+}
