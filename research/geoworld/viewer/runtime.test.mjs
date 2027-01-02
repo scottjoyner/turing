@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {indexManifest,admitTile,ResidentWorld,neighborhood,segments,step,projectRoad} from "./runtime.mjs";
+const root=process.env.GEOWORLD_PACKAGE;
+const m=JSON.parse(await readFile(root+"/manifest.json","utf8"));
+const idx=indexManifest(m),read=e=>readFile(root+"/"+e.file);
+test("actual manifest",()=>{assert.equal(idx.entries.size,15);assert.equal(idx.width,256);});
+test("all real tiles qualify",async()=>{let n=0;for(const e of idx.entries.values())n+=(await admitTile(await read(e),e,idx.width)).segments.length;assert.equal(n,1366);});
+test("tamper refusal",async()=>{const e=m.tiles[0],raw=await read(e);raw[10]^=1;await assert.rejects(admitTile(raw,e,idx.width),/digest/);});
+test("path and duplicate refusal",()=>{assert.throws(()=>indexManifest({...m,tiles:[{...m.tiles[0],file:"../x"}]}));assert.throws(()=>indexManifest({...m,tiles:[m.tiles[0],m.tiles[0]]}));});
+test("bounded residency and eviction",async()=>{const w=new ResidentWorld(idx,read);await w.update(0,0);assert.ok(w.active.size<=9);assert.ok(segments(w).length>0);await w.update(10000,10000);assert.equal(w.active.size,0);});
+test("obsolete request cannot publish",async()=>{let release;const gate=new Promise(r=>release=r);const w=new ResidentWorld(idx,async e=>{await gate;return read(e);});const a=w.update(0,0);assert.equal(await w.update(10000,10000),true);release();assert.equal(await a,false);assert.equal(w.active.size,0);});
+test("failed admission retains previous resident set",async()=>{const w=new ResidentWorld(idx,read);await w.update(0,0);const old=w.active;w.read=async()=>new Uint8Array(1);await assert.rejects(w.update(-400,-400));assert.equal(w.active,old);});
+test("tile neighborhood and controls",()=>{assert.ok(neighborhood(idx,0,0).length<=9);assert.equal(step({x:0,z:0,yaw:0},{forward:true},.1).z,1.8);assert.throws(()=>step({},{},1));});
+test("perspective near clipping",()=>{const p={x:0,z:0,yaw:0};assert.equal(projectRoad([0,-5],[1,-1],p,800,600),null);const v=projectRoad([0,-5],[1,10],p,800,600);assert.ok([...v.a,...v.b,v.width].every(Number.isFinite));});
