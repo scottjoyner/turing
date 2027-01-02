@@ -35,3 +35,19 @@ export function cameraMatrix(x,y,z,yaw,pitch,aspect,near=.5,far=3000){
   const f=1/Math.tan(Math.PI/6),proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
   return new Float32Array(Array.from({length:16},(_,i)=>{const col=i>>2,row=i%4;return [0,1,2,3].reduce((s,k)=>s+proj[k*4+row]*view[col*4+k],0);}));
 }
+
+// Footprint meshes are admitted only against the exact selected graded-world bytes.
+export function prepareBuildings(w,worldHash){
+  if(w.schema!=="turing.geoworld.buildings.v0"||w.graded_world_sha256!==worldHash||!/^[a-f0-9]{64}$/.test(worldHash)||!Array.isArray(w.buildings)||w.buildings.length>10000)throw Error("building source mismatch or budget");
+  let out=[],seen=new Set();
+  for(const b of w.buildings){
+    if(typeof b.id!=="string"||seen.has(b.id)||!Array.isArray(b.vertices_xyz_m)||b.vertices_xyz_m.length>1024||!b.vertices_xyz_m.every(valid)||!Array.isArray(b.triangles)||b.triangles.length>2048)throw Error("invalid building");
+    seen.add(b.id);
+    for(const f of b.triangles){
+      if(!Array.isArray(f)||f.length!==3||new Set(f).size!==3||!f.every(i=>Number.isInteger(i)&&i>=0&&i<b.vertices_xyz_m.length))throw Error("invalid building face");
+      if(out.length>=9000000)throw Error("building triangle budget");
+      for(const i of f)out.push(...b.vertices_xyz_m[i]);
+    }
+  }
+  return new Float32Array(out);
+}

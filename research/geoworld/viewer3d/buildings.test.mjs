@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {prepareBuildings} from "./geometry.mjs";
+const raw=await readFile(process.env.GEOWORLD_GRADED);
+const h=createHash("sha256").update(raw).digest("hex");
+const b=JSON.parse(await readFile(process.env.GEOWORLD_BUILDINGS));
+test("real building mesh",()=>{const v=prepareBuildings(b,h);assert.equal(v.length/9,3984);assert.ok(v.every(Number.isFinite));});
+test("source mismatch",()=>assert.throws(()=>prepareBuildings(b,"0".repeat(64))));
+test("bad face",()=>assert.throws(()=>prepareBuildings({...b,buildings:[{...b.buildings[0],triangles:[[0,1,100000]]}]},h)));
+test("duplicate building",()=>assert.throws(()=>prepareBuildings({...b,buildings:[b.buildings[0],b.buildings[0]]},h)));
