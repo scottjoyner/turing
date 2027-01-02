@@ -1,0 +1,4 @@
+namespace shared
+pub fn compare(a: u64, b: u64, flags: u64, zero: u64, reasons: u64, expected: u64) -> u64 {
+ (if a == b { 1 } else { 0 }) + (if flags == zero { 2 } else { 0 }) + (if reasons == expected { 4 } else { 0 })
+}
