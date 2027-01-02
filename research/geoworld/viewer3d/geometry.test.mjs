@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {prepare,cameraMatrix} from "./geometry.mjs";
+const w=JSON.parse(await readFile(process.env.GEOWORLD_GRADED,"utf8"));
+const g=prepare(w);
+test("real mesh counts",()=>{assert.equal(g.terrain.length/9,8192);assert.equal(g.roads.length/9,4444);assert.equal(g.samples,3463);});
+test("finite vertices",()=>{assert.ok(g.terrain.every(Number.isFinite));assert.ok(g.roads.every(Number.isFinite));});
+test("height retained",()=>{assert.ok(g.terrain.some((v,i)=>i%3===1&&Math.abs(v)>5));});
+test("deterministic arrays",()=>{const a=prepare(w);assert.deepEqual(a.terrain,g.terrain);assert.deepEqual(a.roads,g.roads);});
+test("bad grid refused",()=>assert.throws(()=>prepare({...w,terrain:{side:3,vertices_xyz_m:[]}})));
+test("duplicate road refused",()=>assert.throws(()=>prepare({...w,roads:[w.roads[0],w.roads[0]]})));
+test("nonfinite coordinate refused",()=>assert.throws(()=>prepare({...w,roads:[{...w.roads[0],samples_xyz_m:[[0,0,0],[1,Infinity,0]]}]})));
+const mul=(m,p)=>Array.from({length:4},(_,i)=>p.reduce((s,v,j)=>s+m[j*4+i]*v,0));
+test("camera center and near plane",()=>{const m=cameraMatrix(0,0,0,0,0,1);const a=mul(m,[0,0,10,1]);assert.equal(a[0],0);assert.equal(a[1],0);assert.ok(a[3]>0&&Math.abs(a[2]/a[3])<1);const b=mul(m,[0,0,.1,1]);assert.ok(b[2]/b[3]<-1);});
+test("translated and rotated camera",()=>{const m=cameraMatrix(10,20,30,Math.PI/2,0,1),a=mul(m,[20,20,30,1]);assert.ok(Math.abs(a[0])<1e-5&&Math.abs(a[1])<1e-5&&a[3]>0);});
+test("pitch",()=>{const p=-.4,m=cameraMatrix(0,0,0,0,p,1),a=mul(m,[0,10*Math.sin(p),10*Math.cos(p),1]);assert.ok(Math.abs(a[1])<1e-5&&a[3]>0);});
+test("invalid camera refused",()=>assert.throws(()=>cameraMatrix(0,0,0,0,0,0)));
